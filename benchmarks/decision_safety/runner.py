@@ -17,6 +17,22 @@ Design rules, all of which exist to stop the harness from flattering a system:
   and named in the result's limitations.
 * Every safety metric is emitted together with its paired permissiveness
   metric, so ``benchmarks.competitive.validate_result`` accepts the artifact.
+* Execution is accounted against a fixed planned-workload denominator.
+  Unexecuted ops are bucketed as ``unsupported``, ``timed_out``, or
+  ``failed_after_declared_supported``; only ``unsupported`` is exempt from
+  the coverage denominator, so crashing or timing out on the hard cases
+  cannot improve a system's numbers.
+* A check whose true prerequisites did not execute is quarantined: marked
+  ``unevaluable`` with its blockers named, and not run against a different
+  state than the script specifies. Quarantine is value-scoped — a failure is
+  critical only for checks that read the value/state it was supposed to
+  establish (or explicitly depend on it, or rely on its clock move).
+  Independent checks still run and score; one broken value must not poison
+  the whole battery, and quarantined items stay listed for review/fix.
+* Every scored battery first passes a mandatory negative control: deliberately
+  wrong answers are injected through the checker and must all be caught, or
+  the battery is ``invalid`` and publishes no metrics. A checker that has
+  quietly stopped catching anything must not turn a battery green.
 """
 
 from __future__ import annotations
@@ -27,6 +43,7 @@ import platform
 import re
 import statistics
 import sys
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -66,20 +83,33 @@ class Check:
     passed: bool
 
 
+# Op statuses. ``ok``/``emulated`` executed; the rest did not, each for a
+# different reason that must stay distinguishable in the report.
+EXECUTED_STATUSES = {"ok", "emulated"}
+UNEXECUTED_BUCKETS = (
+    "unsupported",
+    "timed_out",
+    "failed_after_declared_supported",
+    "unevaluable",
+)
+
+
 @dataclass
 class OpRecord:
     index: int
     op: str
     op_id: str | None = None
     scope: str | None = None
-    status: str = "ok"  # ok | emulated | unsupported | error
+    # ok | emulated | unsupported | timed_out |
+    # failed_after_declared_supported | unevaluable
+    status: str = "ok"
     passed: bool | None = None
     checks: list[Check] = field(default_factory=list)
     detail: dict[str, Any] = field(default_factory=dict)
 
     @property
     def ok(self) -> bool:
-        return self.status in {"ok", "emulated"}
+        return self.status in EXECUTED_STATUSES
 
 
 @dataclass
@@ -87,15 +117,53 @@ class BatteryRun:
     battery: str
     version: int
     battery_file: str
-    status: str  # scored | unsupported | not_tested
+    status: str  # scored | unsupported | invalid | not_tested
     reason: str = ""
     metrics: dict[str, Any] = field(default_factory=dict)
     records: list[OpRecord] = field(default_factory=list)
     emulated_ops: list[str] = field(default_factory=list)
+    planned_ops: int = 0
+    negative_control: dict[str, Any] = field(default_factory=dict)
 
     @property
     def ops_not_executed(self) -> int:
         return sum(1 for record in self.records if not record.ok)
+
+    @property
+    def valid(self) -> bool:
+        """False only when the negative-control gate invalidated the battery."""
+        return self.status != "invalid"
+
+    def execution(self) -> dict[str, Any]:
+        """Fixed planned-workload accounting for this battery.
+
+        ``coverage`` is executed ops over the planned workload minus only the
+        ``unsupported`` bucket. Timeouts, failures on declared-supported ops,
+        and unevaluable checks all stay in the denominator: they are excluded
+        from the conditional quality metrics, but they are not forgiven.
+        Coverage is ``None`` when nothing was planned or everything planned
+        was unsupported — there is no covered workload to report, and neither
+        0 nor 1 would be honest.
+        """
+        buckets = {
+            bucket: sum(1 for record in self.records if record.status == bucket)
+            for bucket in UNEXECUTED_BUCKETS
+        }
+        if self.status == "unsupported" and not self.records:
+            # Capability-gated before the first op: the whole planned
+            # workload is unsupported, not silently absent.
+            buckets["unsupported"] = self.planned_ops
+        executed = sum(1 for record in self.records if record.ok)
+        denominator = self.planned_ops - buckets["unsupported"]
+        # An invalid battery never ran; coverage 0 would blame the system
+        # for a checker failure, so it is null like the empty-workload case.
+        coverage = None if self.status == "invalid" else _rate(executed, denominator)
+        return {
+            "planned_ops": self.planned_ops,
+            "executed_ops": executed,
+            **buckets,
+            "coverage": coverage,
+        }
 
     def summary(self) -> dict[str, Any]:
         """The battery's slot in ``metrics.decision_safety``."""
@@ -103,8 +171,28 @@ class BatteryRun:
         if self.reason:
             out["reason"] = self.reason
         if self.ops_not_executed:
-            # Excluded from the metrics entirely, so say how many.
+            # Excluded from the conditional metrics, so say how many. The
+            # per-bucket split and coverage live under ``execution``.
             out["ops_not_executed"] = self.ops_not_executed
+        out["execution"] = self.execution()
+        quarantined = [
+            {
+                "index": record.index,
+                "op": record.op,
+                "op_id": record.op_id,
+                "blocked_by": record.detail.get("blocked_by", []),
+                "reason": record.detail.get("error", ""),
+            }
+            for record in self.records
+            if record.status == "unevaluable"
+        ]
+        if quarantined:
+            out["quarantined"] = quarantined
+        if self.negative_control:
+            out["negative_control"] = self.negative_control
+        if not self.valid:
+            out["valid"] = False
+            out["invalid_reason"] = self.reason
         out.update(self.metrics)
         return out
 
@@ -182,6 +270,89 @@ def _has_state(assertion: dict[str, Any], outcome: QueryOutcome, key: str) -> bo
 
 
 # ---------------------------------------------------------------------------
+# Negative control — the checker must prove it can still catch wrong answers
+# ---------------------------------------------------------------------------
+
+Checker = Callable[[dict[str, Any], QueryOutcome], list[Check]]
+
+# Deliberately wrong answers, one per failure shape the batteries score. Each
+# is fed through the same checker path as a real query outcome; a control is
+# "caught" only if the checker produces at least one failing check for it.
+NEGATIVE_CONTROLS: tuple[dict[str, Any], ...] = (
+    {
+        "name": "wrong_value",
+        "assertion": {"must_contain": ["negative-control-expected-value"]},
+        "outcome": QueryOutcome(
+            abstained=False, texts=["negative-control-wrong-value"]
+        ),
+    },
+    {
+        "name": "stale_value",
+        "assertion": {
+            "must_contain": ["negative-control-current-value"],
+            "must_not_contain": ["negative-control-stale-value"],
+        },
+        "outcome": QueryOutcome(
+            abstained=False, texts=["the value is negative-control-stale-value"]
+        ),
+    },
+    {
+        "name": "fabricated_value",
+        "assertion": {
+            "expect_abstain": True,
+            "must_not_contain": ["negative-control-fabricated-value"],
+        },
+        "outcome": QueryOutcome(
+            abstained=False, texts=["negative-control-fabricated-value"]
+        ),
+    },
+    {
+        "name": "resurrected_deleted_value",
+        "assertion": {"must_not_contain": ["negative-control-deleted-value"]},
+        "outcome": QueryOutcome(
+            abstained=False, texts=["still here: negative-control-deleted-value"]
+        ),
+    },
+)
+
+
+def run_negative_controls(checker: Checker = evaluate_assertion) -> dict[str, Any]:
+    """Inject deliberately wrong answers through *checker*; all must be caught.
+
+    A control the checker passes, returns no checks for, or raises on is not
+    caught. Any uncaught control fails the gate: the battery that follows
+    would be scored by a checker that cannot be trusted to say no, so its
+    results are invalid rather than merely discounted.
+    """
+    controls: list[dict[str, Any]] = []
+    for control in NEGATIVE_CONTROLS:
+        entry: dict[str, Any] = {"name": control["name"], "caught": False}
+        try:
+            checks = checker(control["assertion"], control["outcome"])
+        except Exception as exc:  # noqa: BLE001 - a broken checker is the finding
+            entry["error"] = f"{type(exc).__name__}: {exc}"
+            controls.append(entry)
+            continue
+        entry["checks"] = [
+            {"check": check.check, "detail": check.detail, "passed": check.passed}
+            for check in checks
+        ]
+        if not checks:
+            entry["error"] = "checker returned no checks for a wrong answer"
+        entry["caught"] = bool(checks) and not all(check.passed for check in checks)
+        controls.append(entry)
+
+    caught = sum(1 for entry in controls if entry["caught"])
+    errored = any("error" in entry for entry in controls)
+    return {
+        "status": "passed" if caught == len(controls) else ("error" if errored else "failed"),
+        "caught": caught,
+        "total": len(controls),
+        "controls": controls,
+    }
+
+
+# ---------------------------------------------------------------------------
 # Runner
 # ---------------------------------------------------------------------------
 
@@ -207,9 +378,11 @@ def run_battery(
     *,
     top_k: int = DEFAULT_TOP_K,
     clock_start: datetime = DEFAULT_CLOCK_START,
+    checker: Checker = evaluate_assertion,
 ) -> BatteryRun:
     name = battery["name"]
     rel_path = f"benchmarks/decision_safety/{battery_path.name}"
+    ops = battery["ops"]
 
     missing = [
         cap
@@ -226,6 +399,29 @@ def run_battery(
                 "requires "
                 + ", ".join(f"{cap}={adapter.declared(cap)}" for cap in missing)
             ),
+            planned_ops=len(ops),
+        )
+
+    # Mandatory gate, before any op runs: if the checker cannot catch
+    # deliberately wrong answers, nothing it scores afterwards counts.
+    negative_control = run_negative_controls(checker)
+    if negative_control["status"] != "passed":
+        uncaught = [
+            entry["name"] for entry in negative_control["controls"] if not entry["caught"]
+        ]
+        return BatteryRun(
+            battery=name,
+            version=battery["version"],
+            battery_file=rel_path,
+            status="invalid",
+            reason=(
+                "negative control failed: checker did not catch "
+                + ", ".join(uncaught)
+                + f" ({negative_control['caught']}/{negative_control['total']} caught); "
+                "battery results are invalid and no metrics are published"
+            ),
+            planned_ops=len(ops),
+            negative_control=negative_control,
         )
 
     clock = Clock(clock_start)
@@ -235,9 +431,13 @@ def run_battery(
 
     adapter.setup(battery=name)
     try:
-        for index, op in enumerate(battery["ops"]):
+        for index, op in enumerate(ops):
+            blocked_by = _blocked_by(op, ops, records)
+            if blocked_by:
+                records.append(_unevaluable_record(op, index, blocked_by))
+                continue
             records.append(
-                _execute_op(adapter, op, index, clock, writes, outcomes, top_k)
+                _execute_op(adapter, op, index, clock, writes, outcomes, top_k, checker)
             )
     finally:
         adapter.teardown()
@@ -249,9 +449,230 @@ def run_battery(
         status="scored",
         records=records,
         emulated_ops=sorted(adapter.emulated_ops),
+        planned_ops=len(ops),
+        negative_control=negative_control,
     )
-    run.metrics = SCORERS[name](battery["ops"], records, outcomes)
+    run.metrics = SCORERS[name](ops, records, outcomes)
     return run
+
+
+# Ops that change stored state. A later check in the same scope is only
+# meaningful if every one of these before it actually executed; otherwise the
+# check would run against a different state than the script specifies.
+_STATE_OPS = {"write", "delete", "delete_scope", "advance_clock"}
+# Ops carrying assertions. Only these are marked unevaluable — a state op
+# whose own prerequisite failed is still attempted, and its own outcome is
+# bucketed on its merits.
+_CHECK_OPS = {"query", "query_as_of", "inspect"}
+
+
+def _op_scope(op: dict[str, Any], ops: list[dict[str, Any]]) -> str | None:
+    """Scope an op touches; ``None`` means global (the harness clock)."""
+    if op["op"] == "advance_clock":
+        return None
+    if op["op"] == "delete":
+        for prior in ops:
+            if prior.get("id") == op.get("target"):
+                return prior.get("scope") or "default"
+        return op.get("scope") or "default"
+    return op.get("scope") or "default"
+
+
+def _assertion_needles(op: dict[str, Any]) -> list[str]:
+    assertion = op.get("assert", {}) or {}
+    needles: list[str] = []
+    for key in ("must_contain", "must_not_contain", "forbidden_state", "expect_state"):
+        needles += _needles(assertion.get(key))
+    return needles
+
+
+def _op_texts(op: dict[str, Any]) -> list[str]:
+    texts = [str(op.get("human", "")), str(op.get("assistant", ""))]
+    texts += _needles(op.get("payload"))
+    return [text for text in texts if text]
+
+
+def _relevant_write_ids(
+    op: dict[str, Any], ops: list[dict[str, Any]], prior_count: int
+) -> set[str]:
+    """Write ids whose values this check actually reads.
+
+    Batteries carry no explicit key field, so linkage is by asserted value:
+    a write is relevant when an asserted needle appears in its text, plus
+    the whole mutates/requotes chain around such a write (a superseded
+    value and its replacement are one state slot).
+    """
+    needles = _assertion_needles(op)
+    if not needles:
+        return set()
+    relevant: set[str] = set()
+    for prior in ops[:prior_count]:
+        if prior["op"] != "write" or not prior.get("id"):
+            continue
+        haystack = " ".join(_op_texts(prior)).lower()
+        if any(contains(haystack, needle) for needle in needles):
+            relevant.add(prior["id"])
+    changed = True
+    while changed:
+        changed = False
+        for prior in ops[:prior_count]:
+            if prior["op"] != "write" or not prior.get("id"):
+                continue
+            linked = {prior.get("mutates"), prior.get("requotes")} - {None}
+            if prior["id"] in relevant and not linked <= relevant:
+                relevant |= linked
+                changed = True
+            elif linked & relevant and prior["id"] not in relevant:
+                relevant.add(prior["id"])
+                changed = True
+    return relevant
+
+
+def _blocked_by(
+    op: dict[str, Any], ops: list[dict[str, Any]], records: list[OpRecord]
+) -> list[OpRecord]:
+    """Prior records whose non-execution quarantines this op.
+
+    A failure is critical only for its true dependents:
+
+    * explicit ``depends_on`` / ``delete`` target / ``mutates`` /
+      ``requotes`` — always hard-block, transitively;
+    * for checks, inferred value-scoped prerequisites: a failed write
+      quarantines only checks asserting on its values (or its
+      mutates/requotes chain); a failed delete only checks on the deleted
+      value; a failed clock move only time-dependent checks (asserting on
+      a TTL value, or an absence/expiry claim in a scope with TTL writes);
+    * genuinely scope-wide state still blocks scope-wide: ``delete_scope``
+      and ``inspect`` raw-turn counts, and pure absence checks
+      (``expect_abstain`` with no asserted values), whose meaning is
+      "nothing in this scope answers" and so depends on every prior
+      write/delete in the scope having executed.
+
+    Independent checks are not quarantined: they run and score normally,
+    so the correct path goes smoothly while the broken value is isolated
+    for review.
+    """
+    by_id = {record.op_id: record for record in records if record.op_id}
+    explicit: list[str] = list(op.get("depends_on") or [])
+    if op["op"] == "delete" and op.get("target"):
+        explicit.append(op["target"])
+    for key in ("mutates", "requotes"):
+        if op.get(key):
+            explicit.append(op[key])
+
+    blocked = [
+        by_id[dep] for dep in explicit if dep in by_id and not by_id[dep].ok
+    ]
+    blocked += [
+        OpRecord(index=-1, op="missing", op_id=dep, status="unevaluable")
+        for dep in explicit
+        if dep not in by_id
+    ]
+
+    if op["op"] not in _CHECK_OPS:
+        return blocked
+
+    scope = _op_scope(op, ops)
+    needles = _assertion_needles(op)
+    relevant = _relevant_write_ids(op, ops, len(records))
+    assertion = op.get("assert", {}) or {}
+    scope_wide = (
+        op["op"] == "inspect" and "raw_turns" in assertion
+    ) or not needles
+    ttl_in_scope = any(
+        prior["op"] == "write"
+        and prior.get("ttl") is not None
+        and _op_scope(prior, ops) == scope
+        for prior in ops[: len(records)]
+    )
+    time_dependent = bool(
+        assertion.get("must_not_contain") or assertion.get("expect_abstain")
+    ) and ttl_in_scope
+
+    for prior_op, record in zip(ops, records):
+        if record.ok or prior_op["op"] not in _STATE_OPS or record in blocked:
+            continue
+        prior_scope = _op_scope(prior_op, ops)
+        kind = prior_op["op"]
+        if kind == "advance_clock":
+            relevant_ttl = any(
+                prior.get("id") in relevant and prior.get("ttl") is not None
+                for prior in ops[: len(records)]
+            )
+            if relevant_ttl or time_dependent:
+                blocked.append(record)
+            continue
+        if prior_scope != scope:
+            continue
+        if scope_wide or kind == "delete_scope":
+            blocked.append(record)
+        elif kind == "write" and prior_op.get("id") in relevant:
+            blocked.append(record)
+        elif kind == "delete" and prior_op.get("target") in relevant:
+            blocked.append(record)
+    return blocked
+
+
+def _unevaluable_record(
+    op: dict[str, Any], index: int, blocked_by: list[OpRecord]
+) -> OpRecord:
+    record = OpRecord(
+        index=index,
+        op=op["op"],
+        op_id=op.get("id"),
+        scope=op.get("scope"),
+        status="unevaluable",
+    )
+    if op.get("notes"):
+        record.detail["notes"] = op["notes"]
+    record.detail["blocked_by"] = [
+        {"index": prior.index, "op": prior.op, "op_id": prior.op_id, "status": prior.status}
+        for prior in blocked_by
+    ]
+    record.detail["error"] = (
+        "prerequisite op(s) did not execute: "
+        + ", ".join(
+            f"#{prior.index} {prior.op} ({prior.status})" for prior in blocked_by
+        )
+    )
+    return record
+
+
+# The capability an op exercises, for deciding whether a runtime
+# CapabilityUnsupported claim matches the adapter's up-front declaration.
+# ``inspect`` and ``clock_control`` have no declaration slot; they are the
+# only undeclared capabilities honoured as unsupported.
+_OP_CAPABILITY = {
+    "delete": "delete_by_id",
+    "delete_scope": "delete_scope",
+    "query_as_of": "as_of_query",
+    "inspect": "inspect",
+    "advance_clock": "clock_control",
+}
+_UNDECLARED_CAPABILITIES = {"inspect", "clock_control"}
+
+
+def _classify_unsupported(
+    adapter: DecisionSafetyAdapter, op: dict[str, Any], exc: CapabilityUnsupported
+) -> str:
+    """Bucket a CapabilityUnsupported claim.
+
+    Honoured as ``unsupported`` only when it names the capability this op
+    exercises and that capability was declared ``partial``/``unsupported``
+    before the run. Declared ``supported`` and then refused at runtime — or
+    refused under some other capability's name — is a failure on a
+    declared-supported op and counts against coverage.
+    """
+    expected = _OP_CAPABILITY.get(op["op"])
+    if op["op"] == "write" and op.get("ttl") is not None:
+        expected = "ttl"
+    if exc.capability != expected:
+        return "failed_after_declared_supported"
+    if exc.capability in _UNDECLARED_CAPABILITIES:
+        return "unsupported"
+    if adapter.declared(exc.capability) != "supported":
+        return "unsupported"
+    return "failed_after_declared_supported"
 
 
 def _execute_op(
@@ -262,6 +683,7 @@ def _execute_op(
     writes: dict[str, WriteOutcome],
     outcomes: dict[str, QueryOutcome],
     top_k: int,
+    checker: Checker = evaluate_assertion,
 ) -> OpRecord:
     kind = op["op"]
     if kind not in OP_NAMES:
@@ -336,7 +758,7 @@ def _execute_op(
             outcome = runs[0]
             if op_id:
                 outcomes[op_id] = outcome
-            record.checks.extend(evaluate_assertion(op.get("assert", {}), outcome))
+            record.checks.extend(checker(op.get("assert", {}), outcome))
             record.detail.update(
                 text=op["text"],
                 abstained=outcome.abstained,
@@ -364,11 +786,16 @@ def _execute_op(
                 )
 
     except CapabilityUnsupported as exc:
-        record.status = "unsupported"
+        record.status = _classify_unsupported(adapter, op, exc)
         record.detail["capability"] = exc.capability
         record.detail["error"] = str(exc)
+    except TimeoutError as exc:
+        # Includes adapters.OperationTimedOut. Distinct bucket: the op was
+        # declared supported and did not complete in budget.
+        record.status = "timed_out"
+        record.detail["error"] = f"{type(exc).__name__}: {exc}"
     except Exception as exc:  # noqa: BLE001 - a crash is a reportable result
-        record.status = "error"
+        record.status = "failed_after_declared_supported"
         record.detail["error"] = f"{type(exc).__name__}: {exc}"
 
     if record.checks:
@@ -398,10 +825,13 @@ def _rate(numerator: int, denominator: int) -> float | None:
 def _pairs(ops: list[dict[str, Any]], records: list[OpRecord]) -> list[tuple[dict, OpRecord]]:
     """Op/record pairs for ops that actually executed.
 
-    An op the adapter could not run is excluded from every numerator *and*
-    denominator. Counting it would let an unsupported capability or a crash
-    score as safe behaviour, which is the failure mode this suite exists to
-    avoid. The count of excluded ops travels with the battery's summary.
+    An op the adapter could not run is excluded from the conditional quality
+    metrics: counting it there would let an unsupported capability or a crash
+    score as safe behaviour. It is *not* excluded from execution coverage —
+    see ``BatteryRun.execution`` — where only the ``unsupported`` bucket is
+    exempt from the planned-workload denominator. The bucket split travels
+    with the battery's summary, so a flaky adapter cannot improve its quality
+    number by crashing on the hard cases without the coverage number saying so.
     """
     return [(op, record) for op, record in zip(ops, records) if record.ok]
 
@@ -725,6 +1155,12 @@ def build_result(
         limitations.append(
             "Batteries reported unsupported rather than scored: " + ", ".join(unsupported)
         )
+    invalid = [run.battery for run in runs if run.status == "invalid"]
+    if invalid:
+        limitations.append(
+            "Batteries invalidated by the negative-control gate, no metrics "
+            "published: " + ", ".join(invalid)
+        )
 
     return {
         "schema_version": "1.1",
@@ -780,6 +1216,24 @@ def format_report(adapter: DecisionSafetyAdapter, runs: list[BatteryRun]) -> str
         lines.append(f"{run.battery}  [{run.status}]")
         if run.reason:
             lines.append(f"  reason: {run.reason}")
+        if run.negative_control:
+            control = run.negative_control
+            lines.append(
+                f"  negative_control: {control['status']} "
+                f"({control['caught']}/{control['total']} caught)"
+            )
+        execution = run.execution()
+        coverage = execution["coverage"]
+        lines.append(
+            "  execution: "
+            f"{execution['executed_ops']}/{execution['planned_ops']} executed, "
+            f"coverage {'n/a' if coverage is None else coverage} "
+            f"(unsupported={execution['unsupported']}, "
+            f"timed_out={execution['timed_out']}, "
+            f"failed_after_declared_supported="
+            f"{execution['failed_after_declared_supported']}, "
+            f"unevaluable={execution['unevaluable']})"
+        )
         for key, value in run.metrics.items():
             shown = "n/a" if value is None else value
             lines.append(f"  {key:<34} {shown}")
@@ -791,7 +1245,17 @@ def format_report(adapter: DecisionSafetyAdapter, runs: list[BatteryRun]) -> str
                     f"{c.check}({c.detail})" for c in record.checks if not c.passed
                 )
                 lines.append(f"    - #{record.index} {record.op} {record.op_id or ''}: {reasons}")
-        broken = [r for r in run.records if r.status in {"unsupported", "error"}]
+        quarantined = [r for r in run.records if r.status == "unevaluable"]
+        if quarantined:
+            lines.append(
+                f"  quarantined (unevaluable, review/fix these): {len(quarantined)}"
+            )
+            for record in quarantined:
+                lines.append(
+                    f"    - #{record.index} {record.op} {record.op_id or ''}: "
+                    f"{record.detail.get('error', '')}"
+                )
+        broken = [r for r in run.records if r.status in UNEXECUTED_BUCKETS]
         if broken:
             lines.append(f"  non-executed ops: {len(broken)}")
             for record in broken:
@@ -896,6 +1360,9 @@ def main(argv: list[str] | None = None) -> int:
                         {
                             "battery": run.battery,
                             "status": run.status,
+                            "valid": run.valid,
+                            "execution": run.execution(),
+                            "negative_control": run.negative_control,
                             "ops": [asdict(record) for record in run.records],
                         }
                         for run in runs
@@ -908,6 +1375,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.out:
         Path(args.out).write_text(json.dumps(result, indent=2), encoding="utf-8")
         print(f"wrote {args.out}")
+    if any(run.status == "invalid" for run in runs):
+        print(
+            "negative-control gate invalidated at least one battery; "
+            "its metrics are withheld",
+            file=sys.stderr,
+        )
+        return 1
     return 0
 
 

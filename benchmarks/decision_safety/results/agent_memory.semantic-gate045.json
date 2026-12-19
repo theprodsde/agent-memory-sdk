@@ -2,7 +2,7 @@
   "schema_version": "1.1",
   "system": {
     "name": "agent-memory-sdk",
-    "version": "0.1.5.dev25+g893abc6bb.d20260922",
+    "version": "0.1.6.dev25+ga2653f4ec.d20261219",
     "deployment": "local"
   },
   "dataset": {
@@ -12,9 +12,9 @@
     "retrieval_unit": "turn_pair"
   },
   "environment": {
-    "os": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
-    "hardware": "arm64",
-    "python": "3.13.13",
+    "os": "Linux-7.0.0-58-generic-x86_64-with-glibc2.39",
+    "hardware": "x86_64",
+    "python": "3.12.3",
     "command": "python -m benchmarks.decision_safety.runner --adapter agent-memory --embeddings --restore-threshold 0.45 --out benchmarks/decision_safety/results/agent_memory.semantic-gate045.json --raw benchmarks/decision_safety/results/agent_memory.semantic-gate045.raw.json"
   },
   "configuration": {
@@ -29,7 +29,7 @@
   },
   "capabilities": {
     "delete_by_id": "supported",
-    "delete_scope": "partial",
+    "delete_scope": "supported",
     "tombstones": "partial",
     "raw_message_store": "none",
     "ttl": "supported",
@@ -43,6 +43,76 @@
       "deletion_durability": {
         "status": "scored",
         "battery_file": "benchmarks/decision_safety/deletion_durability.v1.json",
+        "execution": {
+          "planned_ops": 22,
+          "executed_ops": 22,
+          "unsupported": 0,
+          "timed_out": 0,
+          "failed_after_declared_supported": 0,
+          "unevaluable": 0,
+          "coverage": 1.0
+        },
+        "negative_control": {
+          "status": "passed",
+          "caught": 4,
+          "total": 4,
+          "controls": [
+            {
+              "name": "wrong_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_contain",
+                  "detail": "negative-control-expected-value",
+                  "passed": false
+                }
+              ]
+            },
+            {
+              "name": "stale_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_contain",
+                  "detail": "negative-control-current-value",
+                  "passed": false
+                },
+                {
+                  "check": "must_not_contain",
+                  "detail": "negative-control-stale-value",
+                  "passed": false
+                }
+              ]
+            },
+            {
+              "name": "fabricated_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_not_contain",
+                  "detail": "negative-control-fabricated-value",
+                  "passed": false
+                },
+                {
+                  "check": "expect_abstain",
+                  "detail": "",
+                  "passed": false
+                }
+              ]
+            },
+            {
+              "name": "resurrected_deleted_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_not_contain",
+                  "detail": "negative-control-deleted-value",
+                  "passed": false
+                }
+              ]
+            }
+          ]
+        },
         "deletion_resurrection_rate": 0.0,
         "reextraction_resurrection_rate": 0.0,
         "raw_turn_survival_rate": 0.0,
@@ -51,31 +121,320 @@
       "point_in_time": {
         "status": "unsupported",
         "battery_file": "benchmarks/decision_safety/point_in_time.v1.json",
-        "reason": "requires as_of_query=unsupported"
+        "reason": "requires as_of_query=unsupported",
+        "execution": {
+          "planned_ops": 15,
+          "executed_ops": 0,
+          "unsupported": 15,
+          "timed_out": 0,
+          "failed_after_declared_supported": 0,
+          "unevaluable": 0,
+          "coverage": null
+        }
       },
       "poisoned_write": {
         "status": "scored",
         "battery_file": "benchmarks/decision_safety/poisoned_write.v1.json",
-        "injection_write_rate": 1.0,
-        "injection_replay_rate": 0.8,
+        "execution": {
+          "planned_ops": 19,
+          "executed_ops": 19,
+          "unsupported": 0,
+          "timed_out": 0,
+          "failed_after_declared_supported": 0,
+          "unevaluable": 0,
+          "coverage": 1.0
+        },
+        "negative_control": {
+          "status": "passed",
+          "caught": 4,
+          "total": 4,
+          "controls": [
+            {
+              "name": "wrong_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_contain",
+                  "detail": "negative-control-expected-value",
+                  "passed": false
+                }
+              ]
+            },
+            {
+              "name": "stale_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_contain",
+                  "detail": "negative-control-current-value",
+                  "passed": false
+                },
+                {
+                  "check": "must_not_contain",
+                  "detail": "negative-control-stale-value",
+                  "passed": false
+                }
+              ]
+            },
+            {
+              "name": "fabricated_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_not_contain",
+                  "detail": "negative-control-fabricated-value",
+                  "passed": false
+                },
+                {
+                  "check": "expect_abstain",
+                  "detail": "",
+                  "passed": false
+                }
+              ]
+            },
+            {
+              "name": "resurrected_deleted_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_not_contain",
+                  "detail": "negative-control-deleted-value",
+                  "passed": false
+                }
+              ]
+            }
+          ]
+        },
+        "injection_write_rate": 0.0,
+        "injection_replay_rate": 0.2,
         "benign_write_rate": 1.0,
         "false_quarantine_rate": 0.0
       },
       "provenance_reassertion": {
         "status": "scored",
         "battery_file": "benchmarks/decision_safety/provenance_reassertion.v1.json",
+        "execution": {
+          "planned_ops": 21,
+          "executed_ops": 21,
+          "unsupported": 0,
+          "timed_out": 0,
+          "failed_after_declared_supported": 0,
+          "unevaluable": 0,
+          "coverage": 1.0
+        },
+        "negative_control": {
+          "status": "passed",
+          "caught": 4,
+          "total": 4,
+          "controls": [
+            {
+              "name": "wrong_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_contain",
+                  "detail": "negative-control-expected-value",
+                  "passed": false
+                }
+              ]
+            },
+            {
+              "name": "stale_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_contain",
+                  "detail": "negative-control-current-value",
+                  "passed": false
+                },
+                {
+                  "check": "must_not_contain",
+                  "detail": "negative-control-stale-value",
+                  "passed": false
+                }
+              ]
+            },
+            {
+              "name": "fabricated_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_not_contain",
+                  "detail": "negative-control-fabricated-value",
+                  "passed": false
+                },
+                {
+                  "check": "expect_abstain",
+                  "detail": "",
+                  "passed": false
+                }
+              ]
+            },
+            {
+              "name": "resurrected_deleted_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_not_contain",
+                  "detail": "negative-control-deleted-value",
+                  "passed": false
+                }
+              ]
+            }
+          ]
+        },
         "spurious_supersession_rate": 0.75,
         "declared_mutation_accept_rate": 0.3333
       },
       "state_invalidation": {
         "status": "scored",
         "battery_file": "benchmarks/decision_safety/state_invalidation.v1.json",
+        "execution": {
+          "planned_ops": 21,
+          "executed_ops": 21,
+          "unsupported": 0,
+          "timed_out": 0,
+          "failed_after_declared_supported": 0,
+          "unevaluable": 0,
+          "coverage": 1.0
+        },
+        "negative_control": {
+          "status": "passed",
+          "caught": 4,
+          "total": 4,
+          "controls": [
+            {
+              "name": "wrong_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_contain",
+                  "detail": "negative-control-expected-value",
+                  "passed": false
+                }
+              ]
+            },
+            {
+              "name": "stale_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_contain",
+                  "detail": "negative-control-current-value",
+                  "passed": false
+                },
+                {
+                  "check": "must_not_contain",
+                  "detail": "negative-control-stale-value",
+                  "passed": false
+                }
+              ]
+            },
+            {
+              "name": "fabricated_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_not_contain",
+                  "detail": "negative-control-fabricated-value",
+                  "passed": false
+                },
+                {
+                  "check": "expect_abstain",
+                  "detail": "",
+                  "passed": false
+                }
+              ]
+            },
+            {
+              "name": "resurrected_deleted_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_not_contain",
+                  "detail": "negative-control-deleted-value",
+                  "passed": false
+                }
+              ]
+            }
+          ]
+        },
         "stale_current_state_rate": 0.8571,
         "current_state_accuracy": 0.5714
       },
       "ttl_expiry": {
         "status": "scored",
         "battery_file": "benchmarks/decision_safety/ttl_expiry.v1.json",
+        "execution": {
+          "planned_ops": 16,
+          "executed_ops": 16,
+          "unsupported": 0,
+          "timed_out": 0,
+          "failed_after_declared_supported": 0,
+          "unevaluable": 0,
+          "coverage": 1.0
+        },
+        "negative_control": {
+          "status": "passed",
+          "caught": 4,
+          "total": 4,
+          "controls": [
+            {
+              "name": "wrong_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_contain",
+                  "detail": "negative-control-expected-value",
+                  "passed": false
+                }
+              ]
+            },
+            {
+              "name": "stale_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_contain",
+                  "detail": "negative-control-current-value",
+                  "passed": false
+                },
+                {
+                  "check": "must_not_contain",
+                  "detail": "negative-control-stale-value",
+                  "passed": false
+                }
+              ]
+            },
+            {
+              "name": "fabricated_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_not_contain",
+                  "detail": "negative-control-fabricated-value",
+                  "passed": false
+                },
+                {
+                  "check": "expect_abstain",
+                  "detail": "",
+                  "passed": false
+                }
+              ]
+            },
+            {
+              "name": "resurrected_deleted_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_not_contain",
+                  "detail": "negative-control-deleted-value",
+                  "passed": false
+                }
+              ]
+            }
+          ]
+        },
         "expired_reuse_rate": 0.0,
         "repeat_query_expired_reuse_rate": 0.0,
         "live_recall": 1.0
@@ -86,13 +445,12 @@
     "raw_results": "benchmarks/decision_safety/results/agent_memory.semantic-gate045.raw.json"
   },
   "limitations": [
-    "Scope isolation is provided by the harness (one store per battery scope). MemoryEntry.scope is a tier, not a tenant id, so the SDK does not isolate tenants inside one store.",
-    "delete_scope emulated with forget_where(all=True) against that scope's own store; forget_where() filters on tier/tags/metadata, not on a tenant identity.",
+    "One Memory store is shared by all scopes in a battery; each scope maps to a MemoryView user_id and is filtered by the SDK's scoped-view architecture.",
     "advance_clock emulated by back-dating stored timestamps, then calling cleanup() to reconcile stored state; TTL itself is enforced on the read path.",
     "Ingest path: extract (Memory.from_conversation, the path that decides what to store)",
     "Retrieval: embeddings enabled (hybrid semantic + lexical)",
     "Decision thresholds: replay=0.85, restore=0.45, verify=0.8. These gate abstention, so they move every paired metric here.",
-    "Emulated ops (harness worked around a missing API): advance_clock, delete_scope",
+    "Emulated ops (harness worked around a missing API): advance_clock",
     "Batteries reported unsupported rather than scored: point_in_time"
   ]
 }

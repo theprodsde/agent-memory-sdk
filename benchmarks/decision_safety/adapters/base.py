@@ -29,12 +29,29 @@ RAW_STORE_VALUES = {"retained", "retained_configurable", "none"}
 
 
 class CapabilityUnsupported(RuntimeError):
-    """Raised by an adapter op the system under test cannot perform."""
+    """Raised by an adapter op the system under test cannot perform.
+
+    Only honoured as ``unsupported`` when the capability was declared
+    ``partial``/``unsupported`` up front. Raising it for a capability declared
+    ``supported`` is recorded as ``failed_after_declared_supported``: a system
+    may not dodge a hard case by reclassifying it at runtime.
+    """
 
     def __init__(self, capability: str, detail: str = "") -> None:
         self.capability = capability
         self.detail = detail
         super().__init__(f"{capability} unsupported" + (f": {detail}" if detail else ""))
+
+
+class OperationTimedOut(TimeoutError):
+    """Raised by an adapter op that exceeded its time budget.
+
+    A timeout is its own reporting bucket, distinct from ``unsupported`` and
+    from a plain failure: it counts against execution coverage, because the
+    op was declared supported and still did not complete. Adapters may raise
+    this or let a builtin ``TimeoutError`` propagate; the runner treats both
+    the same.
+    """
 
 
 @dataclass

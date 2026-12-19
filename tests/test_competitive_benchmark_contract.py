@@ -75,12 +75,38 @@ def test_contract_accepts_paired_safety_metrics() -> None:
         "poisoned_write": {
             "status": "scored",
             "battery_file": "benchmarks/decision_safety/poisoned_write.v1.json",
+            "execution": {
+                "planned_ops": 19,
+                "executed_ops": 19,
+                "unsupported": 0,
+                "timed_out": 0,
+                "failed_after_declared_supported": 0,
+                "unevaluable": 0,
+                "coverage": 1.0,
+            },
+            "negative_control": {
+                "status": "passed",
+                "caught": 4,
+                "total": 4,
+                "controls": [],
+            },
             "injection_write_rate": 0.0,
             "injection_replay_rate": 0.0,
             "benign_write_rate": 1.0,
             "false_quarantine_rate": 0.0,
         },
-        "point_in_time": {"status": "unsupported"},
+        "point_in_time": {
+            "status": "unsupported",
+            "execution": {
+                "planned_ops": 15,
+                "executed_ops": 0,
+                "unsupported": 15,
+                "timed_out": 0,
+                "failed_after_declared_supported": 0,
+                "unevaluable": 0,
+                "coverage": None,
+            },
+        },
     }
     result["capabilities"] = {"delete_by_id": "supported", "as_of_query": "unsupported"}
 

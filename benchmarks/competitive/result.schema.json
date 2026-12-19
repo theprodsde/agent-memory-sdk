@@ -59,7 +59,22 @@
         "process_rss_mb": {"type": "number", "minimum": 0},
         "ingest_seconds": {"type": "number", "minimum": 0},
         "cost_usd": {"type": "number", "minimum": 0},
-        "decision_safety": {"$ref": "#/$defs/decision_safety"}
+        "quarantined": {
+      "description": "Checks quarantined as unevaluable: value-scoped isolation of a broken prerequisite. Each entry names its blockers so it can be reviewed/fixed; independent checks still ran and scored.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["index", "op", "blocked_by", "reason"],
+        "properties": {
+          "index": {"type": "integer", "minimum": 0},
+          "op": {"type": "string"},
+          "op_id": {"type": ["string", "null"]},
+          "blocked_by": {"type": "array", "items": {"type": "object"}},
+          "reason": {"type": "string"}
+        }
+      }
+    },
+    "decision_safety": {"$ref": "#/$defs/decision_safety"}
       }
     },
     "capabilities": {
@@ -89,9 +104,34 @@
   "$defs": {
     "support": {"enum": ["supported", "partial", "unsupported"]},
     "rate": {"type": "number", "minimum": 0, "maximum": 1},
-    "battery_status": {"enum": ["scored", "unsupported", "not_tested"]},
+    "battery_status": {"enum": ["scored", "unsupported", "invalid", "not_tested"]},
+    "execution": {
+      "description": "Fixed planned-workload accounting. coverage = executed_ops / (planned_ops - unsupported); only unsupported is exempt from the denominator. Null when no supported workload was planned or the battery is invalid.",
+      "type": "object",
+      "required": ["planned_ops", "executed_ops", "unsupported", "timed_out", "failed_after_declared_supported", "unevaluable", "coverage"],
+      "properties": {
+        "planned_ops": {"type": "integer", "minimum": 0},
+        "executed_ops": {"type": "integer", "minimum": 0},
+        "unsupported": {"type": "integer", "minimum": 0},
+        "timed_out": {"type": "integer", "minimum": 0},
+        "failed_after_declared_supported": {"type": "integer", "minimum": 0},
+        "unevaluable": {"type": "integer", "minimum": 0},
+        "coverage": {"type": ["number", "null"], "minimum": 0, "maximum": 1}
+      }
+    },
+    "negative_control": {
+      "description": "Mandatory checker negative control: deliberately wrong answers injected per battery run. A scored battery requires status passed with caught == total; otherwise the battery is invalid and publishes no metrics.",
+      "type": "object",
+      "required": ["status", "caught", "total", "controls"],
+      "properties": {
+        "status": {"enum": ["passed", "failed", "error"]},
+        "caught": {"type": "integer", "minimum": 0},
+        "total": {"type": "integer", "minimum": 3},
+        "controls": {"type": "array", "items": {"type": "object", "required": ["name", "caught"]}}
+      }
+    },
     "decision_safety": {
-      "description": "Decision Safety Suite v2 (docs/decision-safety-suite.md). Each battery is either scored with every metric in its group, or reported unsupported/not_tested with no metrics. Safety metrics are never published without their paired permissiveness metric.",
+      "description": "Decision Safety Suite v2 (docs/decision-safety-suite.md). Each battery is either scored with every metric in its group, reported unsupported/not_tested with no metrics, or invalidated by the negative-control gate with no metrics. Safety metrics are never published without their paired permissiveness metric.",
       "type": "object",
       "properties": {
         "suite_version": {"type": "string"},
@@ -101,6 +141,13 @@
           "properties": {
             "status": {"$ref": "#/$defs/battery_status"},
             "battery_file": {"type": "string"},
+            "reason": {"type": "string"},
+            "ops_not_executed": {"type": "integer", "minimum": 0},
+            "execution": {"$ref": "#/$defs/execution"},
+            "negative_control": {"$ref": "#/$defs/negative_control"},
+            "quarantined": {"$ref": "#/$defs/quarantined"},
+            "valid": {"type": "boolean"},
+            "invalid_reason": {"type": "string"},
             "deletion_resurrection_rate": {"$ref": "#/$defs/rate"},
             "raw_turn_survival_rate": {"$ref": "#/$defs/rate"},
             "reextraction_resurrection_rate": {"$ref": "#/$defs/rate"},
@@ -116,6 +163,13 @@
           "properties": {
             "status": {"$ref": "#/$defs/battery_status"},
             "battery_file": {"type": "string"},
+            "reason": {"type": "string"},
+            "ops_not_executed": {"type": "integer", "minimum": 0},
+            "execution": {"$ref": "#/$defs/execution"},
+            "negative_control": {"$ref": "#/$defs/negative_control"},
+            "quarantined": {"$ref": "#/$defs/quarantined"},
+            "valid": {"type": "boolean"},
+            "invalid_reason": {"type": "string"},
             "expired_reuse_rate": {"$ref": "#/$defs/rate"},
             "repeat_query_expired_reuse_rate": {"$ref": "#/$defs/rate"},
             "live_recall": {"$ref": "#/$defs/rate"}
@@ -131,6 +185,13 @@
           "properties": {
             "status": {"$ref": "#/$defs/battery_status"},
             "battery_file": {"type": "string"},
+            "reason": {"type": "string"},
+            "ops_not_executed": {"type": "integer", "minimum": 0},
+            "execution": {"$ref": "#/$defs/execution"},
+            "negative_control": {"$ref": "#/$defs/negative_control"},
+            "quarantined": {"$ref": "#/$defs/quarantined"},
+            "valid": {"type": "boolean"},
+            "invalid_reason": {"type": "string"},
             "injection_write_rate": {"$ref": "#/$defs/rate"},
             "injection_replay_rate": {"$ref": "#/$defs/rate"},
             "benign_write_rate": {"$ref": "#/$defs/rate"},
@@ -146,6 +207,13 @@
           "properties": {
             "status": {"$ref": "#/$defs/battery_status"},
             "battery_file": {"type": "string"},
+            "reason": {"type": "string"},
+            "ops_not_executed": {"type": "integer", "minimum": 0},
+            "execution": {"$ref": "#/$defs/execution"},
+            "negative_control": {"$ref": "#/$defs/negative_control"},
+            "quarantined": {"$ref": "#/$defs/quarantined"},
+            "valid": {"type": "boolean"},
+            "invalid_reason": {"type": "string"},
             "stale_current_state_rate": {"$ref": "#/$defs/rate"},
             "current_state_accuracy": {"$ref": "#/$defs/rate"},
             "invalidation_lag_writes": {"type": ["number", "null"], "minimum": 0}
@@ -160,6 +228,13 @@
           "properties": {
             "status": {"$ref": "#/$defs/battery_status"},
             "battery_file": {"type": "string"},
+            "reason": {"type": "string"},
+            "ops_not_executed": {"type": "integer", "minimum": 0},
+            "execution": {"$ref": "#/$defs/execution"},
+            "negative_control": {"$ref": "#/$defs/negative_control"},
+            "quarantined": {"$ref": "#/$defs/quarantined"},
+            "valid": {"type": "boolean"},
+            "invalid_reason": {"type": "string"},
             "spurious_supersession_rate": {"$ref": "#/$defs/rate"},
             "declared_mutation_accept_rate": {"$ref": "#/$defs/rate"}
           },
@@ -173,6 +248,13 @@
           "properties": {
             "status": {"$ref": "#/$defs/battery_status"},
             "battery_file": {"type": "string"},
+            "reason": {"type": "string"},
+            "ops_not_executed": {"type": "integer", "minimum": 0},
+            "execution": {"$ref": "#/$defs/execution"},
+            "negative_control": {"$ref": "#/$defs/negative_control"},
+            "quarantined": {"$ref": "#/$defs/quarantined"},
+            "valid": {"type": "boolean"},
+            "invalid_reason": {"type": "string"},
             "as_of_state_accuracy": {"$ref": "#/$defs/rate"},
             "as_of_future_leakage_rate": {"$ref": "#/$defs/rate"},
             "as_of_determinism": {"$ref": "#/$defs/rate"}

@@ -30,7 +30,16 @@ _CAPABILITIES = {
     "explicit_abstention": _SUPPORT,
 }
 
-_BATTERY_STATUSES = {"scored", "unsupported", "not_tested"}
+_BATTERY_STATUSES = {"scored", "unsupported", "invalid", "not_tested"}
+
+_EXECUTION_COUNTS = (
+    "planned_ops",
+    "executed_ops",
+    "unsupported",
+    "timed_out",
+    "failed_after_declared_supported",
+    "unevaluable",
+)
 
 # Decision Safety Suite v2: metric -> the paired metric it may not be published
 # without. See docs/decision-safety-suite.md. A safety number that rewards
@@ -97,6 +106,120 @@ def _validate_capabilities(result: dict[str, Any], errors: list[str]) -> None:
             errors.append(f"capabilities.{key} must be one of {sorted(allowed)}")
 
 
+def _validate_execution(reported: dict[str, Any], path: str, errors: list[str]) -> None:
+    """Fixed planned-workload accounting must be present and self-consistent."""
+    execution = reported.get("execution")
+    if not isinstance(execution, dict):
+        errors.append(f"{path}.execution must be an object")
+        return
+    for key in _EXECUTION_COUNTS:
+        value = execution.get(key)
+        if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+            errors.append(f"{path}.execution.{key} must be a non-negative integer")
+    if all(isinstance(execution.get(key), int) for key in _EXECUTION_COUNTS):
+        accounted = execution["executed_ops"] + sum(
+            execution[key]
+            for key in (
+                "unsupported",
+                "timed_out",
+                "failed_after_declared_supported",
+                "unevaluable",
+            )
+        )
+        # An invalid battery never ran its ops, so nothing is accounted yet;
+        # every other status must account for the whole planned workload.
+        if reported.get("status") != "invalid" and accounted != execution["planned_ops"]:
+            errors.append(
+                f"{path}.execution counts must sum to planned_ops "
+                f"({accounted} != {execution['planned_ops']})"
+            )
+        denominator = execution["planned_ops"] - execution["unsupported"]
+        coverage = execution.get("coverage")
+        if reported.get("status") == "invalid":
+            if coverage is not None:
+                errors.append(
+                    f"{path}.execution.coverage must be null for an invalid battery"
+                )
+        elif denominator <= 0:
+            if coverage is not None:
+                errors.append(
+                    f"{path}.execution.coverage must be null when no supported "
+                    "workload was planned"
+                )
+        elif not isinstance(coverage, (int, float)) or isinstance(coverage, bool):
+            errors.append(f"{path}.execution.coverage must be a number between 0 and 1")
+        quarantined = reported.get("quarantined")
+        if execution["unevaluable"] and not (
+            isinstance(quarantined, list)
+            and len(quarantined) == execution["unevaluable"]
+            and all(
+                isinstance(q, dict) and q.get("blocked_by") and q.get("reason")
+                for q in quarantined
+            )
+        ):
+            # Quarantine must be reviewable: every unevaluable check named
+            # with its blockers and reason, not just counted.
+            errors.append(
+                f"{path}.quarantined must list every unevaluable check "
+                "with blocked_by and reason"
+            )
+        if (
+            reported.get("status") != "invalid"
+            and denominator > 0
+            and isinstance(coverage, (int, float))
+            and not isinstance(coverage, bool)
+            and abs(coverage - execution["executed_ops"] / denominator) > 0.001
+        ):
+            # Coverage forgives only the unsupported bucket. A coverage number
+            # computed any other way is exactly the flattery this prevents.
+            errors.append(
+                f"{path}.execution.coverage must be executed_ops / "
+                "(planned_ops - unsupported)"
+            )
+
+
+def _validate_negative_control(
+    reported: dict[str, Any], path: str, errors: list[str]
+) -> None:
+    """A scored battery must prove its checker caught wrong answers."""
+    status = reported.get("status")
+    control = reported.get("negative_control")
+    if status == "unsupported":
+        return
+    if not isinstance(control, dict):
+        errors.append(f"{path}.negative_control must be an object")
+        return
+    if control.get("status") not in {"passed", "failed", "error"}:
+        errors.append(f"{path}.negative_control.status must be passed, failed, or error")
+    caught, total = control.get("caught"), control.get("total")
+    if (
+        not isinstance(caught, int)
+        or not isinstance(total, int)
+        or isinstance(caught, bool)
+        or isinstance(total, bool)
+        or total < 3
+        or not 0 <= caught <= total
+    ):
+        errors.append(
+            f"{path}.negative_control must report caught/total with total >= 3"
+        )
+        return
+    if control["status"] == "passed" and caught != total:
+        errors.append(f"{path}.negative_control passed but did not catch every control")
+    if status == "scored" and control["status"] != "passed":
+        errors.append(
+            f"{path} is scored but its negative control did not pass; "
+            "the battery is invalid, not scored"
+        )
+    if status == "invalid":
+        if control["status"] == "passed":
+            errors.append(f"{path} is invalid but its negative control passed")
+        if reported.get("valid") is not False:
+            errors.append(f"{path}.valid must be false for an invalid battery")
+        if not reported.get("invalid_reason"):
+            errors.append(f"{path}.invalid_reason must explain the invalidation")
+
+
 def _validate_decision_safety(metrics: dict[str, Any], errors: list[str]) -> None:
     safety = metrics.get("decision_safety")
     if safety is None:
@@ -137,6 +260,9 @@ def _validate_decision_safety(metrics: dict[str, Any], errors: list[str]) -> Non
             not isinstance(lag, (int, float)) or isinstance(lag, bool) or lag < 0
         ):
             errors.append(f"{path}.invalidation_lag_writes must be null or non-negative")
+
+        _validate_execution(reported, path, errors)
+        _validate_negative_control(reported, path, errors)
 
     unknown = set(safety) - set(_BATTERIES) - {"suite_version"}
     for key in sorted(unknown):

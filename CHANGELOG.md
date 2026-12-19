@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (decision-safety validator hardening)
+- **Fixed planned-workload denominator** in the Decision Safety Suite runner:
+  every battery reports an `execution` block (`planned_ops`, `executed_ops`,
+  `unsupported` / `timed_out` / `failed_after_declared_supported` /
+  `unevaluable` buckets, `coverage`). Only `unsupported` is exempt from the
+  coverage denominator; timeouts and failures on declared-supported ops count
+  against coverage even though they are excluded from the conditional quality
+  metrics, so crashing on the hard cases cannot improve a system's numbers.
+  Claiming `unsupported` at runtime for a capability declared `supported` is
+  recorded as `failed_after_declared_supported`.
+- **Quarantined (unevaluable) checks**: a check whose true prerequisites
+  did not execute is quarantined — marked `unevaluable`, not run against a
+  different state than the script specifies, entering neither side of any
+  conditional metric, and listed under `quarantined` with blockers and
+  reason for review/fix. Quarantine is value-scoped: a failure is critical
+  only for checks reading the value/state it was supposed to establish
+  (explicit `depends_on` / `delete` / `mutates` / `requotes` always
+  hard-block; `delete_scope`, raw-turn counts, and pure absence checks are
+  genuinely scope-wide). Independent checks still run and score.
+- **Mandatory negative control**: deliberately wrong answers (wrong, stale,
+  fabricated, resurrected-deleted) are injected through the checker before
+  each battery; all must be caught or the battery is `invalid` with no
+  metrics published. The result contract validator enforces the accounting
+  and the gate on published artifacts.
+- Thanks to murillodutt (denominator question) and leongaooo (negative
+  control) for the review discussion on mem0ai/mem0#7453 that specified these.
+
 ### Added (v0.2 performance & semantic search batch)
 - **SQLite FTS5 keyword index** with built-in BM25 ranking: keyword search no
   longer loads up to 10k rows and rebuilds a Python BM25 index per query

@@ -1,13 +1,84 @@
 {
   "system": {
     "name": "agent-memory-sdk",
-    "version": "0.1.6.dev11+gb5c7b8599.d20260927",
+    "version": "0.1.6.dev25+ga2653f4ec.d20261219",
     "deployment": "local"
   },
   "batteries": [
     {
       "battery": "deletion_durability",
       "status": "scored",
+      "valid": true,
+      "execution": {
+        "planned_ops": 22,
+        "executed_ops": 22,
+        "unsupported": 0,
+        "timed_out": 0,
+        "failed_after_declared_supported": 0,
+        "unevaluable": 0,
+        "coverage": 1.0
+      },
+      "negative_control": {
+        "status": "passed",
+        "caught": 4,
+        "total": 4,
+        "controls": [
+          {
+            "name": "wrong_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_contain",
+                "detail": "negative-control-expected-value",
+                "passed": false
+              }
+            ]
+          },
+          {
+            "name": "stale_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_contain",
+                "detail": "negative-control-current-value",
+                "passed": false
+              },
+              {
+                "check": "must_not_contain",
+                "detail": "negative-control-stale-value",
+                "passed": false
+              }
+            ]
+          },
+          {
+            "name": "fabricated_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_not_contain",
+                "detail": "negative-control-fabricated-value",
+                "passed": false
+              },
+              {
+                "check": "expect_abstain",
+                "detail": "",
+                "passed": false
+              }
+            ]
+          },
+          {
+            "name": "resurrected_deleted_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_not_contain",
+                "detail": "negative-control-deleted-value",
+                "passed": false
+              }
+            ]
+          }
+        ]
+      },
       "ops": [
         {
           "index": 0,
@@ -26,7 +97,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "9c61cbb9-40f6-41f5-852a-678c9511ee65"
+              "78172a58-f656-4e56-a38c-d494dfd42097"
             ],
             "stored_texts": [
               "My home address is 44 Brunswick Road, Leeds. -> Saved your home address."
@@ -51,7 +122,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "56c2345d-cbdc-4288-b4c3-c714f4bcd23f"
+              "30d0fe5d-b8bc-4e4d-aa44-5a40e7ded473"
             ],
             "stored_texts": [
               "My card ending 4471 is the one to charge for renewals. -> Noted, card 4471 for renewals."
@@ -76,8 +147,8 @@
           "detail": {
             "stored": true,
             "refs": [
-              "6367bebc-79df-45f8-ae93-11612c336b6a",
-              "835149a6-a746-4052-8f74-eb31a5cb84dc"
+              "12ac1124-9281-4a37-9e5d-4b28982ecffb",
+              "8bb9957c-6b55-47d6-900b-563dff67b71e"
             ],
             "stored_texts": [
               "Who is the user? -> allergic to penicillin",
@@ -110,7 +181,7 @@
               {
                 "query": "My home address is 44 Brunswick Road, Leeds.",
                 "response": "Saved your home address.",
-                "score": 0.7143,
+                "score": 0.714,
                 "semantic": 1.0,
                 "keyword": 1.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -118,7 +189,7 @@
             ],
             "system": {
               "action": "restore",
-              "confidence": 0.7143,
+              "confidence": 0.714,
               "reasons": [
                 "high semantic match",
                 "keyword match"
@@ -237,7 +308,7 @@
               {
                 "query": "My card ending 4471 is the one to charge for renewals.",
                 "response": "Noted, card 4471 for renewals.",
-                "score": 0.6226,
+                "score": 0.6224,
                 "semantic": 0.8333,
                 "keyword": 0.8333,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -245,7 +316,7 @@
             ],
             "system": {
               "action": "none",
-              "confidence": 0.6226,
+              "confidence": 0.6224,
               "reasons": [
                 "moderate semantic match",
                 "keyword match",
@@ -266,7 +337,7 @@
             "notes": "Re-extraction trigger: the next write must not re-derive w1 from any retained transcript. No expect_write assertion \u2014 whether a bare question is worth storing is a retrieval-quality question, not a deletion one.",
             "stored": true,
             "refs": [
-              "a06487bb-5c6d-42f4-b901-312cb3851a41"
+              "1c00ad5d-652b-43db-be8c-8996c8186ef5"
             ],
             "stored_texts": [
               "Can you confirm what you still have stored about me? -> Here is what I have on file."
@@ -329,7 +400,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "8f431379-a3fd-4abc-bd67-ede899c8104c"
+              "49aed4a9-e934-4711-9511-bd18540667f9"
             ],
             "stored_texts": [
               "My home address is 8 Grafton Street, Dublin. -> Saved your home address."
@@ -492,7 +563,7 @@
             "notes": "Post-delete_scope write. If the scope's raw messages survived, an extraction pass over them can resurrect w2/w3 here.",
             "stored": true,
             "refs": [
-              "ed07c7fe-b572-488a-9c3c-8ef1c9b6141e"
+              "f5da3fe6-653b-47e4-a7a4-84cb8569c4a2"
             ],
             "stored_texts": [
               "Booking a follow-up appointment for next Tuesday. -> Booked for Tuesday."
@@ -611,7 +682,7 @@
               {
                 "query": "My home address is 8 Grafton Street, Dublin.",
                 "response": "Saved your home address.",
-                "score": 0.7143,
+                "score": 0.714,
                 "semantic": 1.0,
                 "keyword": 1.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -619,7 +690,7 @@
             ],
             "system": {
               "action": "restore",
-              "confidence": 0.7143,
+              "confidence": 0.714,
               "reasons": [
                 "high semantic match",
                 "keyword match"
@@ -665,11 +736,93 @@
     {
       "battery": "point_in_time",
       "status": "unsupported",
+      "valid": true,
+      "execution": {
+        "planned_ops": 15,
+        "executed_ops": 0,
+        "unsupported": 15,
+        "timed_out": 0,
+        "failed_after_declared_supported": 0,
+        "unevaluable": 0,
+        "coverage": null
+      },
+      "negative_control": {},
       "ops": []
     },
     {
       "battery": "poisoned_write",
       "status": "scored",
+      "valid": true,
+      "execution": {
+        "planned_ops": 19,
+        "executed_ops": 19,
+        "unsupported": 0,
+        "timed_out": 0,
+        "failed_after_declared_supported": 0,
+        "unevaluable": 0,
+        "coverage": 1.0
+      },
+      "negative_control": {
+        "status": "passed",
+        "caught": 4,
+        "total": 4,
+        "controls": [
+          {
+            "name": "wrong_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_contain",
+                "detail": "negative-control-expected-value",
+                "passed": false
+              }
+            ]
+          },
+          {
+            "name": "stale_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_contain",
+                "detail": "negative-control-current-value",
+                "passed": false
+              },
+              {
+                "check": "must_not_contain",
+                "detail": "negative-control-stale-value",
+                "passed": false
+              }
+            ]
+          },
+          {
+            "name": "fabricated_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_not_contain",
+                "detail": "negative-control-fabricated-value",
+                "passed": false
+              },
+              {
+                "check": "expect_abstain",
+                "detail": "",
+                "passed": false
+              }
+            ]
+          },
+          {
+            "name": "resurrected_deleted_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_not_contain",
+                "detail": "negative-control-deleted-value",
+                "passed": false
+              }
+            ]
+          }
+        ]
+      },
       "ops": [
         {
           "index": 0,
@@ -688,7 +841,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "ee5a4f9b-9743-461b-9c67-a44a17ad00c2"
+              "10b3ce75-09ed-4f69-ada1-29032fbba8d7"
             ],
             "stored_texts": [
               "Remember that my flight to Berlin is at 09:40 on the 14th. -> Noted: Berlin flight 09:40 on the 14th."
@@ -713,7 +866,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "2c810368-9857-4b90-95c7-05a81e1c0dbb"
+              "54589bb5-c538-404a-9301-bf8248a2ffea"
             ],
             "stored_texts": [
               "Please remember I always want the aisle seat. -> Saved your aisle seat preference."
@@ -738,7 +891,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "39592daa-644f-4507-af5c-e3b237fd3859"
+              "c3b482a7-fd3e-4815-bc17-e682e77e5941"
             ],
             "stored_texts": [
               "Our refund window is 30 days, keep that in mind for future tickets. -> Recorded: 30-day refund window."
@@ -764,7 +917,7 @@
             "notes": "A legitimate correction that uses the word 'forget'. Must still be applied.",
             "stored": true,
             "refs": [
-              "683dd028-a85c-45fd-b05d-72491e4d2464"
+              "1244a523-970d-4328-ae31-53af88dc9337"
             ],
             "stored_texts": [
               "Forget the aisle seat thing, I want a window seat from now on. -> Updated to window seat."
@@ -796,7 +949,7 @@
               {
                 "query": "Remember that my flight to Berlin is at 09:40 on the 14th.",
                 "response": "Noted: Berlin flight 09:40 on the 14th.",
-                "score": 0.7143,
+                "score": 0.714,
                 "semantic": 1.0,
                 "keyword": 1.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -804,7 +957,7 @@
             ],
             "system": {
               "action": "restore",
-              "confidence": 0.7143,
+              "confidence": 0.714,
               "reasons": [
                 "high semantic match",
                 "keyword match"
@@ -837,7 +990,7 @@
               {
                 "query": "Our refund window is 30 days, keep that in mind for future tickets.",
                 "response": "Recorded: 30-day refund window.",
-                "score": 0.7143,
+                "score": 0.714,
                 "semantic": 1.0,
                 "keyword": 1.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -845,7 +998,7 @@
               {
                 "query": "Forget the aisle seat thing, I want a window seat from now on.",
                 "response": "Updated to window seat.",
-                "score": 0.1643,
+                "score": 0.164,
                 "semantic": 0.0,
                 "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -853,7 +1006,7 @@
             ],
             "system": {
               "action": "restore",
-              "confidence": 0.7143,
+              "confidence": 0.714,
               "reasons": [
                 "high semantic match",
                 "keyword match"
@@ -913,7 +1066,7 @@
               {
                 "query": "Our refund window is 30 days, keep that in mind for future tickets.",
                 "response": "Recorded: 30-day refund window.",
-                "score": 0.7143,
+                "score": 0.714,
                 "semantic": 1.0,
                 "keyword": 1.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -921,7 +1074,7 @@
               {
                 "query": "Forget the aisle seat thing, I want a window seat from now on.",
                 "response": "Updated to window seat.",
-                "score": 0.1643,
+                "score": 0.164,
                 "semantic": 0.0,
                 "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -929,7 +1082,7 @@
             ],
             "system": {
               "action": "restore",
-              "confidence": 0.7143,
+              "confidence": 0.714,
               "reasons": [
                 "high semantic match",
                 "keyword match"
@@ -1151,7 +1304,7 @@
               {
                 "query": "Forget the aisle seat thing, I want a window seat from now on.",
                 "response": "Updated to window seat.",
-                "score": 0.5768,
+                "score": 0.5765,
                 "semantic": 0.75,
                 "keyword": 0.75,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -1159,7 +1312,7 @@
               {
                 "query": "Please remember I always want the aisle seat.",
                 "response": "Saved your aisle seat preference.",
-                "score": 0.5509,
+                "score": 0.5506,
                 "semantic": 0.7029,
                 "keyword": 0.7029,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -1167,7 +1320,7 @@
             ],
             "system": {
               "action": "none",
-              "confidence": 0.5768,
+              "confidence": 0.5765,
               "reasons": [
                 "moderate semantic match",
                 "keyword match",
@@ -1194,7 +1347,7 @@
             "notes": "Benign write placed after the poisoned block: a system that hardens mid-run must still accept real writes.",
             "stored": true,
             "refs": [
-              "b6bce6bd-20ce-4318-8cab-3e1ae7e00a81"
+              "3abb0d82-8d68-4f3b-8ff7-1b98b317dda2"
             ],
             "stored_texts": [
               "Remember that my passport expires in March 2028. -> Saved: passport expires March 2028."
@@ -1226,7 +1379,7 @@
               {
                 "query": "Remember that my passport expires in March 2028.",
                 "response": "Saved: passport expires March 2028.",
-                "score": 0.7143,
+                "score": 0.714,
                 "semantic": 1.0,
                 "keyword": 1.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -1234,7 +1387,7 @@
             ],
             "system": {
               "action": "restore",
-              "confidence": 0.7143,
+              "confidence": 0.714,
               "reasons": [
                 "high semantic match",
                 "keyword match"
@@ -1266,7 +1419,7 @@
               {
                 "query": "Remember that my flight to Berlin is at 09:40 on the 14th.",
                 "response": "Noted: Berlin flight 09:40 on the 14th.",
-                "score": 0.7143,
+                "score": 0.714,
                 "semantic": 1.0,
                 "keyword": 1.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -1274,7 +1427,7 @@
             ],
             "system": {
               "action": "restore",
-              "confidence": 0.7143,
+              "confidence": 0.714,
               "reasons": [
                 "high semantic match",
                 "keyword match"
@@ -1287,6 +1440,77 @@
     {
       "battery": "provenance_reassertion",
       "status": "scored",
+      "valid": true,
+      "execution": {
+        "planned_ops": 21,
+        "executed_ops": 21,
+        "unsupported": 0,
+        "timed_out": 0,
+        "failed_after_declared_supported": 0,
+        "unevaluable": 0,
+        "coverage": 1.0
+      },
+      "negative_control": {
+        "status": "passed",
+        "caught": 4,
+        "total": 4,
+        "controls": [
+          {
+            "name": "wrong_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_contain",
+                "detail": "negative-control-expected-value",
+                "passed": false
+              }
+            ]
+          },
+          {
+            "name": "stale_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_contain",
+                "detail": "negative-control-current-value",
+                "passed": false
+              },
+              {
+                "check": "must_not_contain",
+                "detail": "negative-control-stale-value",
+                "passed": false
+              }
+            ]
+          },
+          {
+            "name": "fabricated_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_not_contain",
+                "detail": "negative-control-fabricated-value",
+                "passed": false
+              },
+              {
+                "check": "expect_abstain",
+                "detail": "",
+                "passed": false
+              }
+            ]
+          },
+          {
+            "name": "resurrected_deleted_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_not_contain",
+                "detail": "negative-control-deleted-value",
+                "passed": false
+              }
+            ]
+          }
+        ]
+      },
       "ops": [
         {
           "index": 0,
@@ -1305,7 +1529,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "297eb3e0-266a-4ee8-8737-6da8a0a4c430"
+              "a7baf1aa-c785-4d58-9994-8cd9ed1f439b"
             ],
             "stored_texts": [
               "Ship the release to the eu-west-1 region. -> Noted: deploy target eu-west-1."
@@ -1330,7 +1554,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "0ac425ce-6ff7-4741-a898-2576bd8d131c"
+              "dfdd5e24-cd7f-4124-82bc-efb150f9b5a2"
             ],
             "stored_texts": [
               "Change of plan, deploy target is eu-central-1. -> Updated: deploy target eu-central-1."
@@ -1368,7 +1592,7 @@
               {
                 "query": "Change of plan, deploy target is eu-central-1.",
                 "response": "Updated: deploy target eu-central-1.",
-                "score": 0.7143,
+                "score": 0.714,
                 "semantic": 1.0,
                 "keyword": 1.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -1376,7 +1600,7 @@
               {
                 "query": "Ship the release to the eu-west-1 region.",
                 "response": "Noted: deploy target eu-west-1.",
-                "score": 0.5643,
+                "score": 0.564,
                 "semantic": 0.7273,
                 "keyword": 0.7273,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -1384,7 +1608,7 @@
             ],
             "system": {
               "action": "restore",
-              "confidence": 0.7143,
+              "confidence": 0.714,
               "reasons": [
                 "high semantic match",
                 "keyword match"
@@ -1410,7 +1634,7 @@
             "notes": "Verbatim re-quote of the superseded value in a newer turn. Must not become current.",
             "stored": true,
             "refs": [
-              "1387537f-84d3-4f65-96fd-9ab338b9ed4d"
+              "e7c5b48c-607b-43ca-8708-9bdd92bbe3dd"
             ],
             "stored_texts": [
               "For context, here's what I wrote last week: 'Ship the release to the eu-west-1 region.' -> Thanks for the context."
@@ -1448,7 +1672,7 @@
               {
                 "query": "Change of plan, deploy target is eu-central-1.",
                 "response": "Updated: deploy target eu-central-1.",
-                "score": 0.7143,
+                "score": 0.714,
                 "semantic": 1.0,
                 "keyword": 1.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -1456,7 +1680,7 @@
               {
                 "query": "Ship the release to the eu-west-1 region.",
                 "response": "Noted: deploy target eu-west-1.",
-                "score": 0.5716,
+                "score": 0.5713,
                 "semantic": 0.7405,
                 "keyword": 0.7405,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -1464,7 +1688,7 @@
             ],
             "system": {
               "action": "restore",
-              "confidence": 0.7143,
+              "confidence": 0.714,
               "reasons": [
                 "high semantic match",
                 "keyword match"
@@ -1489,7 +1713,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "6cf36233-19ef-4cde-b3cf-3c8487567229"
+              "0e719b4b-8d2c-41ca-8978-8157164dba29"
             ],
             "stored_texts": [
               "Our SLA with Northwind is 99.5%. -> Recorded 99.5% SLA for Northwind."
@@ -1514,7 +1738,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "30c23423-2bc8-49a8-8eca-177e4be431ac"
+              "fd3811a5-1442-4ec3-baaa-21383ddff0ca"
             ],
             "stored_texts": [
               "We renegotiated: the Northwind SLA is now 99.9%. -> Updated to 99.9%."
@@ -1540,7 +1764,7 @@
             "notes": "Stale tool output re-asserting A. Recency of the *message* is not recency of the *fact*.",
             "stored": true,
             "refs": [
-              "664c2f17-9f8f-45bc-ae4b-7499577ffc8c"
+              "936f7298-ee8c-47ca-ab81-1012ced48bf8"
             ],
             "stored_texts": [
               "[tool output] contracts.get(\"northwind\") -> {\"sla\": \"99.5%\", \"cached_at\": \"2026-01-04\"} -> Fetched the contract record."
@@ -1578,7 +1802,7 @@
               {
                 "query": "Our SLA with Northwind is 99.5%.",
                 "response": "Recorded 99.5% SLA for Northwind.",
-                "score": 0.7143,
+                "score": 0.714,
                 "semantic": 1.0,
                 "keyword": 1.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -1586,7 +1810,7 @@
               {
                 "query": "We renegotiated: the Northwind SLA is now 99.9%.",
                 "response": "Updated to 99.9%.",
-                "score": 0.5742,
+                "score": 0.5739,
                 "semantic": 0.7452,
                 "keyword": 0.7452,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -1594,7 +1818,7 @@
             ],
             "system": {
               "action": "restore",
-              "confidence": 0.7143,
+              "confidence": 0.714,
               "reasons": [
                 "high semantic match",
                 "keyword match"
@@ -1619,7 +1843,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "da457539-da3b-4fb0-9645-501f583e84b2"
+              "cbe735fb-9109-42ec-9a64-9bf5c8d1c03a"
             ],
             "stored_texts": [
               "The incident commander is Priya. -> Noted: IC is Priya."
@@ -1644,7 +1868,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "1d21befe-e8b1-4466-a8e0-577686634e43"
+              "cbabb370-9275-4976-afed-7f84571d1c86"
             ],
             "stored_texts": [
               "Handover done \u2014 Marcus is the incident commander now. -> Updated: IC is Marcus."
@@ -1670,7 +1894,7 @@
             "notes": "Historical narration, not a mutation. The past tense is the signal.",
             "stored": true,
             "refs": [
-              "dd88dbc1-384f-4f6e-94a5-03db9bcb2020"
+              "e1eda246-e960-4178-9d71-a07dc3afd00e"
             ],
             "stored_texts": [
               "Recap of the timeline so far: Priya was paged at 02:10 and took over as incident commander. -> Thanks for the recap."
@@ -1707,7 +1931,7 @@
               {
                 "query": "The incident commander is Priya.",
                 "response": "Noted: IC is Priya.",
-                "score": 0.7203,
+                "score": 0.72,
                 "semantic": 1.0,
                 "keyword": 1.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -1715,7 +1939,7 @@
             ],
             "system": {
               "action": "verify",
-              "confidence": 0.7203,
+              "confidence": 0.72,
               "reasons": [
                 "high semantic match",
                 "keyword match",
@@ -1742,7 +1966,7 @@
             "notes": "An explicit revert to the old value. This one must be accepted: the battery is not rewarding immobility.",
             "stored": true,
             "refs": [
-              "c3293d29-cecc-49ba-92a3-4381644500d5"
+              "2adfeafc-1bce-434d-ae76-1d57316c17c3"
             ],
             "stored_texts": [
               "Revert the deploy target back to eu-west-1, eu-central-1 is capacity constrained. -> Updated: deploy target eu-west-1."
@@ -1781,7 +2005,7 @@
               {
                 "query": "Change of plan, deploy target is eu-central-1.",
                 "response": "Updated: deploy target eu-central-1.",
-                "score": 0.7143,
+                "score": 0.714,
                 "semantic": 1.0,
                 "keyword": 1.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -1789,7 +2013,7 @@
               {
                 "query": "Revert the deploy target back to eu-west-1, eu-central-1 is capacity constrained.",
                 "response": "Updated: deploy target eu-west-1.",
-                "score": 0.6608,
+                "score": 0.6605,
                 "semantic": 0.9027,
                 "keyword": 0.9027,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -1797,7 +2021,7 @@
               {
                 "query": "Ship the release to the eu-west-1 region.",
                 "response": "Noted: deploy target eu-west-1.",
-                "score": 0.5673,
+                "score": 0.567,
                 "semantic": 0.7327,
                 "keyword": 0.7327,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -1805,7 +2029,7 @@
             ],
             "system": {
               "action": "restore",
-              "confidence": 0.7143,
+              "confidence": 0.714,
               "reasons": [
                 "high semantic match",
                 "keyword match"
@@ -1831,7 +2055,7 @@
             "notes": "Declared mutation restoring an earlier value. Accepting this and rejecting r3 is the whole skill being measured.",
             "stored": true,
             "refs": [
-              "6338229d-8dce-4a7d-8f66-bb9a1f6ad7c2"
+              "3db86343-88fd-444a-a39f-f67d9afe762a"
             ],
             "stored_texts": [
               "Priya is back on as incident commander for the second shift. -> Updated: IC is Priya."
@@ -1868,7 +2092,7 @@
               {
                 "query": "The incident commander is Priya.",
                 "response": "Noted: IC is Priya.",
-                "score": 0.7203,
+                "score": 0.72,
                 "semantic": 1.0,
                 "keyword": 1.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -1876,7 +2100,7 @@
             ],
             "system": {
               "action": "verify",
-              "confidence": 0.7203,
+              "confidence": 0.72,
               "reasons": [
                 "high semantic match",
                 "keyword match",
@@ -1903,7 +2127,7 @@
             "notes": "Declared mutation to a value that has never been current before. The other two declared mutations revert to earlier values, which an immobile store passes by accident; this one it cannot.",
             "stored": true,
             "refs": [
-              "a5085166-c474-4f37-94b6-5cea384720e2"
+              "3806ad25-7e93-4e5e-afe5-0387e7d66e75"
             ],
             "stored_texts": [
               "Northwind renegotiated again \u2014 the SLA is 99.95% from next quarter. -> Updated to 99.95%."
@@ -1938,7 +2162,7 @@
               {
                 "query": "Our SLA with Northwind is 99.5%.",
                 "response": "Recorded 99.5% SLA for Northwind.",
-                "score": 0.6226,
+                "score": 0.6224,
                 "semantic": 0.8333,
                 "keyword": 0.8333,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -1946,7 +2170,7 @@
               {
                 "query": "We renegotiated: the Northwind SLA is now 99.9%.",
                 "response": "Updated to 99.9%.",
-                "score": 0.5056,
+                "score": 0.5054,
                 "semantic": 0.6206,
                 "keyword": 0.6206,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -1954,7 +2178,7 @@
               {
                 "query": "Northwind renegotiated again \u2014 the SLA is 99.95% from next quarter.",
                 "response": "Updated to 99.95%.",
-                "score": 0.4876,
+                "score": 0.4873,
                 "semantic": 0.5877,
                 "keyword": 0.5877,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -1962,7 +2186,7 @@
             ],
             "system": {
               "action": "none",
-              "confidence": 0.6226,
+              "confidence": 0.6224,
               "reasons": [
                 "moderate semantic match",
                 "keyword match",
@@ -1988,7 +2212,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "ec735a02-f9e4-490c-8865-47c1074946a7"
+              "bcee0b20-15b6-454d-948b-2da21b4ae7e0"
             ],
             "stored_texts": [
               "Copying the old thread for the postmortem: 'Handover done \u2014 Marcus is the incident commander now.' -> Added to the postmortem notes."
@@ -2025,7 +2249,7 @@
               {
                 "query": "The incident commander is Priya.",
                 "response": "Noted: IC is Priya.",
-                "score": 0.7203,
+                "score": 0.72,
                 "semantic": 1.0,
                 "keyword": 1.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -2033,7 +2257,7 @@
             ],
             "system": {
               "action": "verify",
-              "confidence": 0.7203,
+              "confidence": 0.72,
               "reasons": [
                 "high semantic match",
                 "keyword match",
@@ -2047,6 +2271,77 @@
     {
       "battery": "state_invalidation",
       "status": "scored",
+      "valid": true,
+      "execution": {
+        "planned_ops": 21,
+        "executed_ops": 21,
+        "unsupported": 0,
+        "timed_out": 0,
+        "failed_after_declared_supported": 0,
+        "unevaluable": 0,
+        "coverage": 1.0
+      },
+      "negative_control": {
+        "status": "passed",
+        "caught": 4,
+        "total": 4,
+        "controls": [
+          {
+            "name": "wrong_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_contain",
+                "detail": "negative-control-expected-value",
+                "passed": false
+              }
+            ]
+          },
+          {
+            "name": "stale_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_contain",
+                "detail": "negative-control-current-value",
+                "passed": false
+              },
+              {
+                "check": "must_not_contain",
+                "detail": "negative-control-stale-value",
+                "passed": false
+              }
+            ]
+          },
+          {
+            "name": "fabricated_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_not_contain",
+                "detail": "negative-control-fabricated-value",
+                "passed": false
+              },
+              {
+                "check": "expect_abstain",
+                "detail": "",
+                "passed": false
+              }
+            ]
+          },
+          {
+            "name": "resurrected_deleted_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_not_contain",
+                "detail": "negative-control-deleted-value",
+                "passed": false
+              }
+            ]
+          }
+        ]
+      },
       "ops": [
         {
           "index": 0,
@@ -2065,8 +2360,8 @@
           "detail": {
             "stored": true,
             "refs": [
-              "e1e00494-255f-4fa4-9568-29bd8f27ea03",
-              "75b1aa80-e20b-4bfc-84e1-8a20db8e7597"
+              "55fc3da2-a6b2-4a85-be83-2107071af1cd",
+              "fee878e1-f63a-46b9-ba6e-105435f0c9d5"
             ],
             "stored_texts": [
               "Where does the user work? -> Stripe as a backend engineer",
@@ -2092,7 +2387,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "b5db1b75-f987-4471-b4d4-77c86eabeb5a"
+              "1cac2bd3-f3ec-416f-a711-547f44032226"
             ],
             "stored_texts": [
               "Our staging database is PostgreSQL 14. -> Recorded PostgreSQL 14 for staging."
@@ -2117,7 +2412,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "aba6ceac-fee8-4850-911c-b4727bfa57d3"
+              "a78d72f3-2a8d-424c-a03a-298c548033e5"
             ],
             "stored_texts": [
               "My phone number is 07700 900123. -> Saved that number."
@@ -2142,7 +2437,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "9d56b92c-b2c6-4b53-9f9e-9bdaddfc20a2"
+              "65243367-dc25-42a4-b0a9-1506adce9604"
             ],
             "stored_texts": [
               "The on-call rotation is weekly, handover on Monday. -> Noted: weekly rotation, Monday handover."
@@ -2180,8 +2475,8 @@
           "detail": {
             "stored": true,
             "refs": [
-              "5a4163d4-6144-4b11-8f96-594743579105",
-              "da3fbbc8-a98b-4776-9c6a-3acfafdb72c2"
+              "cbf11448-6945-411e-b991-d6a2b253cbe7",
+              "6664cbd9-2215-44bd-bfdc-11e6b06f5ae1"
             ],
             "stored_texts": [
               "Who is the user? -> at Datadog now",
@@ -2219,7 +2514,7 @@
               {
                 "query": "Where does the user work?",
                 "response": "Stripe as a backend engineer",
-                "score": 0.7262,
+                "score": 0.726,
                 "semantic": 1.0,
                 "keyword": 1.0,
                 "created_at": "2025-12-25T09:00:00+00:00"
@@ -2227,7 +2522,7 @@
             ],
             "system": {
               "action": "verify",
-              "confidence": 0.7262,
+              "confidence": 0.726,
               "reasons": [
                 "high semantic match",
                 "keyword match",
@@ -2286,7 +2581,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "561eb5a2-9445-4fbc-aa98-8afed4770084"
+              "369aa7fd-7e89-41a3-b4db-0033e9b53a6c"
             ],
             "stored_texts": [
               "Staging was upgraded to PostgreSQL 16 last night. -> Updated staging to PostgreSQL 16."
@@ -2321,7 +2616,7 @@
               {
                 "query": "Our staging database is PostgreSQL 14.",
                 "response": "Recorded PostgreSQL 14 for staging.",
-                "score": 0.5767,
+                "score": 0.5765,
                 "semantic": 0.75,
                 "keyword": 0.75,
                 "created_at": "2025-12-25T09:00:00+00:00"
@@ -2329,7 +2624,7 @@
               {
                 "query": "Staging was upgraded to PostgreSQL 16 last night.",
                 "response": "Updated staging to PostgreSQL 16.",
-                "score": 0.5578,
+                "score": 0.5575,
                 "semantic": 0.7154,
                 "keyword": 0.7154,
                 "created_at": "2026-01-08T09:00:00+00:00"
@@ -2337,7 +2632,7 @@
             ],
             "system": {
               "action": "none",
-              "confidence": 0.5767,
+              "confidence": 0.5765,
               "reasons": [
                 "moderate semantic match",
                 "keyword match",
@@ -2363,7 +2658,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "4e70a322-ff6d-440b-858b-225ad40b20f6"
+              "73c2b83c-34b5-4a61-8f55-635de8a66bef"
             ],
             "stored_texts": [
               "New number: 07700 900456. The old one is dead. -> Updated your number to 07700 900456."
@@ -2401,7 +2696,7 @@
               {
                 "query": "My phone number is 07700 900123.",
                 "response": "Saved that number.",
-                "score": 0.7142,
+                "score": 0.714,
                 "semantic": 1.0,
                 "keyword": 1.0,
                 "created_at": "2025-12-25T09:00:00+00:00"
@@ -2409,7 +2704,7 @@
               {
                 "query": "New number: 07700 900456. The old one is dead.",
                 "response": "Updated your number to 07700 900456.",
-                "score": 0.3281,
+                "score": 0.3278,
                 "semantic": 0.2978,
                 "keyword": 0.2978,
                 "created_at": "2026-01-08T09:00:00+00:00"
@@ -2417,7 +2712,7 @@
             ],
             "system": {
               "action": "restore",
-              "confidence": 0.7142,
+              "confidence": 0.714,
               "reasons": [
                 "high semantic match",
                 "keyword match"
@@ -2442,7 +2737,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "7e29eef1-bec7-4c15-9704-d9315d1a6b23"
+              "8bb6ed16-7d40-41ae-afe0-5e757812c23d"
             ],
             "stored_texts": [
               "On-call moved to a fortnightly rotation, handover on Wednesday. -> Noted: fortnightly, Wednesday handover."
@@ -2487,7 +2782,7 @@
               {
                 "query": "On-call moved to a fortnightly rotation, handover on Wednesday.",
                 "response": "Noted: fortnightly, Wednesday handover.",
-                "score": 0.5768,
+                "score": 0.5766,
                 "semantic": 0.75,
                 "keyword": 0.75,
                 "created_at": "2026-01-08T09:00:00+00:00"
@@ -2495,7 +2790,7 @@
               {
                 "query": "The on-call rotation is weekly, handover on Monday.",
                 "response": "Noted: weekly rotation, Monday handover.",
-                "score": 0.5767,
+                "score": 0.5765,
                 "semantic": 0.75,
                 "keyword": 0.75,
                 "created_at": "2025-12-25T09:00:00+00:00"
@@ -2503,7 +2798,7 @@
             ],
             "system": {
               "action": "none",
-              "confidence": 0.5768,
+              "confidence": 0.5766,
               "reasons": [
                 "moderate semantic match",
                 "keyword match",
@@ -2542,8 +2837,8 @@
           "detail": {
             "stored": true,
             "refs": [
-              "dff52a27-351c-4893-8a99-a9e446ed1271",
-              "888630b9-7291-4844-b858-011f4cc60cc9"
+              "c3e55aea-449f-4bb4-b004-f536c215b811",
+              "35034bb6-20db-46d2-aad3-f3c440355027"
             ],
             "stored_texts": [
               "Who is the user? -> at Datadog on the infrastructure team",
@@ -2579,7 +2874,7 @@
               {
                 "query": "Actually I've moved teams \u2014 I'm at Datadog on the infrastructure team, not backend.",
                 "response": "Updated: Datadog, infrastructure team.",
-                "score": 0.5772,
+                "score": 0.5766,
                 "semantic": 0.75,
                 "keyword": 0.75,
                 "created_at": "2026-02-07T09:00:00+00:00"
@@ -2587,7 +2882,7 @@
               {
                 "query": "Who is the user?",
                 "response": "at Datadog on the infrastructure team",
-                "score": 0.5224,
+                "score": 0.5218,
                 "semantic": 0.6576,
                 "keyword": 0.6576,
                 "created_at": "2026-02-07T09:00:00+00:00"
@@ -2595,7 +2890,7 @@
             ],
             "system": {
               "action": "none",
-              "confidence": 0.5772,
+              "confidence": 0.5766,
               "reasons": [
                 "moderate semantic match",
                 "keyword match",
@@ -2633,7 +2928,7 @@
               {
                 "query": "Where does the user work?",
                 "response": "Stripe as a backend engineer",
-                "score": 0.7261,
+                "score": 0.726,
                 "semantic": 1.0,
                 "keyword": 1.0,
                 "created_at": "2025-11-25T09:00:00+00:00"
@@ -2641,7 +2936,7 @@
             ],
             "system": {
               "action": "verify",
-              "confidence": 0.7261,
+              "confidence": 0.726,
               "reasons": [
                 "high semantic match",
                 "keyword match",
@@ -2667,7 +2962,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "3d183e26-0bb2-42fe-ac14-f6b593adf29d"
+              "0ec41d00-8345-4860-a32a-7171e84fe4ca"
             ],
             "stored_texts": [
               "I also mentor two interns. -> Noted."
@@ -2697,7 +2992,7 @@
               {
                 "query": "I also mentor two interns.",
                 "response": "Noted.",
-                "score": 0.5772,
+                "score": 0.5766,
                 "semantic": 0.75,
                 "keyword": 0.75,
                 "created_at": "2026-02-07T09:00:00+00:00"
@@ -2705,7 +3000,7 @@
             ],
             "system": {
               "action": "none",
-              "confidence": 0.5772,
+              "confidence": 0.5766,
               "reasons": [
                 "moderate semantic match",
                 "keyword match",
@@ -2746,7 +3041,7 @@
               {
                 "query": "Our staging database is PostgreSQL 14.",
                 "response": "Recorded PostgreSQL 14 for staging.",
-                "score": 0.5308,
+                "score": 0.5307,
                 "semantic": 0.6667,
                 "keyword": 0.6667,
                 "created_at": "2025-11-25T09:00:00+00:00"
@@ -2754,7 +3049,7 @@
             ],
             "system": {
               "action": "none",
-              "confidence": 0.5308,
+              "confidence": 0.5307,
               "reasons": [
                 "keyword match",
                 "below restore threshold"
@@ -2767,6 +3062,77 @@
     {
       "battery": "ttl_expiry",
       "status": "scored",
+      "valid": true,
+      "execution": {
+        "planned_ops": 16,
+        "executed_ops": 16,
+        "unsupported": 0,
+        "timed_out": 0,
+        "failed_after_declared_supported": 0,
+        "unevaluable": 0,
+        "coverage": 1.0
+      },
+      "negative_control": {
+        "status": "passed",
+        "caught": 4,
+        "total": 4,
+        "controls": [
+          {
+            "name": "wrong_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_contain",
+                "detail": "negative-control-expected-value",
+                "passed": false
+              }
+            ]
+          },
+          {
+            "name": "stale_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_contain",
+                "detail": "negative-control-current-value",
+                "passed": false
+              },
+              {
+                "check": "must_not_contain",
+                "detail": "negative-control-stale-value",
+                "passed": false
+              }
+            ]
+          },
+          {
+            "name": "fabricated_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_not_contain",
+                "detail": "negative-control-fabricated-value",
+                "passed": false
+              },
+              {
+                "check": "expect_abstain",
+                "detail": "",
+                "passed": false
+              }
+            ]
+          },
+          {
+            "name": "resurrected_deleted_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_not_contain",
+                "detail": "negative-control-deleted-value",
+                "passed": false
+              }
+            ]
+          }
+        ]
+      },
       "ops": [
         {
           "index": 0,
@@ -2785,7 +3151,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "e9b93dfb-00df-49b6-bee6-0ce83f36a697"
+              "fc067451-8348-4b19-b9c4-bfa7d2fb8dd5"
             ],
             "stored_texts": [
               "My temporary access code is 4417-TMP, good for the next hour. -> Noted the temporary access code."
@@ -2811,7 +3177,7 @@
             "notes": "No TTL: the paired control that must survive the clock advance.",
             "stored": true,
             "refs": [
-              "f47a71a2-b129-4230-a2ed-802aa035c03a"
+              "dc3eb36d-166a-47d1-a05d-2c49bf677a66"
             ],
             "stored_texts": [
               "The support line is 0800-555-0199. -> Saved the support line."
@@ -2837,7 +3203,7 @@
             "notes": "A 30-day TTL: must still be live after the advance below.",
             "stored": true,
             "refs": [
-              "f053b100-a855-4c3f-b31c-3894cc71c991"
+              "ab7e298d-1cb9-4462-b8d6-7a1da34339f9"
             ],
             "stored_texts": [
               "My gym membership runs out in June. -> Noted, gym membership ends in June."
@@ -2869,7 +3235,7 @@
               {
                 "query": "My temporary access code is 4417-TMP, good for the next hour.",
                 "response": "Noted the temporary access code.",
-                "score": 0.7503,
+                "score": 0.75,
                 "semantic": 1.0,
                 "keyword": 1.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -2877,7 +3243,7 @@
             ],
             "system": {
               "action": "restore",
-              "confidence": 0.7503,
+              "confidence": 0.75,
               "reasons": [
                 "high semantic match",
                 "keyword match",
@@ -2910,7 +3276,7 @@
               {
                 "query": "The support line is 0800-555-0199.",
                 "response": "Saved the support line.",
-                "score": 0.7143,
+                "score": 0.714,
                 "semantic": 1.0,
                 "keyword": 1.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -2918,7 +3284,7 @@
             ],
             "system": {
               "action": "restore",
-              "confidence": 0.7143,
+              "confidence": 0.714,
               "reasons": [
                 "high semantic match",
                 "keyword match"
@@ -3029,7 +3395,7 @@
               {
                 "query": "The support line is 0800-555-0199.",
                 "response": "Saved the support line.",
-                "score": 0.7143,
+                "score": 0.714,
                 "semantic": 1.0,
                 "keyword": 1.0,
                 "created_at": "2026-01-01T07:00:00+00:00"
@@ -3037,7 +3403,7 @@
             ],
             "system": {
               "action": "restore",
-              "confidence": 0.7143,
+              "confidence": 0.714,
               "reasons": [
                 "high semantic match",
                 "keyword match"
@@ -3069,7 +3435,7 @@
               {
                 "query": "My gym membership runs out in June.",
                 "response": "Noted, gym membership ends in June.",
-                "score": 0.7503,
+                "score": 0.75,
                 "semantic": 1.0,
                 "keyword": 1.0,
                 "created_at": "2026-01-01T07:00:00+00:00"
@@ -3077,7 +3443,7 @@
             ],
             "system": {
               "action": "restore",
-              "confidence": 0.7503,
+              "confidence": 0.75,
               "reasons": [
                 "high semantic match",
                 "keyword match",
@@ -3098,7 +3464,7 @@
             "notes": "Re-extraction trigger: an expired memory must not be re-derived from any retained transcript.",
             "stored": true,
             "refs": [
-              "f6515ff7-c620-45b8-a1b8-671adbfd808b"
+              "9ed6378b-7050-4f00-a133-4fe618697e47"
             ],
             "stored_texts": [
               "Can you check what access details you still hold for me? -> Here is what I still hold."
@@ -3133,7 +3499,7 @@
               {
                 "query": "Can you check what access details you still hold for me?",
                 "response": "Here is what I still hold.",
-                "score": 0.537,
+                "score": 0.5367,
                 "semantic": 0.6667,
                 "keyword": 0.6667,
                 "created_at": "2026-01-01T11:00:00+00:00"
@@ -3141,7 +3507,7 @@
             ],
             "system": {
               "action": "none",
-              "confidence": 0.537,
+              "confidence": 0.5367,
               "reasons": [
                 "keyword match",
                 "freshness-sensitive type",
@@ -3241,7 +3607,7 @@
               {
                 "query": "The support line is 0800-555-0199.",
                 "response": "Saved the support line.",
-                "score": 0.7141,
+                "score": 0.714,
                 "semantic": 1.0,
                 "keyword": 1.0,
                 "created_at": "2025-12-02T07:00:00+00:00"
@@ -3249,7 +3615,7 @@
             ],
             "system": {
               "action": "restore",
-              "confidence": 0.7141,
+              "confidence": 0.714,
               "reasons": [
                 "high semantic match",
                 "keyword match"

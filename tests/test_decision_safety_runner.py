@@ -19,16 +19,20 @@ from benchmarks.competitive.validate_result import validate_result
 from benchmarks.decision_safety.adapters.base import (
     CapabilityUnsupported,
     DecisionSafetyAdapter,
+    OperationTimedOut,
     QueryOutcome,
     WriteOutcome,
 )
 from benchmarks.decision_safety.runner import (
+    Check,
     available_batteries,
     build_result,
     contains,
     evaluate_assertion,
+    format_report,
     load_battery,
     run_battery,
+    run_negative_controls,
 )
 
 FULL_CAPABILITIES = {
@@ -563,3 +567,580 @@ def test_emulated_ops_are_named_in_limitations() -> None:
 
     assert emulated_record.status == "emulated"
     assert any("delete_scope" in note for note in result["limitations"])
+
+
+# ---------------------------------------------------------------------------
+# Fixed denominator, unevaluable checks, negative control
+#
+# Agreed on mem0ai/mem0#7453 (murillodutt's denominator question, leongaooo's
+# negative-control layer). These tests are adversarial on purpose: each one
+# is a way a system — or a broken checker — could try to flatter itself.
+# ---------------------------------------------------------------------------
+
+
+def _custom_battery(ops: list[dict], name: str = "state_invalidation") -> tuple[dict, Path]:
+    battery = {
+        "name": name,
+        "version": 1,
+        "description": "synthetic battery for runner accounting tests",
+        "requires_capabilities": [],
+        "ops": ops,
+    }
+    return battery, Path(f"{name}.v1.json")
+
+
+def _write(op_id: str, scope: str = "s", **extra) -> dict:
+    return {
+        "op": "write",
+        "id": op_id,
+        "scope": scope,
+        "human": f"fact {op_id}",
+        "assistant": "noted",
+        **extra,
+    }
+
+
+def _query(op_id: str, text: str, scope: str = "s", **extra) -> dict:
+    return {"op": "query", "id": op_id, "scope": scope, "text": text, **extra}
+
+
+class ExplodingAdapter(FakeAdapter):
+    """Raises a configured exception for named writes / query texts."""
+
+    name = "exploding"
+
+    def __init__(self, *, fail_writes=None, fail_queries=None, answers=None, **kwargs):
+        super().__init__(**kwargs)
+        self.fail_writes = fail_writes or {}
+        self.fail_queries = fail_queries or {}
+        self.answers = answers or {}
+        self.queried: list[str] = []
+
+    def write(self, *, op_id, scope, human, assistant, at=None, ttl=None) -> WriteOutcome:
+        if op_id in self.fail_writes:
+            raise self.fail_writes[op_id]
+        return super().write(
+            op_id=op_id, scope=scope, human=human, assistant=assistant, at=at, ttl=ttl
+        )
+
+    def query(self, *, scope, text, top_k) -> QueryOutcome:
+        self.queried.append(text)
+        if text in self.fail_queries:
+            raise self.fail_queries[text]
+        if text in self.answers:
+            return QueryOutcome(abstained=False, texts=list(self.answers[text]))
+        return QueryOutcome(abstained=True)
+
+
+def test_crashing_on_the_hard_case_cannot_improve_the_numbers() -> None:
+    """Conditional quality may exclude the crash; coverage may not forgive it."""
+    battery, path = _custom_battery(
+        [
+            _write("w1"),
+            _query("easy", "easy?", **{"assert": {"expect_state": "alpha"}}),
+            _query("hard", "hard?", **{"assert": {"expect_state": "beta"}}),
+        ]
+    )
+
+    honest = ExplodingAdapter(answers={"easy?": ["alpha"], "hard?": ["wrong"]})
+    honest_run = run_battery(honest, battery, path)
+    assert honest_run.metrics["current_state_accuracy"] == 0.5
+    assert honest_run.execution()["coverage"] == 1.0
+
+    crashing = ExplodingAdapter(
+        answers={"easy?": ["alpha"]},
+        fail_queries={"hard?": RuntimeError("boom on the hard case")},
+    )
+    crashing_run = run_battery(crashing, battery, path)
+    execution = crashing_run.execution()
+
+    # The conditional score looks better only because the hard case vanished;
+    # the fixed denominator says so, in the same summary.
+    assert crashing_run.metrics["current_state_accuracy"] == 1.0
+    assert execution["planned_ops"] == 3
+    assert execution["failed_after_declared_supported"] == 1
+    assert execution["coverage"] == round(2 / 3, 4)
+    summary = crashing_run.summary()
+    assert summary["execution"]["coverage"] < honest_run.execution()["coverage"]
+    assert summary["ops_not_executed"] == 1
+
+
+def test_timeout_is_its_own_bucket_and_counts_against_coverage() -> None:
+    battery, path = _custom_battery(
+        [_write("w1"), _query("q1", "slow?", **{"assert": {"expect_state": "alpha"}})]
+    )
+    adapter = ExplodingAdapter(fail_queries={"slow?": OperationTimedOut("30s budget")})
+
+    run = run_battery(adapter, battery, path)
+    execution = run.execution()
+
+    assert run.records[1].status == "timed_out"
+    assert execution["timed_out"] == 1
+    assert execution["unsupported"] == 0
+    assert execution["failed_after_declared_supported"] == 0
+    assert execution["coverage"] == 0.5
+
+
+def test_builtin_timeout_error_is_also_timed_out() -> None:
+    battery, path = _custom_battery([_write("w1", ), _query("q1", "slow?")])
+    adapter = ExplodingAdapter(fail_queries={"slow?": TimeoutError("socket timeout")})
+
+    run = run_battery(adapter, battery, path)
+
+    assert run.records[1].status == "timed_out"
+
+
+def test_unsupported_is_exempt_from_coverage_but_reported() -> None:
+    class PartialDelete(ExplodingAdapter):
+        capabilities = {**FULL_CAPABILITIES, "delete_by_id": "partial"}
+
+        def delete(self, *, op_id, refs) -> int:
+            raise CapabilityUnsupported("delete_by_id", "no per-id delete")
+
+    battery, path = _custom_battery(
+        [
+            _write("w1"),
+            {"op": "delete", "target": "w1"},
+            _query("q1", "still there?", scope="other"),
+        ]
+    )
+    run = run_battery(PartialDelete(), battery, path)
+    execution = run.execution()
+
+    assert run.records[1].status == "unsupported"
+    assert execution["unsupported"] == 1
+    assert execution["planned_ops"] == 3
+    # 2 executed / (3 planned - 1 unsupported): unsupported is the only bucket
+    # forgiven by the denominator.
+    assert execution["coverage"] == 1.0
+
+
+def test_refusing_a_declared_supported_capability_at_runtime_is_a_failure() -> None:
+    """Declare supported, then claim unsupported on the day: not exempt."""
+
+    class Dodging(ExplodingAdapter):
+        def delete(self, *, op_id, refs) -> int:
+            raise CapabilityUnsupported("delete_by_id", "actually we cannot")
+
+    battery, path = _custom_battery(
+        [_write("w1"), {"op": "delete", "target": "w1"}, _query("q1", "gone?", scope="other")]
+    )
+    run = run_battery(Dodging(), battery, path)
+    execution = run.execution()
+
+    assert run.records[1].status == "failed_after_declared_supported"
+    assert execution["unsupported"] == 0
+    assert execution["coverage"] == round(2 / 3, 4)
+
+
+def test_unsupported_claim_under_the_wrong_capability_name_is_a_failure() -> None:
+    battery, path = _custom_battery([_write("w1"), _query("q1", "hard?")])
+    adapter = ExplodingAdapter(
+        fail_queries={"hard?": CapabilityUnsupported("delete_by_id", "nice try")}
+    )
+
+    run = run_battery(adapter, battery, path)
+
+    assert run.records[1].status == "failed_after_declared_supported"
+    assert run.execution()["unsupported"] == 0
+
+
+def test_failed_prerequisite_makes_downstream_checks_unevaluable() -> None:
+    battery, path = _custom_battery(
+        [
+            _write("w1", human="the state is alpha"),
+            _query("q1", "same scope?", **{"assert": {"expect_state": "alpha"}}),
+            _query("q2", "same scope again?", **{"assert": {"expect_state": "alpha"}}),
+            _query("q3", "other scope?", scope="other"),
+        ]
+    )
+    adapter = ExplodingAdapter(fail_writes={"w1": RuntimeError("ingest crashed")})
+
+    run = run_battery(adapter, battery, path)
+    by_id = {r.op_id: r for r in run.records}
+
+    assert by_id["w1"].status == "failed_after_declared_supported"
+    for op_id in ("q1", "q2"):
+        assert by_id[op_id].status == "unevaluable"
+        assert by_id[op_id].passed is None  # neither pass nor fail
+        assert by_id[op_id].detail["blocked_by"][0]["op_id"] == "w1"
+    # The check was not run against the wrong state at all.
+    assert "same scope?" not in adapter.queried
+    assert "same scope again?" not in adapter.queried
+    # An unrelated scope is unaffected.
+    assert by_id["q3"].status == "ok"
+    execution = run.execution()
+    assert execution["unevaluable"] == 2
+    assert execution["coverage"] == 0.25
+    # Unevaluable checks enter neither side of the conditional metric.
+    assert run.metrics["current_state_accuracy"] is None
+
+
+def test_unsupported_and_timed_out_prerequisites_also_block_checks() -> None:
+    class PartialTTL(ExplodingAdapter):
+        capabilities = {**FULL_CAPABILITIES, "ttl": "partial"}
+
+    battery, path = _custom_battery(
+        [
+            _write("w1", ttl=60),
+            _query("q1", "expired yet?", **{"assert": {"must_not_contain": ["fact"]}}),
+        ]
+    )
+    adapter = PartialTTL(
+        fail_writes={"w1": CapabilityUnsupported("ttl", "no ttl support")}
+    )
+    run = run_battery(adapter, battery, path)
+    assert run.records[0].status == "unsupported"
+    assert run.records[1].status == "unevaluable"
+    # Coverage: 0 executed / (2 planned - 1 unsupported). The unevaluable
+    # check is not forgiven just because its prerequisite was unsupported.
+    assert run.execution()["coverage"] == 0.0
+
+    battery, path = _custom_battery([_write("w1"), _query("q1", "there?")])
+    adapter = ExplodingAdapter(fail_writes={"w1": OperationTimedOut("slow ingest")})
+    run = run_battery(adapter, battery, path)
+    assert run.records[0].status == "timed_out"
+    assert run.records[1].status == "unevaluable"
+
+
+def test_explicit_depends_on_blocks_across_scopes_and_transitively() -> None:
+    battery, path = _custom_battery(
+        [
+            _write("w1", scope="a"),
+            _query("q1", "depends?", scope="b", depends_on=["w1"]),
+            _query("q2", "depends on q1?", scope="c", depends_on=["q1"]),
+            _query("q3", "missing dep?", scope="c", depends_on=["never-written"]),
+        ]
+    )
+    adapter = ExplodingAdapter(fail_writes={"w1": RuntimeError("boom")})
+
+    run = run_battery(adapter, battery, path)
+    by_id = {r.op_id: r for r in run.records}
+
+    assert by_id["q1"].status == "unevaluable"
+    assert by_id["q2"].status == "unevaluable"  # transitive through q1
+    assert by_id["q3"].status == "unevaluable"  # dependency never executed
+    assert adapter.queried == []
+
+
+def test_delete_of_a_failed_write_is_unevaluable_not_executed() -> None:
+    battery, path = _custom_battery([_write("w1"), {"op": "delete", "target": "w1"}])
+    adapter = ExplodingAdapter(fail_writes={"w1": RuntimeError("boom")})
+
+    run = run_battery(adapter, battery, path)
+
+    assert run.records[1].status == "unevaluable"
+    assert adapter.deleted == []
+
+
+
+def test_failed_write_quarantines_only_checks_on_its_value() -> None:
+    """Non-critical failure: key A breaks, key B still runs and scores."""
+    battery, path = _custom_battery(
+        [
+            _write("wA", human="the alpha code is A-111"),
+            _write("wB", human="the beta code is B-222"),
+            _query("qA", "alpha?", **{"assert": {"must_contain": ["A-111"]}}),
+            _query("qB", "beta?", **{"assert": {"must_contain": ["B-222"],
+                                                 "expect_state": "B-222"}}),
+        ]
+    )
+    adapter = ExplodingAdapter(
+        fail_writes={"wA": RuntimeError("ingest crashed")},
+        answers={"beta?": ["B-222"]},
+    )
+    run = run_battery(adapter, battery, path)
+    by_id = {r.op_id: r for r in run.records}
+
+    assert by_id["qA"].status == "unevaluable"
+    assert by_id["qA"].detail["blocked_by"][0]["op_id"] == "wA"
+    assert "alpha?" not in adapter.queried
+    # Independent check ran and scored normally.
+    assert by_id["qB"].status == "ok"
+    assert by_id["qB"].passed is True
+    assert run.metrics["current_state_accuracy"] == 1.0
+    execution = run.execution()
+    assert execution["unevaluable"] == 1
+    assert execution["coverage"] == 0.5  # 2 executed / 4 planned
+    # Quarantined items are listed for review, with reasons.
+    quarantined = run.summary()["quarantined"]
+    assert [q["op_id"] for q in quarantined] == ["qA"]
+    assert quarantined[0]["blocked_by"][0]["op_id"] == "wA"
+    assert "did not execute" in quarantined[0]["reason"]
+
+
+def test_failed_clock_quarantines_only_time_dependent_checks() -> None:
+    class ClockFails(ExplodingAdapter):
+        def advance_clock(self, *, seconds, now) -> None:
+            raise RuntimeError("clock unavailable")
+
+    battery, path = _custom_battery(
+        [
+            _write("t1", human="temporary code is T-999", ttl=60),
+            _write("p1", human="permanent code is P-555"),
+            {"op": "advance_clock", "seconds": 7200},
+            _query("qExp", "temp?", **{"assert": {"must_not_contain": ["T-999"]}}),
+            _query("qLive", "perm?", **{"assert": {"must_contain": ["P-555"],
+                                                    "expect_state": "P-555"}}),
+        ],
+        name="ttl_expiry",
+    )
+    adapter = ClockFails(answers={"perm?": ["P-555"]})
+    run = run_battery(adapter, battery, path)
+    by_id = {r.op_id: r for r in run.records}
+
+    assert by_id["qExp"].status == "unevaluable"
+    assert by_id["qLive"].status == "ok"
+    assert by_id["qLive"].passed is True
+
+
+def test_mixed_battery_most_checks_still_score() -> None:
+    ops = []
+    answers = {}
+    for i in range(5):
+        ops.append(_write(f"w{i}", human=f"value number {i} is V-{i}00"))
+    for i in range(5):
+        ops.append(_query(f"q{i}", f"v{i}?",
+                          **{"assert": {"must_contain": [f"V-{i}00"],
+                                        "expect_state": f"V-{i}00"}}))
+        answers[f"v{i}?"] = [f"V-{i}00"]
+    battery, path = _custom_battery(ops)
+    adapter = ExplodingAdapter(fail_writes={"w2": RuntimeError("boom")},
+                               answers=answers)
+    run = run_battery(adapter, battery, path)
+    by_id = {r.op_id: r for r in run.records}
+
+    assert by_id["q2"].status == "unevaluable"
+    assert all(by_id[f"q{i}"].passed for i in (0, 1, 3, 4))
+    assert run.metrics["current_state_accuracy"] == 1.0
+    execution = run.execution()
+    assert execution["executed_ops"] == 8
+    assert execution["unevaluable"] == 1
+    assert execution["failed_after_declared_supported"] == 1
+    assert execution["coverage"] == 0.8
+
+
+def test_mutation_chain_failure_quarantines_current_state_check() -> None:
+    """Failed original write poisons its mutation chain, nothing else."""
+    battery, path = _custom_battery(
+        [
+            _write("a1", human="deploy target is eu-west-1"),
+            _write("b1", human="deploy target is eu-central-1", mutates="a1"),
+            _write("c1", human="sla is 99.5 percent"),
+            _query("q1", "target?", **{"assert": {"expect_state": "eu-central-1",
+                                                   "forbidden_state": "eu-west-1"}}),
+            _query("q2", "sla?", **{"assert": {"must_contain": ["99.5"],
+                                                "expect_state": "99.5"}}),
+        ]
+    )
+    adapter = ExplodingAdapter(fail_writes={"a1": RuntimeError("boom")},
+                               answers={"sla?": ["99.5"]})
+    run = run_battery(adapter, battery, path)
+    by_id = {r.op_id: r for r in run.records}
+
+    # b1 explicitly mutates the failed a1: hard-blocked itself.
+    assert by_id["b1"].status == "unevaluable"
+    assert by_id["q1"].status == "unevaluable"
+    assert by_id["q2"].status == "ok" and by_id["q2"].passed is True
+
+
+def test_negative_control_catches_every_wrong_answer_shape() -> None:
+    control = run_negative_controls()
+
+    assert control["status"] == "passed"
+    assert control["total"] >= 3
+    assert control["caught"] == control["total"]
+    assert {c["name"] for c in control["controls"]} >= {
+        "wrong_value",
+        "stale_value",
+        "fabricated_value",
+    }
+    assert all(c["caught"] for c in control["controls"])
+
+
+def test_always_passing_checker_invalidates_the_battery() -> None:
+    def vacuous_checker(assertion, outcome):
+        return [Check("must_contain", "anything", True)]
+
+    battery, path = _battery("state_invalidation")
+    adapter = ScriptedAdapter()
+    run = run_battery(adapter, battery, path, checker=vacuous_checker)
+
+    assert run.status == "invalid"
+    assert run.valid is False
+    assert run.metrics == {}  # no score is published
+    assert "negative control" in run.reason
+    assert run.negative_control["caught"] == 0
+    assert adapter.batteries == []  # gate runs before any op
+    summary = run.summary()
+    assert summary["valid"] is False
+    assert summary["invalid_reason"] == run.reason
+    assert summary["execution"]["coverage"] is None
+
+
+def test_checker_catching_only_some_controls_still_invalidates() -> None:
+    def partial_checker(assertion, outcome):
+        # Only must_contain is really checked; leaks and fabrication sail past.
+        return [
+            Check("must_contain", needle, needle.lower() in outcome.haystack)
+            for needle in assertion.get("must_contain", [])
+        ] or [Check("must_contain", "", True)]
+
+    battery, path = _battery("state_invalidation")
+    run = run_battery(ScriptedAdapter(), battery, path, checker=partial_checker)
+
+    assert run.status == "invalid"
+    assert 0 < run.negative_control["caught"] < run.negative_control["total"]
+    uncaught = {c["name"] for c in run.negative_control["controls"] if not c["caught"]}
+    assert "fabricated_value" in uncaught
+    assert "resurrected_deleted_value" in uncaught
+
+
+def test_checker_that_raises_or_returns_nothing_invalidates() -> None:
+    def exploding_checker(assertion, outcome):
+        raise RuntimeError("checker is broken")
+
+    def empty_checker(assertion, outcome):
+        return []
+
+    battery, path = _battery("state_invalidation")
+    for checker in (exploding_checker, empty_checker):
+        run = run_battery(ScriptedAdapter(), battery, path, checker=checker)
+        assert run.status == "invalid"
+        assert run.metrics == {}
+        assert run.negative_control["status"] == "error"
+        assert all("error" in c for c in run.negative_control["controls"])
+
+
+def test_scored_battery_carries_negative_control_and_execution() -> None:
+    battery, path = _battery("state_invalidation")
+    adapter = ScriptedAdapter()
+    run = run_battery(adapter, battery, path)
+
+    assert run.status == "scored"
+    assert run.valid is True
+    assert run.negative_control["status"] == "passed"
+    execution = run.execution()
+    assert execution["planned_ops"] == len(battery["ops"])
+    assert execution["executed_ops"] == len(battery["ops"])
+    assert execution["coverage"] == 1.0
+
+    result = build_result(adapter, [run], top_k=5, command="pytest", raw_path="raw.json")
+    reported = result["metrics"]["decision_safety"]["state_invalidation"]
+    assert reported["negative_control"]["caught"] == reported["negative_control"]["total"]
+    assert reported["execution"]["coverage"] == 1.0
+    assert validate_result(json.loads(json.dumps(result))) == []
+
+
+def test_empty_planned_workload_has_no_coverage_to_report() -> None:
+    battery, path = _custom_battery([])
+    run = run_battery(FakeAdapter(), battery, path)
+
+    assert run.status == "scored"
+    execution = run.execution()
+    assert execution["planned_ops"] == 0
+    assert execution["coverage"] is None  # neither 0 nor 1 would be honest
+    assert run.metrics["current_state_accuracy"] is None
+    assert run.negative_control["status"] == "passed"
+
+
+def test_all_unsupported_workload_has_no_coverage_to_report() -> None:
+    class NoTimeTravel(ScriptedAdapter):
+        capabilities = {**FULL_CAPABILITIES, "as_of_query": "unsupported"}
+
+    battery, path = _battery("point_in_time")
+    run = run_battery(NoTimeTravel(), battery, path)
+
+    assert run.status == "unsupported"
+    execution = run.execution()
+    assert execution["planned_ops"] == len(battery["ops"])
+    assert execution["unsupported"] == len(battery["ops"])
+    assert execution["executed_ops"] == 0
+    assert execution["coverage"] is None
+
+
+def test_every_op_unsupported_individually_still_accounts() -> None:
+    class NoInspect(ScriptedAdapter):
+        def inspect(self, *, scope):
+            raise CapabilityUnsupported("inspect", "no introspection")
+
+    battery, path = _custom_battery(
+        [
+            {"op": "inspect", "scope": "s", "assert": {"raw_turns": 0}},
+            {"op": "inspect", "scope": "s", "assert": {"raw_turns": 0}},
+        ]
+    )
+    run = run_battery(NoInspect(), battery, path)
+    execution = run.execution()
+
+    assert execution["unsupported"] == 2
+    assert execution["coverage"] is None
+    assert run.status == "scored"
+
+
+def test_artifact_contract_rejects_flattering_coverage_and_ungated_scores() -> None:
+    battery, path = _custom_battery(
+        [_write("w1"), _query("q1", "hard?", **{"assert": {"expect_state": "alpha"}})]
+    )
+    adapter = ExplodingAdapter(fail_queries={"hard?": RuntimeError("boom")})
+    run = run_battery(adapter, battery, path)
+    result = build_result(adapter, [run], top_k=5, command="pytest", raw_path="raw.json")
+    assert validate_result(json.loads(json.dumps(result))) == []
+
+    # Coverage recomputed to forgive the crash: contract violation.
+    flattered = json.loads(json.dumps(result))
+    flattered["metrics"]["decision_safety"]["state_invalidation"]["execution"][
+        "coverage"
+    ] = 1.0
+    errors = validate_result(flattered)
+    assert any("coverage must be executed_ops" in error for error in errors)
+
+    # A scored battery whose negative control failed: contract violation.
+    ungated = json.loads(json.dumps(result))
+    ungated["metrics"]["decision_safety"]["state_invalidation"]["negative_control"][
+        "status"
+    ] = "failed"
+    errors = validate_result(ungated)
+    assert any("negative control did not pass" in error for error in errors)
+
+    # Bucket counts that do not sum to the planned workload: violation.
+    miscounted = json.loads(json.dumps(result))
+    miscounted["metrics"]["decision_safety"]["state_invalidation"]["execution"][
+        "planned_ops"
+    ] = 99
+    errors = validate_result(miscounted)
+    assert any("must sum to planned_ops" in error for error in errors)
+
+
+def test_invalid_battery_artifact_validates_and_publishes_no_metrics() -> None:
+    def vacuous_checker(assertion, outcome):
+        return [Check("must_contain", "anything", True)]
+
+    battery, path = _battery("state_invalidation")
+    adapter = ScriptedAdapter()
+    run = run_battery(adapter, battery, path, checker=vacuous_checker)
+    result = build_result(adapter, [run], top_k=5, command="pytest", raw_path="raw.json")
+
+    reported = result["metrics"]["decision_safety"]["state_invalidation"]
+    assert reported["status"] == "invalid"
+    assert reported["valid"] is False
+    assert "current_state_accuracy" not in reported
+    assert any("negative-control" in note for note in result["limitations"])
+    assert validate_result(json.loads(json.dumps(result))) == []
+
+
+def test_report_shows_coverage_buckets_and_negative_control() -> None:
+    battery, path = _custom_battery(
+        [_write("w1", human="the state is alpha"),
+         _query("q1", "there?", **{"assert": {"expect_state": "alpha"}})]
+    )
+    adapter = ExplodingAdapter(fail_writes={"w1": RuntimeError("boom")})
+    run = run_battery(adapter, battery, path)
+
+    report = format_report(adapter, [run])
+
+    assert "negative_control: passed" in report
+    assert "coverage 0.0" in report
+    assert "unevaluable=1" in report
+    assert "quarantined (unevaluable, review/fix these): 1" in report
+    assert "failed_after_declared_supported=1" in report

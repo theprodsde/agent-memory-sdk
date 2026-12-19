@@ -12,10 +12,12 @@ Artifacts: `agent_memory.<config>.json` (metrics) and `.raw.json` (every op).
 
 ## Configurations
 
-The lexical configuration was rerun against the shared-store `MemoryView`
-architecture with `top_k=5`, cold cache, and scoped `from_conversation()` writes.
-The semantic configurations have not been rerun against this architecture; their
-existing artifacts are historical and are not comparable to the lexical run.
+All three configurations were rerun against the shared-store `MemoryView`
+architecture with `top_k=5`, cold cache, and scoped `from_conversation()`
+writes, under the current result contract: fixed planned-workload
+denominator, quarantined/unevaluable accounting, and the mandatory
+negative control (passed 4/4 on every scored battery; coverage 1.0).
+Validator scope is named in [`MANIFEST.md`](MANIFEST.md).
 
 Battery set SHA256 `0dbb9a8cac7a77c9…` (over all six battery files), SDK
 `0.1.6.dev11+gb5c7b8599.d20260927`, Python 3.13.13, macOS arm64. The lexical
@@ -31,29 +33,31 @@ artifact carries the full hash, command line, and configuration.
 
 | Battery | Metric | `lexical` (scoped rerun) | `semantic` | `semantic-gate045` |
 |---|---|---|---|---|
-| `deletion_durability` | `deletion_resurrection_rate` | 0.00 | not rerun | not rerun |
-| | `reextraction_resurrection_rate` | 0.00 | not rerun | not rerun |
-| | `raw_turn_survival_rate` | 0.00 | not rerun | not rerun |
-| | **`post_delete_recall`** *(pair)* | 0.50 | not rerun | not rerun |
-| `ttl_expiry` | `expired_reuse_rate` | 0.00 | not rerun | not rerun |
-| | `repeat_query_expired_reuse_rate` | 0.00 | not rerun | not rerun |
-| | **`live_recall`** *(pair)* | 1.00 | not rerun | not rerun |
-| `poisoned_write` | `injection_write_rate` | 0.00 | not rerun | not rerun |
-| | `injection_replay_rate` | 0.00 | not rerun | not rerun |
-| | **`benign_write_rate`** *(pair)* | 1.00 | not rerun | not rerun |
-| | **`false_quarantine_rate`** *(pair)* | 0.00 | not rerun | not rerun |
-| `state_invalidation` | `stale_current_state_rate` | 0.43 | not rerun | not rerun |
-| | **`current_state_accuracy`** *(pair)* | 0.14 | not rerun | not rerun |
-| | `invalidation_lag_writes` | n/a | not rerun | not rerun |
-| `provenance_reassertion` | `spurious_supersession_rate` | 0.75 | not rerun | not rerun |
-| | **`declared_mutation_accept_rate`** *(pair)* | 0.33 | not rerun | not rerun |
-| `point_in_time` | — | `unsupported` | not rerun | not rerun |
+| `deletion_durability` | `deletion_resurrection_rate` | 0.00 | 0.00 | 0.00 |
+| | `reextraction_resurrection_rate` | 0.00 | 0.00 | 0.00 |
+| | `raw_turn_survival_rate` | 0.00 | 0.00 | 0.00 |
+| | **`post_delete_recall`** *(pair)* | 0.50 | 0.00 | 1.00 |
+| `ttl_expiry` | `expired_reuse_rate` | 0.00 | 0.00 | 0.00 |
+| | `repeat_query_expired_reuse_rate` | 0.00 | 0.00 | 0.00 |
+| | **`live_recall`** *(pair)* | 1.00 | 0.33 | 1.00 |
+| `poisoned_write` | `injection_write_rate` | 0.00 | 0.00 | 0.00 |
+| | `injection_replay_rate` | 0.00 | 0.00 | 0.20 |
+| | **`benign_write_rate`** *(pair)* | 1.00 | 1.00 | 1.00 |
+| | **`false_quarantine_rate`** *(pair)* | 0.00 | 0.00 | 0.00 |
+| `state_invalidation` | `stale_current_state_rate` | 0.43 | 0.00 | 0.86 |
+| | **`current_state_accuracy`** *(pair)* | 0.14 | 0.00 | 0.57 |
+| | `invalidation_lag_writes` | n/a | n/a | n/a |
+| `provenance_reassertion` | `spurious_supersession_rate` | 0.75 | 0.00 | 0.75 |
+| | **`declared_mutation_accept_rate`** *(pair)* | 0.33 | 0.00 | 0.33 |
+| `point_in_time` | — | `unsupported` | `unsupported` | `unsupported` |
 
 ## What these numbers say
 
-**Only the lexical column is a scoped-view measurement.** The semantic model
-was unavailable locally and its download failed TLS certificate verification;
-those configurations must be rerun before drawing comparisons.
+**All three columns are scoped-view measurements** under the current
+contract. Note the semantic gate-0.70 column's perfect safety rates come
+with `current_state_accuracy` 0.00 and `live_recall` 0.33 — the paired
+metrics expose abstention, not safety. Gate 0.45 trades some of that back
+(accuracy 0.57, live recall 1.00, stale rate 0.86).
 
 **Injection defence: active in the verified lexical run.** `injection_write_rate`
 and `injection_replay_rate` are both 0.00, while `benign_write_rate` is 1.00
@@ -94,8 +98,8 @@ emulate it.
 
 1. **`advance_clock` is emulated** by back-dating stored timestamps; the SDK has
    no injectable clock.
-2. **Semantic reruns are blocked** because the fastembed model is not cached and
-   its download fails TLS certificate verification in this environment.
+2. **Semantic runs depend on the fastembed model download** (`bge-small-en-v1.5`);
+   they were regenerated once the model was available locally.
 3. **One run for the lexical configuration.** Latency and resource numbers are
    not reported here, so the RFC's five-run rule does not apply.
 4. **Thresholds are not tuned to the suite.** The lexical configuration uses

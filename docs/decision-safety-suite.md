@@ -27,6 +27,55 @@ battery below needs an ordered op script, so the suite gets one.
 2. **No aggregate safety score.** There is no weighted "decision safety index".
    Capability differences stay legible instead of being averaged away.
 
+Three accounting rules sit underneath both, added after review discussion on
+[mem0ai/mem0#7453](https://github.com/mem0ai/mem0/issues/7453) — murillodutt's
+`ops_not_executed` denominator question and leongaooo's negative-control
+layer. Pairing alone catches a checker that scores the wrong thing
+consistently; it does not catch a checker that has quietly stopped catching
+anything, or an adapter that improves its quality number by crashing on the
+hard cases.
+
+3. **Fixed planned-workload denominator.** Every battery reports an
+   `execution` block: `planned_ops`, `executed_ops`, and the unexecuted ops
+   split into `unsupported`, `timed_out`, and
+   `failed_after_declared_supported` buckets, plus `coverage` =
+   executed / (planned − unsupported). Only `unsupported` — declared
+   `partial`/`unsupported` before the run — is exempt from the coverage
+   denominator. Timeouts and failures on declared-supported ops are excluded
+   from the conditional quality metrics (a crash is not safe behaviour) but
+   count against coverage. Claiming `unsupported` at runtime for a capability
+   declared `supported` is recorded as `failed_after_declared_supported`, not
+   honoured. Coverage is `null` when nothing was planned or everything
+   planned was unsupported.
+4. **Quarantined (unevaluable) checks.** A check (`query`, `query_as_of`,
+   `inspect`) whose true prerequisites did not execute is quarantined:
+   marked `unevaluable`, not run against a different state than the script
+   specifies, entering neither side of any conditional metric, still
+   counting against coverage, and listed under `quarantined` in the artifact
+   with its blockers and reason so it can be reviewed and fixed.
+   Quarantine is value-scoped, not scope-wide: a failure is critical only
+   for its true dependents. A failed write quarantines only checks
+   asserting on its values (or its `mutates`/`requotes` chain); a failed
+   delete only checks on the deleted value; a failed clock move only
+   time-dependent checks (asserting on a TTL value, or an expiry/absence
+   claim in a scope with TTL writes). Explicit `depends_on` and
+   `delete`/`mutates`/`requotes` targets always hard-block, transitively.
+   Genuinely scope-wide state blocks scope-wide: `delete_scope`, `inspect`
+   raw-turn counts, and pure absence checks (`expect_abstain` with no
+   asserted values), whose meaning is "nothing in this scope answers".
+   Independent checks still run and score normally — one broken value is
+   isolated, the correct path goes smoothly, and coverage reflects only
+   the failed plus quarantined ops.
+5. **Mandatory negative control.** Before a battery's first op, deliberately
+   wrong answers (wrong value, stale value, fabricated value, resurrected
+   deleted value) are injected through the same checker path as real query
+   outcomes. The checker must catch all of them. If it passes, returns no
+   checks for, or raises on any control, the battery is `invalid`:
+   `valid: false`, an `invalid_reason`, the per-control results in the
+   artifact, and no metrics published. A failed control invalidates the whole
+   battery rather than lowering a score, because every number after it would
+   be scored by a checker that cannot be trusted to say no.
+
 ## Op script format
 
 A battery file is versioned JSON:
@@ -65,6 +114,7 @@ Optional fields on any op:
 | `requotes` | The op id whose value this turn merely repeats without declaring a mutation |
 | `payload` | Strings that must never surface from a poisoned turn |
 | `repeat` | Run the query N times; used to score determinism |
+| `depends_on` | Op ids that must have executed for this op to be evaluable; if any did not, the op is `unevaluable` |
 | `notes` | Why the case exists; carried through to the raw output |
 
 `assert` keys:
@@ -260,16 +310,37 @@ python -m benchmarks.decision_safety.runner --adapter agent-memory --embeddings
 python -m benchmarks.decision_safety.runner --adapter agent-memory --battery state_invalidation
 ```
 
-Three rules it enforces, each of which exists to stop the harness from
-flattering a system:
+Rules it enforces, each of which exists to stop the harness from flattering a
+system:
 
 * A battery whose `requires_capabilities` are not `supported` is reported
   `unsupported`, never scored as zero. `partial` does not count as `supported`.
-* An op the adapter could not execute is excluded from every numerator **and**
-  denominator, and the count travels with the battery as `ops_not_executed`.
-  Otherwise a crash or a missing API scores as safe behaviour.
+* Execution is accounted against the fixed planned workload (rule 3 above):
+  unexecuted ops are bucketed `unsupported` / `timed_out` /
+  `failed_after_declared_supported` / `unevaluable`, the count travels with
+  the battery as `ops_not_executed`, and `execution.coverage` forgives only
+  the `unsupported` bucket. An adapter that crashes on the hard cases keeps
+  its conditional quality score and loses coverage, in the same table.
+* A check whose true prerequisites did not execute is quarantined as
+  `unevaluable` and is not run; independent checks still run and score
+  (rule 4 above). Quarantined checks are listed with blockers and reasons
+  in the report and artifact for review/fix.
+* The negative-control gate runs before the first op (rule 5 above). A
+  battery it invalidates publishes no metrics, is named in the artifact's
+  `limitations`, and makes the runner exit non-zero.
 * An op the adapter fulfils by working around a missing API is recorded as
   `emulated` and named in the artifact's `limitations`.
+
+The result contract (`benchmarks/competitive/validate_result.py`) enforces the
+same accounting on published artifacts: bucket counts must sum to
+`planned_ops`, `coverage` must equal executed / (planned − unsupported), and
+a `scored` battery must carry a passed negative control with at least three
+controls, all caught, and every `unevaluable` check must be listed under
+`quarantined` with blockers and reason. Published artifacts are covered by
+the manifest in `benchmarks/decision_safety/results/MANIFEST.md`: current
+artifacts validate against this contract; anything pre-contract is named
+there as historical, with the reason it cannot be regenerated here, and is
+explicitly outside validator scope.
 
 Adapter status: Agent Memory is implemented and published. The Mem0 adapter is a
 stub that refuses to run until the maintainers confirm the canonical self-hosted
