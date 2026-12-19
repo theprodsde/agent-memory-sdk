@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **ChromaDB backend broken by tokenizers 1.0**: chromadb's default ONNX
+  embedding function calls `Tokenizer.enable_truncation()`, removed in
+  tokenizers 1.0, and chromadb does not cap that transitive dependency —
+  every ChromaDB store/search raised `AttributeError`. Constrained
+  `tokenizers<1.0` until chromadb ships a compatible release.
+
 ### Added (decision-safety validator hardening)
 - **Fixed planned-workload denominator** in the Decision Safety Suite runner:
   every battery reports an `execution` block (`planned_ops`, `executed_ops`,
