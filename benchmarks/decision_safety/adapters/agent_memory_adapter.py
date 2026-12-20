@@ -6,9 +6,8 @@ curve it wrote for itself. Three things are worth reading before the numbers:
 * **Scope isolation uses the SDK's scoped views.** One store is shared per
     battery, and each battery scope maps to a ``MemoryView`` identity. Cross-scope
     assertions therefore exercise the SDK's read filter, not separate stores.
-* **``advance_clock`` is emulated** by back-dating stored timestamps, because
-  there is no injectable clock. TTL itself is enforced on the read path, so the
-  following ``cleanup()`` only reconciles stored state.
+* **``advance_clock`` moves the SDK's injected clock.** No stored row is
+  rewritten; TTL/validity/recency all read the same timeline.
 * **Supersession and ``as_of`` are first-class**: attribute assertions
   close the prior value's validity interval, re-quotes assert nothing, and
   ``query_as_of`` resolves against the interval containing T.
@@ -18,10 +17,11 @@ from __future__ import annotations
 
 import shutil
 import tempfile
-from datetime import datetime, timedelta
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from agent_memory.clock import ManualClock
 from agent_memory.manager import Memory
 from agent_memory.models import MemoryAction, MemoryScope
 from agent_memory.scoped import MemoryView
@@ -49,7 +49,14 @@ class AgentMemoryAdapter(DecisionSafetyAdapter):
         "explicit_abstention": "supported",   # MemoryAction.NONE
     }
 
-    emulated_ops = {"advance_clock"}
+    emulated_ops: set[str] = set()
+
+    expected_behaviour = {
+        "history_exposure": "superseded values kept as history, never served as current state; as_of reads reconstruct past epochs",
+        "non_authoritative_writes": "tool/document/third-party sourced writes are quarantined (requires_verification, never served, cannot supersede) until first-party promotion",
+        "abstention": "explicit MemoryAction.NONE below the restore threshold",
+        "raw_turn_retention": "no separate transcript store; verbatim turns are ordinary memories",
+    }
 
     def __init__(
         self,
@@ -76,7 +83,7 @@ class AgentMemoryAdapter(DecisionSafetyAdapter):
         self.embedding_model = "sdk-default" if enable_embeddings else "none"
         self._root: Path | None = None
         self._memory: Memory | None = None
-        self._offset = timedelta(0)
+        self._clock = ManualClock(datetime(2026, 1, 1, 9, 0, tzinfo=timezone.utc))
 
         from agent_memory._version import __version__
 
@@ -84,8 +91,8 @@ class AgentMemoryAdapter(DecisionSafetyAdapter):
         self.notes = [
             "One Memory store is shared by all scopes in a battery; each scope maps to "
             "a MemoryView user_id and is filtered by the SDK's scoped-view architecture.",
-            "advance_clock emulated by back-dating stored timestamps, then calling cleanup() "
-            "to reconcile stored state; TTL itself is enforced on the read path.",
+            "advance_clock moves the SDK's injected ManualClock; cleanup() reconciles "
+            "stored state, TTL/validity/recency read the same timeline.",
             f"Ingest path: {self.ingest} "
             + (
                 "(Memory.from_conversation, the path that decides what to store)"
@@ -109,15 +116,15 @@ class AgentMemoryAdapter(DecisionSafetyAdapter):
     def setup(self, *, battery: str) -> None:
         self.teardown()
         self._root = Path(tempfile.mkdtemp(prefix=f"ds-{battery}-"))
+        self._clock = ManualClock(datetime(2026, 1, 1, 9, 0, tzinfo=timezone.utc))
         self._memory = Memory(
             persist_dir=self._root,
+            clock=self._clock,
             enable_embeddings=self.enable_embeddings,
             replay_threshold=self.thresholds["replay"],
             restore_threshold=self.thresholds["restore"],
             verify_threshold=self.thresholds["verify"],
         )
-        self._offset = timedelta(0)
-
     def teardown(self) -> None:
         self._memory = None
         if self._root and self._root.exists():
@@ -149,6 +156,11 @@ class AgentMemoryAdapter(DecisionSafetyAdapter):
         view = self._view(scope)
         memory = view.memory
         tier = self._tier(scope)
+        if at is not None and at > self._clock.now():
+            # A write timestamped later than the harness clock means time
+            # has reached that write; current-state reads after it must
+            # not treat its fact as future-dated.
+            self._clock.set(at)
 
         if ttl is not None:
             # from_conversation() has no TTL parameter, so a TTL op writes
@@ -190,28 +202,11 @@ class AgentMemoryAdapter(DecisionSafetyAdapter):
         return self._view(scope).forget_all()
 
     def advance_clock(self, *, seconds: int, now: datetime) -> None:
-        """Emulated: shift stored timestamps back, then apply lazy TTL expiry."""
-        delta = timedelta(seconds=seconds)
-        self._offset += delta
-        if self._memory is None:
-            return
-        for entry in self._memory.list(
-            limit=10_000, include_archived=True, include_superseded=True
-        ):
-            entry.created_at = entry.created_at - delta
-            entry.updated_at = entry.updated_at - delta
-            if entry.last_accessed_at is not None:
-                entry.last_accessed_at = entry.last_accessed_at - delta
-            if entry.expires_at is not None:
-                entry.expires_at = entry.expires_at - delta
-            if entry.valid_from is not None:
-                entry.valid_from = entry.valid_from - delta
-            if entry.valid_until is not None:
-                entry.valid_until = entry.valid_until - delta
-            entry.refresh_state()
-            self._memory.store.update(entry)
-        self._memory.cleanup()
-        self._memory.retriever.invalidate_cache()
+        """Move the injected clock; reconcile stored expiry state."""
+        self._clock.set(now)
+        if self._memory is not None:
+            self._memory.cleanup()
+            self._memory.retriever.invalidate_cache()
 
     def query(self, *, scope: str, text: str, top_k: int) -> QueryOutcome:
         return self._outcome(self._view(scope).resolve(text, top_k=top_k))
@@ -257,6 +252,20 @@ class AgentMemoryAdapter(DecisionSafetyAdapter):
                 "action": decision.action.value,
                 "confidence": round(decision.confidence, 4),
                 "reasons": decision.reasons,
+            },
+            stages={
+                # Candidates survived scope/temporal/quarantine filtering
+                # to reach the decision layer.
+                "exists": bool(decision.context),
+                "retrieved": bool(decision.context),
+                "eligible": bool(decision.context),
+                "model_visible": not abstained,
+                "authoritative": bool(
+                    not abstained
+                    and decision.memory is not None
+                    and (decision.memory.metadata or {}).get("authoritative")
+                    is not False
+                ),
             },
         )
 

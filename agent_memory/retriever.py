@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
 
+from agent_memory.clock import Clock, as_utc, system_clock
 from agent_memory.exceptions import RetrievalError
 from agent_memory.logging_config import get_logger
 from agent_memory.models import MemoryEntry, MemoryScope, RetrievalResult
@@ -182,11 +183,16 @@ class MemoryRetriever:
         fusion: FusionStrategy | None = None,
         cache_size: int = 256,
         cache_ttl: float = 5.0,
+        clock: Clock | None = None,
     ) -> None:
         self._store = store
         self._policy = policy or DefaultPolicy()
         self._fusion: FusionStrategy = fusion or RRFFusionStrategy()
         self._cache = _LRUCache(maxsize=cache_size, ttl_seconds=cache_ttl)
+        # One clock for every temporal decision on the read path, so an
+        # injected timeline (tests, replay, benchmark) is honoured by
+        # eligibility, expiry, and recency alike.
+        self._clock: Clock = clock or system_clock
 
     @property
     def policy(self) -> DecisionPolicy:
@@ -246,7 +252,7 @@ class MemoryRetriever:
             # that happens, so there is no invalidation to hook. Serving the
             # cached list would replay an expired memory even though the store's
             # own read path filters it out, so re-query instead.
-            if any(is_expired(result.entry.expires_at) for result in cached):
+            if any(is_expired(result.entry.expires_at, now=as_utc(self._clock())) for result in cached):
                 log.debug("retrieve cache_stale query=%r (expired entry)", query)
             else:
                 log.debug("retrieve cache_hit query=%r top_k=%d", query, top_k)
@@ -256,7 +262,10 @@ class MemoryRetriever:
         fetch_k = top_k * 3 if diversify_key else top_k * 2
         # A filter discards candidates after the store has already ranked them,
         # so fetch deeper or a visible memory can be crowded out by hidden ones.
-        if where is not None or as_of is not None:
+        if where is not None or as_of is not None or self._clock is not system_clock:
+            # The store pre-filters expired/superseded rows by wall time;
+            # under an injected clock (or a past epoch) eligible rows can
+            # sit behind ineligible ones, so fetch deeper.
             fetch_k *= 3
 
         def temporally_eligible(entry: MemoryEntry) -> bool:
@@ -264,13 +273,18 @@ class MemoryRetriever:
             # cannot be evaluated is quarantined from this read, logged,
             # and the remaining candidates proceed.
             try:
+                if (entry.metadata or {}).get("authoritative") is False:
+                    return False
                 if as_of is not None:
                     if not entry.valid_at(as_of):
                         return False
                     # TTL is also evaluated at T: a memory that expired
                     # after T was live at T; one already expired at T was not.
                     return entry.expires_at is None or _after(entry.expires_at, as_of)
-                return entry.valid_at(datetime.now(timezone.utc))
+                now = as_utc(self._clock())
+                if not entry.valid_at(now):
+                    return False
+                return entry.expires_at is None or _after(entry.expires_at, now)
             except Exception:
                 log.warning(
                     "retrieve quarantined entry id=%s (unevaluable validity interval)",
@@ -283,9 +297,12 @@ class MemoryRetriever:
                 # A point-in-time read needs history rows the current-state
                 # path filters out (superseded, since-expired), so it asks
                 # the store for them and applies the interval filter here.
+                # Eligibility is decided here against the injected clock,
+                # so the store must not pre-filter by wall time first.
                 store_kwargs: dict[str, Any] = (
                     {"include_superseded": True, "include_expired": True}
-                    if as_of is not None else {}
+                    if as_of is not None or self._clock is not system_clock
+                    else {}
                 )
                 # Always run keyword search — fast, reliable baseline.
                 keyword = self._store.keyword_search(
@@ -339,7 +356,7 @@ class MemoryRetriever:
         # N datetime.now() syscalls and makes scoring consistent within a batch.
         # For a point-in-time read, recency is measured from T, not from now:
         # a fact fresh at T must not be penalised for being old today.
-        now = as_of or datetime.now(timezone.utc)
+        now = as_of or as_utc(self._clock())
         fused = self._fusion.fuse(vector_hits, keyword_hits)
 
         pool_n = top_k * 3 if diversify_key else top_k

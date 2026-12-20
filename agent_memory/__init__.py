@@ -7,6 +7,7 @@ from agent_memory.benchmarks.harness import (
     HarnessConfig,
     HarnessResult,
 )
+from agent_memory.clock import ManualClock
 from agent_memory.confidence import ConfidenceEvent, ConfidenceLearner, ConfidenceUpdate
 from agent_memory.decision import DecisionEngine
 from agent_memory.entity_extractor import EntityExtractor, ExtractedMemory
@@ -110,6 +111,7 @@ __all__ = [
     "MemoryEdge",
     "MemoryEntry",
     "MemoryGraph",
+    "ManualClock",
     "MemoryManager",
     "MemoryScope",
     "MemoryState",

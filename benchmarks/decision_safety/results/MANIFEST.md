@@ -17,7 +17,8 @@ silently excluded.
 | `agent_memory.semantic.json` (+ `.raw.json`) | hybrid fastembed `bge-small-en-v1.5`, gate 0.70 | yes |
 | `agent_memory.semantic-gate045.json` (+ `.raw.json`) | hybrid, gate 0.45 | yes |
 
-All three: every battery is scored (no unsupported ops — `point_in_time`
+All three: every battery summary carries stage attribution and the
+artifact records declared `expected_behaviour`; every battery is scored (no unsupported ops — `point_in_time`
 became scored when the SDK gained validity intervals and an `as_of` read
 path), every battery passed the negative control (4/4 caught), and
 coverage is 1.0.

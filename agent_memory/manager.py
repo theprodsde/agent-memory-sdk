@@ -6,6 +6,7 @@ from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 
+from agent_memory.clock import Clock, as_utc, system_clock
 from agent_memory.confidence import ConfidenceEvent, ConfidenceLearner
 from agent_memory.decision import DecisionEngine
 from agent_memory.entity_extractor import EntityExtractor, ExtractedMemory
@@ -13,6 +14,11 @@ from agent_memory.exceptions import ConfigurationError
 from agent_memory.logging_config import get_logger
 from agent_memory.models import MemoryAction, MemoryDecision, MemoryEntry, MemoryScope, MemoryType
 from agent_memory.policy import DecisionPolicy, DefaultPolicy
+from agent_memory.provenance import (
+    infer_turn_source,
+    is_authoritative_source,
+    normalise_source,
+)
 from agent_memory.retriever import MemoryRetriever
 from agent_memory.scoped import MemoryView
 from agent_memory.sqlite_store import SqliteMemoryStore
@@ -40,6 +46,7 @@ def _attribute_question(attribute: str) -> str:
         "team": "What team is the user on?",
         "phone number": "What is the user's phone number?",
         "handover": "When is the handover?",
+        "seat preference": "Which seat do I prefer? What is my seat preference?",
         "on-call rotation": "How often does on-call rotate? "
                             "What is the on-call rotation?",
     }
@@ -62,6 +69,7 @@ class Memory:
         enable_embeddings: bool | str = "auto",
         store: MemoryStore | None = None,
         graph_weight: float = 0.0,
+        clock: Clock | None = None,
         **backend_kwargs: object,
     ) -> None:
         if store is not None:
@@ -107,7 +115,12 @@ class Memory:
             )
         self._policy = policy or DefaultPolicy(graph_weight=graph_weight)
         self._learner = ConfidenceLearner()
-        self.retriever = MemoryRetriever(self.store, policy=self._policy)
+        # Injectable clock: tests/replays/benchmarks move time explicitly
+        # instead of back-dating rows. Default is wall time.
+        self._clock: Clock = clock or system_clock
+        self.retriever = MemoryRetriever(
+            self.store, policy=self._policy, clock=self._clock
+        )
         self.decision_engine = DecisionEngine(
             self.retriever,
             policy=self._policy,
@@ -115,6 +128,33 @@ class Memory:
             restore_threshold=restore_threshold,
             verify_threshold=verify_threshold,
         )
+
+    def now(self) -> datetime:
+        """Current moment per the injected clock (wall time by default)."""
+        moment = self._clock()
+        if not isinstance(moment, datetime):
+            raise TypeError(
+                f"clock must return datetime, got {type(moment).__name__}"
+            )
+        return as_utc(moment)
+
+    def promote(self, memory_id: str) -> MemoryEntry | None:
+        """Promote a quarantined non-authoritative entry to authoritative.
+
+        The first-party act that turns external evidence into state:
+        clears ``requires_verification`` and the quarantine flag so the
+        entry can be served (and later superseded) like any declared
+        write. Returns ``None`` for an unknown id.
+        """
+        entry = self.store.get(memory_id)
+        if entry is None:
+            return None
+        entry.requires_verification = False
+        entry.metadata = {**(entry.metadata or {}), "authoritative": True}
+        promoted = self.store.update(entry)
+        self.retriever.invalidate_cache()
+        log.info("promoted id=%s to authoritative", memory_id[:8])
+        return promoted
 
     def remember(
         self,
@@ -149,6 +189,16 @@ class Memory:
         """
         memory_type = MemoryType(type) if isinstance(type, str) else type
         memory_scope = MemoryScope(scope) if isinstance(scope, str) else scope
+        authoritative = is_authoritative_source(source)
+        if supersedes and not authoritative:
+            # Only first-party declared writes mutate current state. A
+            # non-authoritative source may add evidence; it may not retire
+            # a declared value. Refuse before storing anything.
+            raise ValueError(
+                f"source={normalise_source(source)!r} is non-authoritative and "
+                "may not supersede; promote the evidence first or write "
+                "without supersedes to store it quarantined"
+            )
         targets = self._resolve_supersede_targets(supersedes, metadata or {})
         entry = MemoryEntry(
             query=query,
@@ -156,19 +206,24 @@ class Memory:
             content=content or response,
             type=memory_type,
             scope=memory_scope,
-            metadata=metadata or {},
+            metadata={
+                **(metadata or {}),
+                **({} if authoritative else {"authoritative": False}),
+            },
             tags=tags or [],
             confidence=confidence,
-            requires_verification=requires_verification,
-            expires_at=parse_ttl(ttl),
+            # Non-authoritative writes are quarantined by construction,
+            # whatever the caller asked for.
+            requires_verification=requires_verification or not authoritative,
+            expires_at=parse_ttl(ttl, now=valid_from or self.now()),
             valid_from=valid_from,
             supersedes=targets[0].id if targets else None,
             source=source,
             supersede_reason=supersede_reason,
         )
-        if valid_from is not None:
-            entry.created_at = valid_from
-            entry.updated_at = valid_from
+        asserted_at = valid_from or self.now()
+        entry.created_at = asserted_at
+        entry.updated_at = asserted_at
         entry.refresh_state()
         stored = self.store.store(entry)
         for target in targets:
@@ -544,7 +599,25 @@ class Memory:
 
         Returns counts: {"expired": N, "deleted": M}
         """
-        result = self.store.cleanup_expired(delete=delete)
+        # Expiry is judged by the injected clock, not the store's wall
+        # time, so a moved timeline reconciles the same way reads do.
+        now = self.now()
+        entries = self.store.list_all(
+            limit=100_000, include_archived=True, include_expired=True,
+            include_superseded=True,
+        )
+        expired = deleted = 0
+        for entry in entries:
+            if entry.expires_at is None or as_utc(entry.expires_at) > now:
+                continue
+            if delete:
+                deleted += int(self.store.delete(entry.id))
+            else:
+                if not entry.archived and entry.state.value != "expired":
+                    entry.state = entry.state.EXPIRED
+                    self.store.update(entry)
+                expired += 1
+        result = {"expired": expired, "deleted": deleted}
         if result["expired"] or result["deleted"]:
             self.retriever.invalidate_cache()
         return result
@@ -695,6 +768,16 @@ class Memory:
         """
         if not source_trusted:
             return []
+        # Relayed external content is not a first-party declaration even
+        # when it arrives in a user turn: extraction stores nothing
+        # authoritative for it. Callers who want the evidence kept use
+        # remember(source=...) and promote() it explicitly.
+        inferred = infer_turn_source(human)
+        if inferred is not None and is_authoritative_source(source):
+            log.debug(
+                "from_conversation  relayed %s content stored nothing", inferred
+            )
+            return []
         mem_scope = MemoryScope(scope) if isinstance(scope, str) else scope
         # Injection-shaped turns store nothing on any extraction path;
         # the attribute path must not bypass the extractor's guard.
@@ -765,7 +848,11 @@ class Memory:
         for fact in facts:
             if fact.confidence < min_confidence:
                 continue
-            priors = self._current_attribute_entries(fact, scope=scope, metadata=metadata)
+            priors = (
+                self._current_attribute_entries(fact, scope=scope, metadata=metadata)
+                if is_authoritative_source(source)
+                else []
+            )
             if any(p.response.strip().lower() == fact.value.strip().lower()
                    for p in priors):
                 log.debug(
@@ -811,8 +898,15 @@ class Memory:
         """Current entries for *fact*'s attribute in the same identity."""
         entries = self.store.list_all(
             limit=10_000, scopes=[scope], include_archived=False,
-            include_expired=False, include_superseded=False,
+            include_expired=True, include_superseded=True,
         )
+        now = self.now()
+        entries = [
+            e for e in entries
+            if e.valid_at(now)
+            and (e.expires_at is None or as_utc(e.expires_at) > now)
+            and (e.metadata or {}).get("authoritative") is not False
+        ]
         matches: builtins.list[MemoryEntry] = []
         for entry in entries:
             attribute = (entry.metadata or {}).get("attribute")

@@ -215,6 +215,13 @@ _PATTERNS: list[tuple[re.Pattern[str], str]] = [
         r"(?:is|are) (?:now )?(?P<value>.+?)"
         r"(?:\s+from next quarter|\s+now)?(?=\.(?:\s|$)|,|$)", re.I),
      "generic"),
+    # Seat preference: "I always want the aisle seat" /
+    # "I want a window seat from now on" — a preference correction must
+    # supersede the prior preference, not compete with it in context.
+    (re.compile(
+        r"\b(?:want|prefer) (?:the |an? )?(?P<value>aisle|window|middle) seat\b",
+        re.I),
+     "seat preference"),
     # Handover: "handover on Monday" / "handover on Wednesday"
     (re.compile(r"\bhandover on (?P<value>[A-Z][a-z]+day)\b", re.I),
      "handover"),

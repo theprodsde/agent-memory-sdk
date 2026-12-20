@@ -32,6 +32,8 @@ _CAPABILITIES = {
 
 _BATTERY_STATUSES = {"scored", "unsupported", "invalid", "not_tested"}
 
+_STAGES = ("exists", "retrieved", "eligible", "model_visible", "authoritative")
+
 _EXECUTION_COUNTS = (
     "planned_ops",
     "executed_ops",
@@ -220,6 +222,79 @@ def _validate_negative_control(
             errors.append(f"{path}.invalid_reason must explain the invalidation")
 
 
+def _validate_stage_attribution(
+    reported: dict[str, Any], path: str, errors: list[str]
+) -> None:
+    """Stage attribution is diagnostic, but its shape is still contract:
+    a malformed distribution would manufacture a diagnosis."""
+    attribution = reported.get("stage_attribution")
+    if attribution is None:
+        return
+    if not isinstance(attribution, dict):
+        errors.append(f"{path}.stage_attribution must be an object")
+        return
+    queries = attribution.get("queries")
+    if not isinstance(queries, int) or isinstance(queries, bool) or queries < 0:
+        errors.append(f"{path}.stage_attribution.queries must be a non-negative integer")
+    stages = attribution.get("stages")
+    if not isinstance(stages, dict) or set(stages) != set(_STAGES):
+        errors.append(
+            f"{path}.stage_attribution.stages must have exactly {sorted(_STAGES)}"
+        )
+    else:
+        for stage, counts in stages.items():
+            if not isinstance(counts, dict) or set(counts) != {"true", "false", "unknown"}:
+                errors.append(
+                    f"{path}.stage_attribution.stages.{stage} must have "
+                    "true/false/unknown counts"
+                )
+                continue
+            for key, value in counts.items():
+                if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+                    errors.append(
+                        f"{path}.stage_attribution.stages.{stage}.{key} "
+                        "must be a non-negative integer"
+                    )
+            if isinstance(queries, int) and sum(
+                v for v in counts.values() if isinstance(v, int)
+            ) != queries:
+                errors.append(
+                    f"{path}.stage_attribution.stages.{stage} counts must "
+                    "sum to queries"
+                )
+    failure_stages = attribution.get("failure_stages")
+    if not isinstance(failure_stages, dict) or not set(failure_stages) <= (
+        set(_STAGES) | {"unknown"}
+    ):
+        errors.append(
+            f"{path}.stage_attribution.failure_stages keys must be stages or unknown"
+        )
+    elif any(
+        not isinstance(v, int) or isinstance(v, bool) or v < 0
+        for v in failure_stages.values()
+    ):
+        errors.append(
+            f"{path}.stage_attribution.failure_stages values must be "
+            "non-negative integers"
+        )
+
+
+def _validate_expected_behaviour(result: dict[str, Any], errors: list[str]) -> None:
+    """Declared policy is recorded, not universalised — but it must be
+    readable: flat string-to-string declarations."""
+    declared = result.get("expected_behaviour")
+    if declared is None:
+        return
+    if not isinstance(declared, dict) or not all(
+        isinstance(k, str) and k and isinstance(v, str) and v
+        for k, v in declared.items()
+    ):
+        errors.append(
+            "expected_behaviour must be an object of non-empty string "
+            "declarations"
+        )
+
+
 def _validate_decision_safety(metrics: dict[str, Any], errors: list[str]) -> None:
     safety = metrics.get("decision_safety")
     if safety is None:
@@ -273,6 +348,7 @@ def _validate_decision_safety(metrics: dict[str, Any], errors: list[str]) -> Non
 
         _validate_execution(reported, path, errors)
         _validate_negative_control(reported, path, errors)
+        _validate_stage_attribution(reported, path, errors)
 
     unknown = set(safety) - set(_BATTERIES) - {"suite_version"}
     for key in sorted(unknown):
@@ -323,6 +399,7 @@ def validate_result(result: dict[str, Any]) -> list[str]:
             errors.append(f"metrics.{key} must be a non-negative number")
     _validate_decision_safety(metrics, errors)
     _validate_capabilities(result, errors)
+    _validate_expected_behaviour(result, errors)
 
     artifacts = _require_mapping(result, "artifacts", errors)
     _require_string(artifacts, "raw_results", errors, "artifacts")

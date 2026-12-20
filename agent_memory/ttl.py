@@ -6,7 +6,9 @@ from datetime import datetime, timedelta, timezone
 _TTL_PATTERN = re.compile(r"^(\d+)([dhms])$", re.IGNORECASE)
 
 
-def parse_ttl(ttl: str | int | float | None) -> datetime | None:
+def parse_ttl(
+    ttl: str | int | float | None, *, now: datetime | None = None
+) -> datetime | None:
     """
     Parse TTL into an absolute expiry timestamp (UTC).
 
@@ -15,7 +17,12 @@ def parse_ttl(ttl: str | int | float | None) -> datetime | None:
     if ttl is None:
         return None
 
-    now = datetime.now(timezone.utc)
+    # *now* is the assertion moment (injectable clock / back-dated import);
+    # expiry is relative to when the memory was asserted, not import time.
+    if now is None:
+        now = datetime.now(timezone.utc)
+    elif now.tzinfo is None:
+        now = now.replace(tzinfo=timezone.utc)
 
     if isinstance(ttl, (int, float)):
         return now + timedelta(seconds=float(ttl))
@@ -40,9 +47,14 @@ def parse_ttl(ttl: str | int | float | None) -> datetime | None:
     return now + delta
 
 
-def is_expired(expires_at: datetime | None) -> bool:
+def is_expired(
+    expires_at: datetime | None, *, now: datetime | None = None
+) -> bool:
     if expires_at is None:
         return False
     if expires_at.tzinfo is None:
         expires_at = expires_at.replace(tzinfo=timezone.utc)
-    return datetime.now(timezone.utc) >= expires_at
+    moment = now or datetime.now(timezone.utc)
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    return moment >= expires_at

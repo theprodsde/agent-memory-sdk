@@ -8,6 +8,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Stage attribution, declared policy, provenance hardening, injectable
+  clock.** Decision-safety queries record the five stages
+  exists → retrieved → eligible → model_visible → authoritative (unknown
+  where unobservable; diagnostic only, never scoring), battery summaries
+  carry the failure-stage distribution, and adapters may declare
+  `expected_behaviour` recorded in the artifact; validator/schema enforce
+  both shapes. SDK: `Memory(clock=...)` with `ManualClock` drives
+  timestamps, TTL, validity eligibility, recency, and cleanup (the
+  benchmark adapter's `advance_clock` is no longer emulated by
+  back-dating). Non-authoritative sources (tool/document/third-party/
+  search result) are quarantined on write — `requires_verification`,
+  never served as current state, cannot supersede — until
+  `Memory.promote()`; relayed external content stores nothing
+  authoritative on the extraction path. Seat-preference corrections now
+  supersede the prior preference. Artifacts regenerated:
+  `injection_replay_rate` at gate 0.45 improved 0.20 → 0.00 with
+  `benign_write_rate` still 1.00; all other headline rates unchanged.
+
+
+### Added
 - **Validity intervals, supersede edge, and point-in-time `as_of` reads**
   (the SDK-side commitment from mem0#7453). `MemoryEntry` gains
   `valid_from`/`valid_until`, `supersedes`/`superseded_by`, `source`, and

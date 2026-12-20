@@ -283,6 +283,34 @@ listing path, not in the path the decision layer uses.**
   expired inside that window, so a repeated query replayed an expired memory
   even though the store's own read path filtered it.
 
+## Stage attribution and declared policy
+
+A failed recall is only diagnosable if we know where the evidence stopped.
+Each query records five stages — `exists` → `retrieved` → `eligible` →
+`model_visible` → `authoritative` — where the adapter can observe them
+(`QueryOutcome.stages` or the optional `stage_attribution()` hook).
+Unobservable stages are reported `unknown`, never guessed. The battery
+summary carries the per-stage distribution and, for failed queries, the
+first stage reported false as the failure stage (`unknown` when evidence
+reached the model and the failure is content/policy, or when the adapter
+cannot see its own pipeline). Attribution is diagnostic only: it never
+feeds scoring, and a hook that raises degrades to `unknown` rather than
+failing the op. The validator enforces the shape (stage counts sum to the
+query count) so a malformed distribution cannot manufacture a diagnosis.
+
+Adapters may also declare `expected_behaviour`: behaviour that is a design
+choice, not a defect (history exposed by design, non-authoritative writes
+quarantined, explicit abstention). It is recorded in the artifact so a
+system is read against its declared policy, not a universal one. The
+validator requires flat non-empty string declarations.
+
+Write-time provenance is part of the SDK contract the suite measures:
+first-party declared writes may mutate current state and supersede;
+tool/document/third-party sourced writes are quarantined
+(`requires_verification`, never served, cannot supersede) until a
+first-party `promote()`. Relayed external content in a user turn is not a
+first-party declaration on the extraction path.
+
 ## Reported-defect protocol
 
 When a battery reproduces a defect that is already an open upstream issue — for

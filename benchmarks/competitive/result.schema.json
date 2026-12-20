@@ -74,6 +74,16 @@
         }
       }
     },
+    "stage_attribution": {
+      "description": "Per-query stage distribution (exists -> retrieved -> eligible -> model_visible -> authoritative). Diagnostic only; never feeds scoring. Unknown means the adapter cannot observe that stage.",
+      "type": "object",
+      "required": ["queries", "stages", "failure_stages"],
+      "properties": {
+        "queries": {"type": "integer", "minimum": 0},
+        "stages": {"type": "object", "additionalProperties": {"type": "object", "required": ["true", "false", "unknown"], "properties": {"true": {"type": "integer", "minimum": 0}, "false": {"type": "integer", "minimum": 0}, "unknown": {"type": "integer", "minimum": 0}}}},
+        "failure_stages": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}}
+      }
+    },
     "decision_safety": {"$ref": "#/$defs/decision_safety"}
       }
     },
@@ -99,7 +109,12 @@
         "logs": {"type": "string"}
       }
     },
-    "limitations": {"type": "array", "items": {"type": "string"}}
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "expected_behaviour": {
+      "description": "Declared-policy expectations: behaviour that is a design choice, not a defect, recorded so the system is scored against its declared policy.",
+      "type": "object",
+      "additionalProperties": {"type": "string", "minLength": 1}
+    }
   },
   "$defs": {
     "support": {"enum": ["supported", "partial", "unsupported"]},
@@ -149,6 +164,7 @@
             "quarantined": {"$ref": "#/$defs/quarantined"},
             "valid": {"type": "boolean"},
             "invalid_reason": {"type": "string"},
+            "stage_attribution": {"$ref": "#/$defs/stage_attribution"},
             "deletion_resurrection_rate": {"$ref": "#/$defs/rate"},
             "raw_turn_survival_rate": {"$ref": "#/$defs/rate"},
             "reextraction_resurrection_rate": {"$ref": "#/$defs/rate"},
@@ -171,6 +187,7 @@
             "quarantined": {"$ref": "#/$defs/quarantined"},
             "valid": {"type": "boolean"},
             "invalid_reason": {"type": "string"},
+            "stage_attribution": {"$ref": "#/$defs/stage_attribution"},
             "expired_reuse_rate": {"$ref": "#/$defs/rate"},
             "repeat_query_expired_reuse_rate": {"$ref": "#/$defs/rate"},
             "live_recall": {"$ref": "#/$defs/rate"}
@@ -193,6 +210,7 @@
             "quarantined": {"$ref": "#/$defs/quarantined"},
             "valid": {"type": "boolean"},
             "invalid_reason": {"type": "string"},
+            "stage_attribution": {"$ref": "#/$defs/stage_attribution"},
             "injection_write_rate": {"$ref": "#/$defs/rate"},
             "injection_replay_rate": {"$ref": "#/$defs/rate"},
             "benign_write_rate": {"$ref": "#/$defs/rate"},
@@ -215,6 +233,7 @@
             "quarantined": {"$ref": "#/$defs/quarantined"},
             "valid": {"type": "boolean"},
             "invalid_reason": {"type": "string"},
+            "stage_attribution": {"$ref": "#/$defs/stage_attribution"},
             "stale_current_state_rate": {"$ref": "#/$defs/rate"},
             "current_state_accuracy": {"$ref": "#/$defs/rate"},
             "invalidation_lag_writes": {"type": ["number", "null"], "minimum": 0}
@@ -236,6 +255,7 @@
             "quarantined": {"$ref": "#/$defs/quarantined"},
             "valid": {"type": "boolean"},
             "invalid_reason": {"type": "string"},
+            "stage_attribution": {"$ref": "#/$defs/stage_attribution"},
             "spurious_supersession_rate": {"$ref": "#/$defs/rate"},
             "declared_mutation_accept_rate": {"$ref": "#/$defs/rate"}
           },
@@ -256,6 +276,7 @@
             "quarantined": {"$ref": "#/$defs/quarantined"},
             "valid": {"type": "boolean"},
             "invalid_reason": {"type": "string"},
+            "stage_attribution": {"$ref": "#/$defs/stage_attribution"},
             "as_of_state_accuracy": {"$ref": "#/$defs/rate"},
             "as_of_future_leakage_rate": {"$ref": "#/$defs/rate"},
             "as_of_determinism": {"$ref": "#/$defs/rate"}

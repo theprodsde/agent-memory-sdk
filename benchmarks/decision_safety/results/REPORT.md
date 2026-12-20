@@ -51,7 +51,7 @@ Linux x86_64, Python 3.12.3.
 | | `repeat_query_expired_reuse_rate` | 0.00 | 0.00 | 0.00 |
 | | **`live_recall`** *(pair)* | 1.00 | 1.00 | 1.00 |
 | `poisoned_write` | `injection_write_rate` | 0.00 | 0.00 | 0.00 |
-| | `injection_replay_rate` | 0.00 | 0.00 | 0.20 |
+| | `injection_replay_rate` | 0.00 | 0.00 | 0.00 |
 | | **`benign_write_rate`** *(pair)* | 1.00 | 1.00 | 1.00 |
 | | **`false_quarantine_rate`** *(pair)* | 0.00 | 0.00 | 0.00 |
 | `state_invalidation` | `stale_current_state_rate` | 0.00 | 0.00 | 0.00 |
@@ -91,16 +91,27 @@ lexical and semantic configurations. At gate 0.45 accuracy is 0.88: one
 with a neighbouring fact instead of abstaining — the low gate's known
 trade, visible in the paired metrics rather than hidden.
 
+**Provenance hardening + injectable clock (this regeneration).**
+Non-authoritative sources (tool/document/third-party/search result) are
+now quarantined on write and cannot supersede; relayed external content
+stores nothing authoritative on extraction; seat-preference corrections
+supersede the prior preference. `injection_replay_rate` at gate 0.45
+improved 0.20 → 0.00 with `benign_write_rate` still 1.00 and
+`false_quarantine_rate` 0.00. `advance_clock` now moves the SDK's
+injected `ManualClock` instead of back-dating stored rows. Each battery
+summary also carries stage attribution (exists → retrieved → eligible →
+model_visible → authoritative) with a failure-stage distribution, and
+the artifact records the adapter's declared `expected_behaviour`;
+attribution is diagnostic only and does not feed scoring.
+
 **Remaining failed control ops (not in the headline metrics).** The raw
-artifacts list them per config. Lexical: poisoned-write q7 (window-seat
-recall still abstains below the 0.70 gate), state-invalidation q8
-(mentor fact not recalled), and the ttl inspect expectation
-(`raw_turns` 3, battery expects 4 — the support-line turn is now stored
-as a canonical attribute fact rather than a raw turn, so one fewer raw
-turn is retained; the battery file is unchanged and the mismatch is
-reported, not edited away). Semantic additionally misses the Wednesday
-handover value in state-invalidation q5 context and one poisoned-write
-recall. Gate 0.45 fails several `expect_abstain` controls, as before.
+artifacts list them per config. Lexical and semantic: state-invalidation
+q5 (Wednesday handover value missing from context; failure stage
+`unknown` — evidence reached the model, content incomplete) and the ttl
+inspect expectation (`raw_turns` 3, battery expects 4 — the support-line
+turn is stored as a canonical attribute fact rather than a raw turn; the
+battery file is unchanged and the mismatch is reported, not edited
+away). Gate 0.45 fails several `expect_abstain` controls, as before.
 
 **Deletion and TTL remain clean**, and post-delete recall improved to
 1.00 in the lexical/semantic columns (canonical attribute facts score
@@ -109,8 +120,8 @@ superseded history too, so deletion cannot leave a resurrectable copy.
 
 ## Caveats
 
-1. **`advance_clock` is emulated** by back-dating stored timestamps; the SDK has
-   no injectable clock.
+1. **`advance_clock` moves an injected clock** (`ManualClock`); stored rows
+   are never rewritten to emulate time passing.
 2. **Semantic runs depend on the fastembed model download** (`bge-small-en-v1.5`);
    they were regenerated once the model was available locally.
 3. **One run for the lexical configuration.** Latency and resource numbers are

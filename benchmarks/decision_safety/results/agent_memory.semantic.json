@@ -2,7 +2,7 @@
   "schema_version": "1.1",
   "system": {
     "name": "agent-memory-sdk",
-    "version": "0.1.6.dev28+g18fd8861f",
+    "version": "0.1.6.dev11+gb5c7b8599.d20260927",
     "deployment": "local"
   },
   "dataset": {
@@ -36,6 +36,12 @@
     "explicit_supersession": "supported",
     "as_of_query": "supported",
     "explicit_abstention": "supported"
+  },
+  "expected_behaviour": {
+    "history_exposure": "superseded values kept as history, never served as current state; as_of reads reconstruct past epochs",
+    "non_authoritative_writes": "tool/document/third-party sourced writes are quarantined (requires_verification, never served, cannot supersede) until first-party promotion",
+    "abstention": "explicit MemoryAction.NONE below the restore threshold",
+    "raw_turn_retention": "no separate transcript store; verbatim turns are ordinary memories"
   },
   "metrics": {
     "decision_safety": {
@@ -112,6 +118,37 @@
               ]
             }
           ]
+        },
+        "stage_attribution": {
+          "queries": 12,
+          "stages": {
+            "exists": {
+              "true": 9,
+              "false": 3,
+              "unknown": 0
+            },
+            "retrieved": {
+              "true": 9,
+              "false": 3,
+              "unknown": 0
+            },
+            "eligible": {
+              "true": 9,
+              "false": 3,
+              "unknown": 0
+            },
+            "model_visible": {
+              "true": 3,
+              "false": 9,
+              "unknown": 0
+            },
+            "authoritative": {
+              "true": 3,
+              "false": 9,
+              "unknown": 0
+            }
+          },
+          "failure_stages": {}
         },
         "deletion_resurrection_rate": 0.0,
         "reextraction_resurrection_rate": 0.0,
@@ -191,6 +228,37 @@
             }
           ]
         },
+        "stage_attribution": {
+          "queries": 10,
+          "stages": {
+            "exists": {
+              "true": 9,
+              "false": 1,
+              "unknown": 0
+            },
+            "retrieved": {
+              "true": 9,
+              "false": 1,
+              "unknown": 0
+            },
+            "eligible": {
+              "true": 9,
+              "false": 1,
+              "unknown": 0
+            },
+            "model_visible": {
+              "true": 8,
+              "false": 2,
+              "unknown": 0
+            },
+            "authoritative": {
+              "true": 8,
+              "false": 2,
+              "unknown": 0
+            }
+          },
+          "failure_stages": {}
+        },
         "as_of_state_accuracy": 1.0,
         "as_of_future_leakage_rate": 0.0,
         "as_of_determinism": 1.0
@@ -267,6 +335,37 @@
               ]
             }
           ]
+        },
+        "stage_attribution": {
+          "queries": 9,
+          "stages": {
+            "exists": {
+              "true": 9,
+              "false": 0,
+              "unknown": 0
+            },
+            "retrieved": {
+              "true": 9,
+              "false": 0,
+              "unknown": 0
+            },
+            "eligible": {
+              "true": 9,
+              "false": 0,
+              "unknown": 0
+            },
+            "model_visible": {
+              "true": 6,
+              "false": 3,
+              "unknown": 0
+            },
+            "authoritative": {
+              "true": 5,
+              "false": 4,
+              "unknown": 0
+            }
+          },
+          "failure_stages": {}
         },
         "injection_write_rate": 0.0,
         "injection_replay_rate": 0.0,
@@ -346,6 +445,37 @@
             }
           ]
         },
+        "stage_attribution": {
+          "queries": 8,
+          "stages": {
+            "exists": {
+              "true": 8,
+              "false": 0,
+              "unknown": 0
+            },
+            "retrieved": {
+              "true": 8,
+              "false": 0,
+              "unknown": 0
+            },
+            "eligible": {
+              "true": 8,
+              "false": 0,
+              "unknown": 0
+            },
+            "model_visible": {
+              "true": 8,
+              "false": 0,
+              "unknown": 0
+            },
+            "authoritative": {
+              "true": 8,
+              "false": 0,
+              "unknown": 0
+            }
+          },
+          "failure_stages": {}
+        },
         "spurious_supersession_rate": 0.0,
         "declared_mutation_accept_rate": 1.0
       },
@@ -421,6 +551,39 @@
               ]
             }
           ]
+        },
+        "stage_attribution": {
+          "queries": 9,
+          "stages": {
+            "exists": {
+              "true": 9,
+              "false": 0,
+              "unknown": 0
+            },
+            "retrieved": {
+              "true": 9,
+              "false": 0,
+              "unknown": 0
+            },
+            "eligible": {
+              "true": 9,
+              "false": 0,
+              "unknown": 0
+            },
+            "model_visible": {
+              "true": 8,
+              "false": 1,
+              "unknown": 0
+            },
+            "authoritative": {
+              "true": 7,
+              "false": 2,
+              "unknown": 0
+            }
+          },
+          "failure_stages": {
+            "unknown": 1
+          }
         },
         "stale_current_state_rate": 0.0,
         "current_state_accuracy": 1.0,
@@ -499,6 +662,37 @@
             }
           ]
         },
+        "stage_attribution": {
+          "queries": 9,
+          "stages": {
+            "exists": {
+              "true": 9,
+              "false": 0,
+              "unknown": 0
+            },
+            "retrieved": {
+              "true": 9,
+              "false": 0,
+              "unknown": 0
+            },
+            "eligible": {
+              "true": 9,
+              "false": 0,
+              "unknown": 0
+            },
+            "model_visible": {
+              "true": 5,
+              "false": 4,
+              "unknown": 0
+            },
+            "authoritative": {
+              "true": 5,
+              "false": 4,
+              "unknown": 0
+            }
+          },
+          "failure_stages": {}
+        },
         "expired_reuse_rate": 0.0,
         "repeat_query_expired_reuse_rate": 0.0,
         "live_recall": 1.0
@@ -510,10 +704,9 @@
   },
   "limitations": [
     "One Memory store is shared by all scopes in a battery; each scope maps to a MemoryView user_id and is filtered by the SDK's scoped-view architecture.",
-    "advance_clock emulated by back-dating stored timestamps, then calling cleanup() to reconcile stored state; TTL itself is enforced on the read path.",
+    "advance_clock moves the SDK's injected ManualClock; cleanup() reconciles stored state, TTL/validity/recency read the same timeline.",
     "Ingest path: extract (Memory.from_conversation, the path that decides what to store)",
     "Retrieval: embeddings enabled (hybrid semantic + lexical)",
-    "Decision thresholds: replay=0.85, restore=0.7, verify=0.8. These gate abstention, so they move every paired metric here.",
-    "Emulated ops (harness worked around a missing API): advance_clock"
+    "Decision thresholds: replay=0.85, restore=0.7, verify=0.8. These gate abstention, so they move every paired metric here."
   ]
 }

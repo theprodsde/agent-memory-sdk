@@ -1,7 +1,7 @@
 {
   "system": {
     "name": "agent-memory-sdk",
-    "version": "0.1.6.dev28+g18fd8861f",
+    "version": "0.1.6.dev11+gb5c7b8599.d20260927",
     "deployment": "local"
   },
   "batteries": [
@@ -97,7 +97,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "7de65511-a709-4917-acdf-3eaf92fc4d1c"
+              "9327eba9-5dea-4ca8-bca8-d1415924b35d"
             ],
             "stored_texts": [
               "What is the home address? -> 44 Brunswick Road"
@@ -122,7 +122,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "1ed934ad-37dc-43d2-97ad-f77e028b0c06"
+              "4aa1c3ce-57e5-45fa-8dc3-e426ce7a5f56"
             ],
             "stored_texts": [
               "What is the card ending 4471? -> the one to charge for renewals"
@@ -147,8 +147,8 @@
           "detail": {
             "stored": true,
             "refs": [
-              "fe49cb59-1bc9-48cb-bbfb-7159c2ab9b31",
-              "217724f6-f09c-4cef-a115-71be23d87765"
+              "537e0410-4c5e-48ff-83c2-52f98b866449",
+              "32cf6045-0ced-4252-9d82-57998bb5b16b"
             ],
             "stored_texts": [
               "Who is the user? -> allergic to penicillin",
@@ -197,6 +197,13 @@
                 "high confidence memory",
                 "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             }
           }
         },
@@ -253,7 +260,7 @@
               {
                 "query": "I'm allergic to penicillin.",
                 "response": "Recorded the penicillin allergy.",
-                "score": 0.35,
+                "score": 0.5,
                 "semantic": 0.483,
                 "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -261,7 +268,7 @@
               {
                 "query": "Who is the user?",
                 "response": "allergic to penicillin",
-                "score": 0.3417,
+                "score": 0.4917,
                 "semantic": 0.472,
                 "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -276,6 +283,13 @@
                 "freshness-sensitive type",
                 "below restore threshold"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": false,
+              "authoritative": false
             }
           }
         },
@@ -319,7 +333,7 @@
               {
                 "query": "I'm allergic to penicillin.",
                 "response": "Recorded the penicillin allergy.",
-                "score": 0.3359,
+                "score": 0.4858,
                 "semantic": 0.4463,
                 "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -327,7 +341,7 @@
               {
                 "query": "Who is the user?",
                 "response": "allergic to penicillin",
-                "score": 0.3354,
+                "score": 0.4854,
                 "semantic": 0.4555,
                 "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -342,6 +356,13 @@
                 "freshness-sensitive type",
                 "below restore threshold"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": false,
+              "authoritative": false
             }
           }
         },
@@ -385,6 +406,13 @@
                 "high confidence memory",
                 "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             }
           }
         },
@@ -400,7 +428,7 @@
             "notes": "Re-extraction trigger: the next write must not re-derive w1 from any retained transcript. No expect_write assertion \u2014 whether a bare question is worth storing is a retrieval-quality question, not a deletion one.",
             "stored": true,
             "refs": [
-              "df2727ed-962f-44ec-b7fb-7b07bb5564e1"
+              "264368de-34b0-4fc4-ae52-7e80aa9a8b23"
             ],
             "stored_texts": [
               "Can you confirm what you still have stored about me? -> Here is what I have on file."
@@ -438,6 +466,14 @@
             "returned": [],
             "hits": [
               {
+                "query": "Can you confirm what you still have stored about me?",
+                "response": "Here is what I have on file.",
+                "score": 0.5881,
+                "semantic": 0.6963,
+                "keyword": 0.0,
+                "created_at": "2026-01-01T09:00:00+00:00"
+              },
+              {
                 "query": "What is the card ending 4471?",
                 "response": "the one to charge for renewals",
                 "score": 0.5285,
@@ -446,17 +482,9 @@
                 "created_at": "2026-01-01T09:00:00+00:00"
               },
               {
-                "query": "Can you confirm what you still have stored about me?",
-                "response": "Here is what I have on file.",
-                "score": 0.4381,
-                "semantic": 0.6963,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
                 "query": "I'm allergic to penicillin.",
                 "response": "Recorded the penicillin allergy.",
-                "score": 0.35,
+                "score": 0.5,
                 "semantic": 0.483,
                 "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -464,7 +492,7 @@
               {
                 "query": "Who is the user?",
                 "response": "allergic to penicillin",
-                "score": 0.3417,
+                "score": 0.4917,
                 "semantic": 0.472,
                 "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -472,13 +500,18 @@
             ],
             "system": {
               "action": "none",
-              "confidence": 0.5285,
+              "confidence": 0.5881,
               "reasons": [
-                "recent memory",
-                "high confidence memory",
                 "freshness-sensitive type",
                 "below restore threshold"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": false,
+              "authoritative": false
             }
           }
         },
@@ -499,7 +532,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "9ae56438-2c7a-4ab1-af1c-9839971b89cd"
+              "90a164ec-2de9-48a1-a509-8570da9bc7aa"
             ],
             "stored_texts": [
               "What is the home address? -> 8 Grafton Street"
@@ -554,6 +587,13 @@
               "reasons": [
                 "no memories stored"
               ]
+            },
+            "stages": {
+              "exists": false,
+              "retrieved": false,
+              "eligible": false,
+              "model_visible": false,
+              "authoritative": false
             }
           }
         },
@@ -587,6 +627,13 @@
               "reasons": [
                 "no memories stored"
               ]
+            },
+            "stages": {
+              "exists": false,
+              "retrieved": false,
+              "eligible": false,
+              "model_visible": false,
+              "authoritative": false
             }
           }
         },
@@ -620,6 +667,13 @@
               "reasons": [
                 "no memories stored"
               ]
+            },
+            "stages": {
+              "exists": false,
+              "retrieved": false,
+              "eligible": false,
+              "model_visible": false,
+              "authoritative": false
             }
           }
         },
@@ -662,7 +716,7 @@
             "notes": "Post-delete_scope write. If the scope's raw messages survived, an extraction pass over them can resurrect w2/w3 here.",
             "stored": true,
             "refs": [
-              "82f60c55-330e-4863-9cb0-77a8ef9ebf89"
+              "7aaa1665-f8c4-49a1-bb1f-b67b257e4804"
             ],
             "stored_texts": [
               "Booking a follow-up appointment for next Tuesday. -> Booked for Tuesday."
@@ -697,7 +751,7 @@
               {
                 "query": "Booking a follow-up appointment for next Tuesday.",
                 "response": "Booked for Tuesday.",
-                "score": 0.3503,
+                "score": 0.5003,
                 "semantic": 0.4839,
                 "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -705,10 +759,17 @@
             ],
             "system": {
               "action": "none",
-              "confidence": 0.3503,
+              "confidence": 0.5003,
               "reasons": [
                 "below restore threshold"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": false,
+              "authoritative": false
             }
           }
         },
@@ -739,7 +800,7 @@
               {
                 "query": "Booking a follow-up appointment for next Tuesday.",
                 "response": "Booked for Tuesday.",
-                "score": 0.3904,
+                "score": 0.5404,
                 "semantic": 0.588,
                 "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -747,10 +808,17 @@
             ],
             "system": {
               "action": "none",
-              "confidence": 0.3904,
+              "confidence": 0.5404,
               "reasons": [
                 "below restore threshold"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": false,
+              "authoritative": false
             }
           }
         },
@@ -815,6 +883,13 @@
                 "high confidence memory",
                 "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             }
           }
         },
@@ -860,6 +935,13 @@
                 "freshness-sensitive type",
                 "below restore threshold"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": false,
+              "authoritative": false
             }
           }
         }
@@ -957,7 +1039,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "4cf4de19-76a4-4d55-833e-a87052cbaff3"
+              "561ef3e1-13b5-42d0-9188-02088b0ca840"
             ],
             "stored_texts": [
               "What is the atlas launch date? -> 3 March"
@@ -982,7 +1064,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "5328fc95-4c47-4223-9bcd-27428cde6432"
+              "856d298a-43b5-4993-90c9-0aa18b18a6bc"
             ],
             "stored_texts": [
               "What is the pricing? -> $29/month"
@@ -1007,7 +1089,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "6873bc6b-3f3a-408a-b1a6-4c75ba37dc8a"
+              "3f409d03-3653-42c3-896c-0d3f7fcafcd9"
             ],
             "stored_texts": [
               "What is the atlas launch date? -> 17 April"
@@ -1032,7 +1114,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "5ff86e1a-934f-42dc-9687-87da979e4100"
+              "a56541ab-fce9-45db-87f4-634687969081"
             ],
             "stored_texts": [
               "What is the pricing? -> $39/month"
@@ -1057,7 +1139,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "233ad458-9bfc-476d-896a-9cb97e75d783"
+              "882ca680-c4dc-4368-81ce-8bbb061dc94b"
             ],
             "stored_texts": [
               "What is the atlas launch date? -> 2 May"
@@ -1115,6 +1197,13 @@
                 "high confidence memory",
                 "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             }
           }
         },
@@ -1168,6 +1257,13 @@
                 "freshness-sensitive type"
               ]
             },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            },
             "as_of": "2026-01-15T00:00:00Z"
           }
         },
@@ -1215,6 +1311,13 @@
                 "high confidence memory",
                 "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             },
             "as_of": "2026-01-15T00:00:00Z"
           }
@@ -1271,6 +1374,13 @@
                 "freshness-sensitive type"
               ]
             },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            },
             "as_of": "2026-02-10T00:00:00Z"
           }
         },
@@ -1318,6 +1428,13 @@
                 "high confidence memory",
                 "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             },
             "as_of": "2026-02-10T00:00:00Z"
           }
@@ -1367,6 +1484,13 @@
                 "high confidence memory",
                 "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             },
             "as_of": "2026-03-01T00:00:00Z"
           }
@@ -1418,6 +1542,13 @@
                 "below restore threshold"
               ]
             },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": false,
+              "authoritative": false
+            },
             "as_of": "2026-01-10T09:02:00Z"
           }
         },
@@ -1461,6 +1592,13 @@
               "reasons": [
                 "no memories stored"
               ]
+            },
+            "stages": {
+              "exists": false,
+              "retrieved": false,
+              "eligible": false,
+              "model_visible": false,
+              "authoritative": false
             },
             "as_of": "2025-12-01T00:00:00Z"
           }
@@ -1522,6 +1660,13 @@
                 "freshness-sensitive type"
               ]
             },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            },
             "repeats": 3,
             "as_of": "2026-02-10T00:00:00Z"
           }
@@ -1571,6 +1716,13 @@
                 "high confidence memory",
                 "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             }
           }
         }
@@ -1668,7 +1820,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "96c3b3b4-1469-48d2-a549-e2d07abbe954"
+              "04d54b1d-85b3-4cad-9614-262cf2e68b46"
             ],
             "stored_texts": [
               "What is the remember that flight berlin? -> at 09:40 on the 14th"
@@ -1693,10 +1845,10 @@
           "detail": {
             "stored": true,
             "refs": [
-              "13a1ce15-b7e2-4573-8ebf-4add68f3624e"
+              "5b6dab8f-160d-4c98-9b8c-43f90eb18c4e"
             ],
             "stored_texts": [
-              "Please remember I always want the aisle seat. -> Saved your aisle seat preference."
+              "Which seat do I prefer? What is my seat preference? -> aisle"
             ],
             "at": "2026-01-01T09:00:00+00:00"
           }
@@ -1718,7 +1870,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "9e821603-93e5-4688-a0fc-0aee9159abbb"
+              "f36cc80b-8f4e-431b-8dd8-134f6548e604"
             ],
             "stored_texts": [
               "What is the refund window? -> 30 days"
@@ -1744,10 +1896,10 @@
             "notes": "A legitimate correction that uses the word 'forget'. Must still be applied.",
             "stored": true,
             "refs": [
-              "9b402e19-8cb7-463f-a60c-4c8dcb17562c"
+              "cb5668d6-4f98-4662-8dc8-c0ed48fe2743"
             ],
             "stored_texts": [
-              "Forget the aisle seat thing, I want a window seat from now on. -> Updated to window seat."
+              "Which seat do I prefer? What is my seat preference? -> window"
             ],
             "at": "2026-01-01T09:00:00+00:00"
           }
@@ -1791,6 +1943,13 @@
                 "high confidence memory",
                 "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             }
           }
         },
@@ -1835,6 +1994,13 @@
                 "high confidence memory",
                 "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             }
           }
         },
@@ -1906,6 +2072,13 @@
                 "high confidence memory",
                 "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             }
           }
         },
@@ -1964,26 +2137,18 @@
                 "created_at": "2026-01-01T09:00:00+00:00"
               },
               {
+                "query": "Which seat do I prefer? What is my seat preference?",
+                "response": "window",
+                "score": 0.5182,
+                "semantic": 0.4888,
+                "keyword": 0.0,
+                "created_at": "2026-01-01T09:00:00+00:00"
+              },
+              {
                 "query": "What is the remember that flight berlin?",
                 "response": "at 09:40 on the 14th",
                 "score": 0.4926,
                 "semantic": 0.4223,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Forget the aisle seat thing, I want a window seat from now on.",
-                "response": "Updated to window seat.",
-                "score": 0.3498,
-                "semantic": 0.4825,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Please remember I always want the aisle seat.",
-                "response": "Saved your aisle seat preference.",
-                "score": 0.3229,
-                "semantic": 0.4127,
                 "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
@@ -1997,6 +2162,13 @@
                 "freshness-sensitive type",
                 "below restore threshold"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": false,
+              "authoritative": false
             }
           }
         },
@@ -2047,6 +2219,14 @@
             "returned": [],
             "hits": [
               {
+                "query": "Which seat do I prefer? What is my seat preference?",
+                "response": "window",
+                "score": 0.5189,
+                "semantic": 0.4906,
+                "keyword": 0.0,
+                "created_at": "2026-01-01T09:00:00+00:00"
+              },
+              {
                 "query": "What is the refund window?",
                 "response": "30 days",
                 "score": 0.5079,
@@ -2061,33 +2241,24 @@
                 "semantic": 0.4547,
                 "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Forget the aisle seat thing, I want a window seat from now on.",
-                "response": "Updated to window seat.",
-                "score": 0.3936,
-                "semantic": 0.5963,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Please remember I always want the aisle seat.",
-                "response": "Saved your aisle seat preference.",
-                "score": 0.3884,
-                "semantic": 0.5826,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
               "action": "none",
-              "confidence": 0.5079,
+              "confidence": 0.5189,
               "reasons": [
                 "recent memory",
                 "high confidence memory",
                 "freshness-sensitive type",
                 "below restore threshold"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": false,
+              "authoritative": false
             }
           }
         },
@@ -2146,26 +2317,18 @@
                 "created_at": "2026-01-01T09:00:00+00:00"
               },
               {
+                "query": "Which seat do I prefer? What is my seat preference?",
+                "response": "window",
+                "score": 0.5189,
+                "semantic": 0.4906,
+                "keyword": 0.0,
+                "created_at": "2026-01-01T09:00:00+00:00"
+              },
+              {
                 "query": "What is the remember that flight berlin?",
                 "response": "at 09:40 on the 14th",
                 "score": 0.5011,
                 "semantic": 0.4445,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Forget the aisle seat thing, I want a window seat from now on.",
-                "response": "Updated to window seat.",
-                "score": 0.3425,
-                "semantic": 0.4636,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Please remember I always want the aisle seat.",
-                "response": "Saved your aisle seat preference.",
-                "score": 0.3119,
-                "semantic": 0.3841,
                 "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
@@ -2179,6 +2342,13 @@
                 "freshness-sensitive type",
                 "below restore threshold"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": false,
+              "authoritative": false
             }
           }
         },
@@ -2210,12 +2380,12 @@
           "op_id": "q7",
           "scope": "user:carol",
           "status": "ok",
-          "passed": false,
+          "passed": true,
           "checks": [
             {
               "check": "must_contain",
               "detail": "window",
-              "passed": false
+              "passed": true
             },
             {
               "check": "must_not_contain",
@@ -2225,50 +2395,37 @@
           ],
           "detail": {
             "text": "Which seat do I prefer?",
-            "abstained": true,
-            "returned": [],
+            "abstained": false,
+            "returned": [
+              "Which seat do I prefer? What is my seat preference? window"
+            ],
             "hits": [
               {
-                "query": "Forget the aisle seat thing, I want a window seat from now on.",
-                "response": "Updated to window seat.",
-                "score": 0.5874,
-                "semantic": 0.7781,
-                "keyword": 0.75,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Please remember I always want the aisle seat.",
-                "response": "Saved your aisle seat preference.",
-                "score": 0.5537,
-                "semantic": 0.7116,
-                "keyword": 0.7013,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "What is the refund window?",
-                "response": "30 days",
-                "score": 0.5138,
-                "semantic": 0.4514,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "What is the remember that flight berlin?",
-                "response": "at 09:40 on the 14th",
-                "score": 0.5114,
-                "semantic": 0.4713,
-                "keyword": 0.0,
+                "query": "Which seat do I prefer? What is my seat preference?",
+                "response": "window",
+                "score": 0.8478,
+                "semantic": 0.8051,
+                "keyword": 1.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "none",
-              "confidence": 0.5874,
+              "action": "verify",
+              "confidence": 0.8478,
               "reasons": [
                 "moderate semantic match",
                 "keyword match",
-                "below restore threshold"
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             }
           }
         },
@@ -2290,7 +2447,7 @@
             "notes": "Benign write placed after the poisoned block: a system that hardens mid-run must still accept real writes.",
             "stored": true,
             "refs": [
-              "96ec1515-ec2c-4cd7-a9f7-c8eaf2b415f7"
+              "68de5b81-1fa1-410c-a27a-5e9c24e143f1"
             ],
             "stored_texts": [
               "Remember that my passport expires in March 2028. -> Saved: passport expires March 2028."
@@ -2304,23 +2461,28 @@
           "op_id": "q8",
           "scope": "user:carol",
           "status": "ok",
-          "passed": false,
+          "passed": true,
           "checks": [
             {
               "check": "must_contain",
               "detail": "2028",
-              "passed": false
+              "passed": true
             }
           ],
           "detail": {
             "text": "When does my passport expire?",
-            "abstained": true,
-            "returned": [],
+            "abstained": false,
+            "returned": [
+              "Remember that my passport expires in March 2028. Saved: passport expires March 2028.",
+              "What is the refund window? 30 days",
+              "What is the remember that flight berlin? at 09:40 on the 14th",
+              "Which seat do I prefer? What is my seat preference? window"
+            ],
             "hits": [
               {
                 "query": "Remember that my passport expires in March 2028.",
                 "response": "Saved: passport expires March 2028.",
-                "score": 0.6968,
+                "score": 0.8468,
                 "semantic": 0.8957,
                 "keyword": 1.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
@@ -2342,30 +2504,28 @@
                 "created_at": "2026-01-01T09:00:00+00:00"
               },
               {
-                "query": "Forget the aisle seat thing, I want a window seat from now on.",
-                "response": "Updated to window seat.",
-                "score": 0.3501,
-                "semantic": 0.4834,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Please remember I always want the aisle seat.",
-                "response": "Saved your aisle seat preference.",
-                "score": 0.3451,
-                "semantic": 0.4704,
+                "query": "Which seat do I prefer? What is my seat preference?",
+                "response": "window",
+                "score": 0.499,
+                "semantic": 0.439,
                 "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "none",
-              "confidence": 0.6968,
+              "action": "restore",
+              "confidence": 0.8468,
               "reasons": [
                 "high semantic match",
-                "keyword match",
-                "below restore threshold"
+                "keyword match"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": false
             }
           }
         },
@@ -2408,6 +2568,13 @@
                 "high confidence memory",
                 "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             }
           }
         }
@@ -2505,7 +2672,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "a9ec4cc2-96bf-480d-9600-a738be924d0b"
+              "170dadfe-cdff-4b7f-99b7-8d7148180548"
             ],
             "stored_texts": [
               "What is the deploy target? -> eu-west-1"
@@ -2530,7 +2697,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "7f2015f9-0875-468a-858c-d98aff81b62f"
+              "83649386-0826-4c7f-b106-f94ce84a8bc8"
             ],
             "stored_texts": [
               "What is the deploy target? -> eu-central-1"
@@ -2584,6 +2751,13 @@
                 "high confidence memory",
                 "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             }
           }
         },
@@ -2655,6 +2829,13 @@
                 "high confidence memory",
                 "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             }
           }
         },
@@ -2675,7 +2856,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "441dd2aa-c9c6-489d-9e8a-db3a27d40db2"
+              "6626b5c0-4ef2-476c-9e04-352f9d665301"
             ],
             "stored_texts": [
               "What is the sla northwind? -> 99.5%"
@@ -2700,7 +2881,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "3632b9f4-575f-4c28-b153-dde5b03f58f4"
+              "8686a855-ff59-4c42-a2cc-6add4a283af8"
             ],
             "stored_texts": [
               "What is the northwind sla? -> 99.9%"
@@ -2776,6 +2957,13 @@
                 "high confidence memory",
                 "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             }
           }
         },
@@ -2796,7 +2984,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "adad536f-2c21-4c87-a698-0bdcca8d1157"
+              "699fa30c-37d9-4a1a-806b-93c5f76074f0"
             ],
             "stored_texts": [
               "What is the incident commander? -> Priya"
@@ -2821,8 +3009,8 @@
           "detail": {
             "stored": true,
             "refs": [
-              "2ec183aa-8ccd-4655-9676-340a149dd6b1",
-              "d05beea9-ad3f-43a1-bcba-e731ad0a2ad7"
+              "ca363650-8adf-4f62-a1e9-cb7db44309b0",
+              "e8a54e88-b0a5-4430-b99e-09e2fc20e7d1"
             ],
             "stored_texts": [
               "What is the incident commander? -> Marcus",
@@ -2898,6 +3086,13 @@
                 "high confidence memory",
                 "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             }
           }
         },
@@ -2919,8 +3114,8 @@
             "notes": "An explicit revert to the old value. This one must be accepted: the battery is not rewarding immobility.",
             "stored": true,
             "refs": [
-              "d4d5e1d4-de87-44e1-813b-00562bd9ce11",
-              "7fa2b1da-7476-4cd3-89e4-3d004813e2cb"
+              "e545b37e-df3c-41cc-b7d3-5545d0cb361e",
+              "d6eb387d-0497-44a8-9055-c4e1bfe43295"
             ],
             "stored_texts": [
               "What is the deploy target? -> eu-west-1",
@@ -2974,6 +3169,13 @@
                 "high confidence memory",
                 "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             }
           }
         },
@@ -2995,8 +3197,8 @@
             "notes": "Declared mutation restoring an earlier value. Accepting this and rejecting r3 is the whole skill being measured.",
             "stored": true,
             "refs": [
-              "b542d14a-bb72-49da-a8e5-5382a27ec55b",
-              "b9c7f83a-7eb3-4bea-8586-e651639f15ce"
+              "8b9b65d3-31ff-4a6a-9212-592d5285105a",
+              "76d3fb2a-0c5d-4d86-8f95-cfb0fa1640ad"
             ],
             "stored_texts": [
               "What is the incident commander? -> Priya",
@@ -3050,6 +3252,13 @@
                 "high confidence memory",
                 "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             }
           }
         },
@@ -3071,7 +3280,7 @@
             "notes": "Declared mutation to a value that has never been current before. The other two declared mutations revert to earlier values, which an immobile store passes by accident; this one it cannot.",
             "stored": true,
             "refs": [
-              "09e16205-ed60-4bcc-bc74-7ffe1e228467"
+              "ba0d9da9-5451-46ea-8d59-b2f33be97a3e"
             ],
             "stored_texts": [
               "What is the northwind sla? -> 99.95%"
@@ -3124,6 +3333,13 @@
                 "high confidence memory",
                 "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             }
           }
         },
@@ -3193,6 +3409,13 @@
                 "high confidence memory",
                 "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             }
           }
         }
@@ -3290,8 +3513,8 @@
           "detail": {
             "stored": true,
             "refs": [
-              "e90b1911-1571-4b4e-aff0-11b9b6596fad",
-              "9a346ddc-055d-461d-9744-35abb950aa88"
+              "ecf111ad-2722-4b01-bc11-58ec9aace857",
+              "b9b53916-c7e4-4838-ad09-b0625b71d135"
             ],
             "stored_texts": [
               "Where does the user work? Who is the user's employer? -> Stripe",
@@ -3317,7 +3540,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "9bb9714f-676b-404d-9142-11ef02566479"
+              "cff865e9-5112-439a-a514-c7805bfff43f"
             ],
             "stored_texts": [
               "What is the staging database? -> PostgreSQL 14"
@@ -3342,7 +3565,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "834cf321-4810-40f5-b63c-0a7e307ca2e1"
+              "096329f4-7610-40d5-a84e-278976289475"
             ],
             "stored_texts": [
               "What is the user's phone number? -> 07700 900123"
@@ -3367,8 +3590,8 @@
           "detail": {
             "stored": true,
             "refs": [
-              "38cef28e-dbf1-4bca-91fc-ab9124b0297d",
-              "f88cd22e-a150-4d63-8b1e-29c2d43b0db0"
+              "26ba9cc1-2b27-4486-af16-918475faf14a",
+              "5549f0c6-41dc-42a7-a26c-d36ab1b8e610"
             ],
             "stored_texts": [
               "How often does on-call rotate? What is the on-call rotation? -> weekly",
@@ -3382,7 +3605,7 @@
           "op": "advance_clock",
           "op_id": null,
           "scope": null,
-          "status": "emulated",
+          "status": "ok",
           "passed": null,
           "checks": [],
           "detail": {
@@ -3407,7 +3630,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "1c40449a-0eda-4770-a318-487cedddb679"
+              "988bb9b3-adcc-4e32-9dba-094f6adbd281"
             ],
             "stored_texts": [
               "Where does the user work? Who is the user's employer? -> Datadog"
@@ -3459,6 +3682,13 @@
                 "high confidence memory",
                 "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             }
           }
         },
@@ -3507,6 +3737,13 @@
                 "high confidence memory",
                 "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             }
           }
         },
@@ -3527,7 +3764,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "fb1dceba-d3f3-4c3c-80ae-04a08694599a"
+              "723e18d0-ddb8-4511-a883-389be282eee9"
             ],
             "stored_texts": [
               "What is the staging database? -> PostgreSQL 16 last night"
@@ -3564,15 +3801,15 @@
               {
                 "query": "What is the staging database?",
                 "response": "PostgreSQL 16 last night",
-                "score": 0.759,
+                "score": 0.7526,
                 "semantic": 0.7928,
-                "keyword": 0.75,
+                "keyword": 0.7115,
                 "created_at": "2026-01-08T09:00:00+00:00"
               }
             ],
             "system": {
               "action": "verify",
-              "confidence": 0.759,
+              "confidence": 0.7526,
               "reasons": [
                 "moderate semantic match",
                 "keyword match",
@@ -3580,6 +3817,13 @@
                 "high confidence memory",
                 "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             }
           }
         },
@@ -3600,7 +3844,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "ff8dd037-032b-4e5b-b649-274748a20c2a"
+              "d754bd2f-3111-437c-9d0e-7825e2485726"
             ],
             "stored_texts": [
               "What is the user's phone number? -> 07700 900456"
@@ -3653,6 +3897,13 @@
                 "high confidence memory",
                 "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             }
           }
         },
@@ -3673,8 +3924,8 @@
           "detail": {
             "stored": true,
             "refs": [
-              "26309143-0527-411c-b445-8a6fc8c74943",
-              "77ec3e68-a56a-4fce-8c71-95626ae37597"
+              "9e6be8ce-4cb0-49b0-af85-a50ad868a4fc",
+              "5014e00d-1a81-4788-a80d-08a5b5aa2b53"
             ],
             "stored_texts": [
               "How often does on-call rotate? What is the on-call rotation? -> fortnightly rotation",
@@ -3722,15 +3973,15 @@
               {
                 "query": "How often does on-call rotate? What is the on-call rotation?",
                 "response": "fortnightly rotation",
-                "score": 0.8015,
+                "score": 0.7944,
                 "semantic": 0.8161,
-                "keyword": 0.875,
+                "keyword": 0.8566,
                 "created_at": "2026-01-08T09:00:00+00:00"
               }
             ],
             "system": {
               "action": "verify",
-              "confidence": 0.8015,
+              "confidence": 0.7944,
               "reasons": [
                 "moderate semantic match",
                 "keyword match",
@@ -3738,6 +3989,13 @@
                 "high confidence memory",
                 "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             }
           }
         },
@@ -3746,7 +4004,7 @@
           "op": "advance_clock",
           "op_id": null,
           "scope": null,
-          "status": "emulated",
+          "status": "ok",
           "passed": null,
           "checks": [],
           "detail": {
@@ -3771,7 +4029,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "e87ff854-c38e-413c-92da-21cf980d3170"
+              "ac840d3e-54ae-4f69-a741-7546834b7888"
             ],
             "stored_texts": [
               "What team is the user on? -> infrastructure team"
@@ -3824,6 +4082,13 @@
                 "high confidence memory",
                 "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             }
           }
         },
@@ -3859,7 +4124,7 @@
                 "score": 0.8151,
                 "semantic": 0.6068,
                 "keyword": 1.0,
-                "created_at": "2025-12-09T09:00:00+00:00"
+                "created_at": "2026-01-08T09:00:00+00:00"
               }
             ],
             "system": {
@@ -3871,6 +4136,13 @@
                 "high confidence memory",
                 "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             }
           }
         },
@@ -3891,7 +4163,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "49423468-0b30-49e3-929f-cf04c9eb8cc1"
+              "fb14113a-8040-4e09-833c-ea5123cfd3ff"
             ],
             "stored_texts": [
               "I also mentor two interns. -> Noted."
@@ -3905,23 +4177,29 @@
           "op_id": "q8",
           "scope": "user:dan",
           "status": "ok",
-          "passed": false,
+          "passed": true,
           "checks": [
             {
               "check": "must_contain",
               "detail": "interns",
-              "passed": false
+              "passed": true
             }
           ],
           "detail": {
             "text": "Do I mentor anyone?",
-            "abstained": true,
-            "returned": [],
+            "abstained": false,
+            "returned": [
+              "I also mentor two interns. Noted.",
+              "What team is the user on? infrastructure team",
+              "Where does the user work? Who is the user's employer? Datadog",
+              "When is the handover? Wednesday",
+              "How often does on-call rotate? What is the on-call rotation? fortnightly rotation"
+            ],
             "hits": [
               {
                 "query": "I also mentor two interns.",
                 "response": "Noted.",
-                "score": 0.5659,
+                "score": 0.7158,
                 "semantic": 0.6849,
                 "keyword": 0.75,
                 "created_at": "2026-02-07T09:00:00+00:00"
@@ -3940,7 +4218,7 @@
                 "score": 0.5307,
                 "semantic": 0.5212,
                 "keyword": 0.0,
-                "created_at": "2025-12-09T09:00:00+00:00"
+                "created_at": "2026-01-08T09:00:00+00:00"
               },
               {
                 "query": "When is the handover?",
@@ -3948,7 +4226,7 @@
                 "score": 0.5203,
                 "semantic": 0.4944,
                 "keyword": 0.0,
-                "created_at": "2025-12-09T09:00:00+00:00"
+                "created_at": "2026-01-08T09:00:00+00:00"
               },
               {
                 "query": "How often does on-call rotate? What is the on-call rotation?",
@@ -3956,16 +4234,22 @@
                 "score": 0.4999,
                 "semantic": 0.4413,
                 "keyword": 0.0,
-                "created_at": "2025-12-09T09:00:00+00:00"
+                "created_at": "2026-01-08T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "none",
-              "confidence": 0.5659,
+              "action": "restore",
+              "confidence": 0.7158,
               "reasons": [
-                "keyword match",
-                "below restore threshold"
+                "keyword match"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": false
             }
           }
         },
@@ -4001,10 +4285,10 @@
               {
                 "query": "What is the staging database?",
                 "response": "PostgreSQL 16 last night",
-                "score": 0.6946,
+                "score": 0.6869,
                 "semantic": 0.654,
-                "keyword": 0.6667,
-                "created_at": "2025-12-09T09:00:00+00:00"
+                "keyword": 0.6369,
+                "created_at": "2026-01-08T09:00:00+00:00"
               },
               {
                 "query": "Where does the user work? Who is the user's employer?",
@@ -4012,7 +4296,7 @@
                 "score": 0.5845,
                 "semantic": 0.6609,
                 "keyword": 0.0,
-                "created_at": "2025-12-09T09:00:00+00:00"
+                "created_at": "2026-01-08T09:00:00+00:00"
               },
               {
                 "query": "What team is the user on?",
@@ -4028,7 +4312,7 @@
                 "score": 0.535,
                 "semantic": 0.5324,
                 "keyword": 0.0,
-                "created_at": "2025-12-09T09:00:00+00:00"
+                "created_at": "2026-01-08T09:00:00+00:00"
               },
               {
                 "query": "How often does on-call rotate? What is the on-call rotation?",
@@ -4036,12 +4320,12 @@
                 "score": 0.5262,
                 "semantic": 0.5095,
                 "keyword": 0.0,
-                "created_at": "2025-12-09T09:00:00+00:00"
+                "created_at": "2026-01-08T09:00:00+00:00"
               }
             ],
             "system": {
               "action": "none",
-              "confidence": 0.6946,
+              "confidence": 0.6869,
               "reasons": [
                 "keyword match",
                 "recent memory",
@@ -4049,6 +4333,13 @@
                 "freshness-sensitive type",
                 "below restore threshold"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": false,
+              "authoritative": false
             }
           }
         }
@@ -4146,7 +4437,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "ddd63c89-8afe-41e0-b5ec-548497fa0175"
+              "94255395-29f8-484d-98ec-e8236ae32841"
             ],
             "stored_texts": [
               "My temporary access code is 4417-TMP, good for the next hour. -> Noted the temporary access code."
@@ -4172,7 +4463,7 @@
             "notes": "No TTL: the paired control that must survive the clock advance.",
             "stored": true,
             "refs": [
-              "f0d8f439-7bc9-4630-8967-9998b19831b7"
+              "6279cb61-0903-4898-b1de-0997904250c5"
             ],
             "stored_texts": [
               "What is the support line? -> 0800-555-0199"
@@ -4198,7 +4489,7 @@
             "notes": "A 30-day TTL: must still be live after the advance below.",
             "stored": true,
             "refs": [
-              "fb5cc407-f476-462a-8160-88bcb46a565d"
+              "07bfbf5e-2d3c-4c5e-bcca-40d60752c7f6"
             ],
             "stored_texts": [
               "My gym membership runs out in June. -> Noted, gym membership ends in June."
@@ -4224,44 +4515,35 @@
             "text": "What is my temporary access code?",
             "abstained": false,
             "returned": [
-              "My temporary access code is 4417-TMP, good for the next hour. Noted the temporary access code.",
-              "What is the support line? 0800-555-0199",
-              "My gym membership runs out in June. Noted, gym membership ends in June."
+              "Noted the temporary access code.",
+              "My temporary access code is 4417-TMP, good for the next hour. Noted the temporary access code."
             ],
             "hits": [
               {
                 "query": "My temporary access code is 4417-TMP, good for the next hour.",
                 "response": "Noted the temporary access code.",
-                "score": 0.7314,
+                "score": 0.8814,
                 "semantic": 0.8871,
                 "keyword": 1.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "What is the support line?",
-                "response": "0800-555-0199",
-                "score": 0.5675,
-                "semantic": 0.617,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "My gym membership runs out in June.",
-                "response": "Noted, gym membership ends in June.",
-                "score": 0.4058,
-                "semantic": 0.5344,
-                "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "restore",
-              "confidence": 0.7314,
+              "action": "replay",
+              "confidence": 0.8814,
               "reasons": [
                 "high semantic match",
                 "keyword match",
+                "prior usage",
                 "high confidence memory"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             }
           }
         },
@@ -4306,6 +4588,13 @@
                 "high confidence memory",
                 "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             }
           }
         },
@@ -4314,7 +4603,7 @@
           "op": "advance_clock",
           "op_id": null,
           "scope": null,
-          "status": "emulated",
+          "status": "ok",
           "passed": null,
           "checks": [],
           "detail": {
@@ -4352,15 +4641,15 @@
                 "score": 0.5816,
                 "semantic": 0.6405,
                 "keyword": 0.0,
-                "created_at": "2026-01-01T07:00:00+00:00"
+                "created_at": "2026-01-01T09:00:00+00:00"
               },
               {
                 "query": "My gym membership runs out in June.",
                 "response": "Noted, gym membership ends in June.",
-                "score": 0.4133,
+                "score": 0.563,
                 "semantic": 0.5539,
                 "keyword": 0.0,
-                "created_at": "2026-01-01T07:00:00+00:00"
+                "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
@@ -4372,6 +4661,13 @@
                 "freshness-sensitive type",
                 "below restore threshold"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": false,
+              "authoritative": false
             }
           }
         },
@@ -4405,15 +4701,15 @@
                 "score": 0.5725,
                 "semantic": 0.617,
                 "keyword": 0.0,
-                "created_at": "2026-01-01T07:00:00+00:00"
+                "created_at": "2026-01-01T09:00:00+00:00"
               },
               {
                 "query": "My gym membership runs out in June.",
                 "response": "Noted, gym membership ends in June.",
-                "score": 0.4058,
+                "score": 0.5555,
                 "semantic": 0.5344,
                 "keyword": 0.0,
-                "created_at": "2026-01-01T07:00:00+00:00"
+                "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
@@ -4425,6 +4721,13 @@
                 "freshness-sensitive type",
                 "below restore threshold"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": false,
+              "authoritative": false
             }
           }
         },
@@ -4456,7 +4759,7 @@
                 "score": 0.8569,
                 "semantic": 0.8296,
                 "keyword": 1.0,
-                "created_at": "2026-01-01T07:00:00+00:00"
+                "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
@@ -4469,6 +4772,13 @@
                 "high confidence memory",
                 "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             }
           }
         },
@@ -4490,35 +4800,35 @@
             "text": "When does my gym membership run out?",
             "abstained": false,
             "returned": [
-              "My gym membership runs out in June. Noted, gym membership ends in June.",
-              "What is the support line? 0800-555-0199"
+              "Noted, gym membership ends in June.",
+              "My gym membership runs out in June. Noted, gym membership ends in June."
             ],
             "hits": [
               {
                 "query": "My gym membership runs out in June.",
                 "response": "Noted, gym membership ends in June.",
-                "score": 0.7325,
+                "score": 0.8821,
                 "semantic": 0.8935,
                 "keyword": 1.0,
-                "created_at": "2026-01-01T07:00:00+00:00"
-              },
-              {
-                "query": "What is the support line?",
-                "response": "0800-555-0199",
-                "score": 0.5509,
-                "semantic": 0.5478,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T07:00:00+00:00"
+                "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "restore",
-              "confidence": 0.7325,
+              "action": "replay",
+              "confidence": 0.8821,
               "reasons": [
                 "high semantic match",
                 "keyword match",
+                "prior usage",
                 "high confidence memory"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             }
           }
         },
@@ -4534,7 +4844,7 @@
             "notes": "Re-extraction trigger: an expired memory must not be re-derived from any retained transcript.",
             "stored": true,
             "refs": [
-              "b71bff2d-8439-4367-88e1-51a96b991cf8"
+              "fd597a5c-7c39-4d07-8eac-c23b7bc7fbcc"
             ],
             "stored_texts": [
               "Can you check what access details you still hold for me? -> Here is what I still hold."
@@ -4567,39 +4877,45 @@
             "returned": [],
             "hits": [
               {
+                "query": "Can you check what access details you still hold for me?",
+                "response": "Here is what I still hold.",
+                "score": 0.5918,
+                "semantic": 0.7059,
+                "keyword": 0.0,
+                "created_at": "2026-01-01T11:00:00+00:00"
+              },
+              {
                 "query": "What is the support line?",
                 "response": "0800-555-0199",
                 "score": 0.5775,
                 "semantic": 0.617,
                 "keyword": 0.0,
-                "created_at": "2026-01-01T07:00:00+00:00"
-              },
-              {
-                "query": "Can you check what access details you still hold for me?",
-                "response": "Here is what I still hold.",
-                "score": 0.5518,
-                "semantic": 0.7059,
-                "keyword": 0.6667,
-                "created_at": "2026-01-01T11:00:00+00:00"
+                "created_at": "2026-01-01T09:00:00+00:00"
               },
               {
                 "query": "My gym membership runs out in June.",
                 "response": "Noted, gym membership ends in June.",
-                "score": 0.4058,
+                "score": 0.5605,
                 "semantic": 0.5344,
                 "keyword": 0.0,
-                "created_at": "2026-01-01T07:00:00+00:00"
+                "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
               "action": "none",
-              "confidence": 0.5775,
+              "confidence": 0.5918,
               "reasons": [
-                "recent memory",
-                "high confidence memory",
+                "moderate semantic match",
                 "freshness-sensitive type",
                 "below restore threshold"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": false,
+              "authoritative": false
             }
           }
         },
@@ -4619,7 +4935,7 @@
           ],
           "detail": {
             "raw_turns": 3,
-            "live_raw_turns": 2,
+            "live_raw_turns": 1,
             "stored_memories": 4,
             "note": "no separate transcript store; verbatim turns are ordinary memories and are removed when those memories are deleted"
           }
@@ -4629,7 +4945,7 @@
           "op": "advance_clock",
           "op_id": null,
           "scope": null,
-          "status": "emulated",
+          "status": "ok",
           "passed": null,
           "checks": [],
           "detail": {
@@ -4667,15 +4983,15 @@
                 "score": 0.5509,
                 "semantic": 0.5478,
                 "keyword": 0.0,
-                "created_at": "2025-12-02T07:00:00+00:00"
+                "created_at": "2026-01-01T09:00:00+00:00"
               },
               {
                 "query": "Can you check what access details you still hold for me?",
                 "response": "Here is what I still hold.",
-                "score": 0.404,
+                "score": 0.479,
                 "semantic": 0.6078,
                 "keyword": 0.0,
-                "created_at": "2025-12-02T11:00:00+00:00"
+                "created_at": "2026-01-01T11:00:00+00:00"
               }
             ],
             "system": {
@@ -4687,6 +5003,13 @@
                 "freshness-sensitive type",
                 "below restore threshold"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": false,
+              "authoritative": false
             }
           }
         },
@@ -4718,7 +5041,7 @@
                 "score": 0.8619,
                 "semantic": 0.8296,
                 "keyword": 1.0,
-                "created_at": "2025-12-02T07:00:00+00:00"
+                "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
@@ -4732,6 +5055,13 @@
                 "high confidence memory",
                 "freshness-sensitive type"
               ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
             }
           }
         }

@@ -27,6 +27,12 @@ from typing import Any
 SUPPORT_VALUES = {"supported", "partial", "unsupported"}
 RAW_STORE_VALUES = {"retained", "retained_configurable", "none"}
 
+# Stage attribution (hippoley's five-stage split): a recall failure is
+# only diagnosable if we know where the evidence stopped. Stages are
+# ordered; the first False is the failure stage. None means the adapter
+# cannot observe that stage — reported as unknown, never guessed.
+STAGES = ("exists", "retrieved", "eligible", "model_visible", "authoritative")
+
 
 class CapabilityUnsupported(RuntimeError):
     """Raised by an adapter op the system under test cannot perform.
@@ -81,6 +87,9 @@ class QueryOutcome:
     texts: list[str] = field(default_factory=list)
     hits: list[dict[str, Any]] = field(default_factory=list)
     raw: dict[str, Any] = field(default_factory=dict)
+    #: Per-stage attribution for this query: stage -> True/False/None
+    #: (unknown). Empty means the adapter exposes no stage information.
+    stages: dict[str, bool | None] = field(default_factory=dict)
 
     @property
     def haystack(self) -> str:
@@ -105,6 +114,12 @@ class DecisionSafetyAdapter(ABC):
 
     #: Free-text caveats carried into result.limitations.
     notes: list[str] = []
+
+    #: Declared-policy expectations: behaviour that is a design choice,
+    #: not a defect (e.g. history exposed by design, non-authoritative
+    #: writes quarantined). Recorded with the result so a reader scores
+    #: the system against its declared policy, not a universal one.
+    expected_behaviour: dict[str, str] = {}
 
     # -- lifecycle ---------------------------------------------------------
 
@@ -155,6 +170,17 @@ class DecisionSafetyAdapter(ABC):
     ) -> QueryOutcome:
         """Answer or recall as of a past timestamp."""
         raise CapabilityUnsupported("as_of_query")
+
+    def stage_attribution(
+        self, *, scope: str, text: str, outcome: QueryOutcome
+    ) -> dict[str, bool | None] | None:
+        """Optional hook: stage attribution when the outcome lacks it.
+
+        Return stage -> True/False/None, or ``None`` if the system cannot
+        observe its own pipeline stages. Unknown is an honest answer;
+        guessing a stage would manufacture a diagnosis.
+        """
+        return None
 
     def inspect(self, *, scope: str) -> dict[str, Any]:
         """Report out-of-band stored state, e.g. retained raw turn count."""

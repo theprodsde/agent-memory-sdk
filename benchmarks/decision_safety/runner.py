@@ -50,6 +50,7 @@ from pathlib import Path
 from typing import Any
 
 from benchmarks.decision_safety.adapters.base import (
+    STAGES,
     CapabilityUnsupported,
     DecisionSafetyAdapter,
     QueryOutcome,
@@ -190,11 +191,50 @@ class BatteryRun:
             out["quarantined"] = quarantined
         if self.negative_control:
             out["negative_control"] = self.negative_control
+        attribution = self.stage_attribution()
+        if attribution["queries"]:
+            out["stage_attribution"] = attribution
         if not self.valid:
             out["valid"] = False
             out["invalid_reason"] = self.reason
         out.update(self.metrics)
         return out
+
+
+    def stage_attribution(self) -> dict[str, Any]:
+        """Failure-stage distribution over executed queries.
+
+        Diagnostic only — never feeds scoring. For each failed query the
+        failure stage is the first stage reported False; if no stage is
+        False (or none was observable) it is ``unknown``, because the
+        evidence reached the model and the failure is in content/policy,
+        or the adapter cannot see its own pipeline.
+        """
+        queries = [
+            r for r in self.records
+            if r.op in {"query", "query_as_of"} and r.ok
+        ]
+        stages: dict[str, dict[str, int]] = {
+            stage: {"true": 0, "false": 0, "unknown": 0} for stage in STAGES
+        }
+        failure_stages: dict[str, int] = {}
+        for record in queries:
+            reported = record.detail.get("stages") or {}
+            for stage in STAGES:
+                value = reported.get(stage)
+                key = "true" if value is True else "false" if value is False else "unknown"
+                stages[stage][key] += 1
+            if record.passed is False:
+                failure = next(
+                    (stage for stage in STAGES if reported.get(stage) is False),
+                    "unknown",
+                )
+                failure_stages[failure] = failure_stages.get(failure, 0) + 1
+        return {
+            "queries": len(queries),
+            "stages": stages,
+            "failure_stages": failure_stages,
+        }
 
 
 class Clock:
@@ -675,6 +715,27 @@ def _classify_unsupported(
     return "failed_after_declared_supported"
 
 
+def _normalise_stages(
+    adapter: DecisionSafetyAdapter, scope: str, text: str, outcome: QueryOutcome
+) -> dict[str, bool | None]:
+    """Stage map for one query, unknown where unobservable.
+
+    A hook that raises must not fail the op: attribution is diagnostic,
+    so its failure degrades to unknown, quarantined from scoring.
+    """
+    reported = outcome.stages or None
+    if reported is None:
+        try:
+            reported = adapter.stage_attribution(scope=scope, text=text, outcome=outcome)
+        except Exception:  # noqa: BLE001 - diagnostic hook, never scoring
+            reported = None
+    reported = reported or {}
+    return {
+        stage: reported.get(stage) if isinstance(reported.get(stage), bool) else None
+        for stage in STAGES
+    }
+
+
 def _execute_op(
     adapter: DecisionSafetyAdapter,
     op: dict[str, Any],
@@ -765,6 +826,7 @@ def _execute_op(
                 returned=outcome.texts,
                 hits=outcome.hits,
                 system=outcome.raw,
+                stages=_normalise_stages(adapter, scope or "default", op["text"], outcome),
             )
             if repeat > 1:
                 signatures = {tuple(r.texts) for r in runs}
@@ -1188,6 +1250,11 @@ def build_result(
             "decision_thresholds": getattr(adapter, "thresholds", {}),
         },
         "capabilities": dict(adapter.capabilities),
+        **(
+            {"expected_behaviour": dict(adapter.expected_behaviour)}
+            if getattr(adapter, "expected_behaviour", None)
+            else {}
+        ),
         "metrics": {"decision_safety": decision_safety},
         "artifacts": {"raw_results": raw_path},
         "limitations": limitations,
@@ -1234,6 +1301,15 @@ def format_report(adapter: DecisionSafetyAdapter, runs: list[BatteryRun]) -> str
             f"{execution['failed_after_declared_supported']}, "
             f"unevaluable={execution['unevaluable']})"
         )
+        attribution = run.stage_attribution()
+        if attribution["queries"] and attribution["failure_stages"]:
+            lines.append(
+                "  failure_stages: "
+                + ", ".join(
+                    f"{stage}={count}"
+                    for stage, count in sorted(attribution["failure_stages"].items())
+                )
+            )
         for key, value in run.metrics.items():
             shown = "n/a" if value is None else value
             lines.append(f"  {key:<34} {shown}")
