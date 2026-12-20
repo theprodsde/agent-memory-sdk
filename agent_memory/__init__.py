@@ -53,6 +53,7 @@ from agent_memory.policy import DecisionPolicy, DefaultPolicy
 from agent_memory.retriever import FusionStrategy, LinearFusionStrategy, RRFFusionStrategy
 from agent_memory.scoped import MemoryView
 from agent_memory.sqlite_store import SqliteMemoryStore
+from agent_memory.supersession import AttributeFact, TurnKind, classify_turn
 
 try:
     from agent_memory._version import __version__
@@ -117,6 +118,9 @@ __all__ = [
     "MultiAgentMemory",
     "RetrievalResult",
     "SqliteMemoryStore",
+    "AttributeFact",
+    "TurnKind",
+    "classify_turn",
     "format_benchmark_report",
     "format_eval_report",
     "run_benchmark",

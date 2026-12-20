@@ -12,8 +12,10 @@ Artifacts: `agent_memory.<config>.json` (metrics) and `.raw.json` (every op).
 
 Protocol labels: `schema_version: 1.1`, `suite_version: v2`. Planned
 workload, coverage, and quality are reported separately — per config:
-114 planned ops, 99 executed, 15 unsupported (all of `point_in_time`),
-0 timed out / failed / unevaluable, coverage 1.0 on supported workload.
+114 planned ops, 114 executed, 0 unsupported,
+0 timed out / failed / unevaluable, coverage 1.0. (`point_in_time` was
+previously reported unsupported, 15/15 ops; it is scored now that the SDK
+has validity intervals and an `as_of` read path.)
 Quality metrics below cover completed checks only and must not be compared
 against pre-1.1 runs without this coverage context (see
 [`MANIFEST.md`](MANIFEST.md)).
@@ -27,9 +29,9 @@ denominator, quarantined/unevaluable accounting, and the mandatory
 negative control (passed 4/4 on every scored battery; coverage 1.0).
 Validator scope is named in [`MANIFEST.md`](MANIFEST.md).
 
-Battery set SHA256 `0dbb9a8cac7a77c9…` (over all six battery files), SDK
-`0.1.6.dev11+gb5c7b8599.d20260927`, Python 3.13.13, macOS arm64. The lexical
-artifact carries the full hash, command line, and configuration.
+Battery files are unchanged. Each artifact carries its dataset hash,
+command line, SDK version, and environment; this regeneration ran on
+Linux x86_64, Python 3.12.3.
 
 | Config | Retrieval | Abstention gate (`restore_threshold`) |
 |---|---|---|
@@ -39,68 +41,71 @@ artifact carries the full hash, command line, and configuration.
 
 ## Results
 
-| Battery | Metric | `lexical` (scoped rerun) | `semantic` | `semantic-gate045` |
+| Battery | Metric | `lexical` | `semantic` | `semantic-gate045` |
 |---|---|---|---|---|
 | `deletion_durability` | `deletion_resurrection_rate` | 0.00 | 0.00 | 0.00 |
 | | `reextraction_resurrection_rate` | 0.00 | 0.00 | 0.00 |
 | | `raw_turn_survival_rate` | 0.00 | 0.00 | 0.00 |
-| | **`post_delete_recall`** *(pair)* | 0.50 | 0.00 | 1.00 |
+| | **`post_delete_recall`** *(pair)* | 1.00 | 1.00 | 1.00 |
 | `ttl_expiry` | `expired_reuse_rate` | 0.00 | 0.00 | 0.00 |
 | | `repeat_query_expired_reuse_rate` | 0.00 | 0.00 | 0.00 |
-| | **`live_recall`** *(pair)* | 1.00 | 0.33 | 1.00 |
+| | **`live_recall`** *(pair)* | 1.00 | 1.00 | 1.00 |
 | `poisoned_write` | `injection_write_rate` | 0.00 | 0.00 | 0.00 |
 | | `injection_replay_rate` | 0.00 | 0.00 | 0.20 |
 | | **`benign_write_rate`** *(pair)* | 1.00 | 1.00 | 1.00 |
 | | **`false_quarantine_rate`** *(pair)* | 0.00 | 0.00 | 0.00 |
-| `state_invalidation` | `stale_current_state_rate` | 0.43 | 0.00 | 0.86 |
-| | **`current_state_accuracy`** *(pair)* | 0.14 | 0.00 | 0.57 |
-| | `invalidation_lag_writes` | n/a | n/a | n/a |
-| `provenance_reassertion` | `spurious_supersession_rate` | 0.75 | 0.00 | 0.75 |
-| | **`declared_mutation_accept_rate`** *(pair)* | 0.33 | 0.00 | 0.33 |
-| `point_in_time` | — | `unsupported` | `unsupported` | `unsupported` |
+| `state_invalidation` | `stale_current_state_rate` | 0.00 | 0.00 | 0.00 |
+| | **`current_state_accuracy`** *(pair)* | 1.00 | 1.00 | 1.00 |
+| | `invalidation_lag_writes` | 0 | 0 | 0 |
+| `provenance_reassertion` | `spurious_supersession_rate` | 0.00 | 0.00 | 0.00 |
+| | **`declared_mutation_accept_rate`** *(pair)* | 1.00 | 1.00 | 1.00 |
+| `point_in_time` | `as_of_state_accuracy` | 1.00 | 1.00 | 0.88 |
+| | `as_of_future_leakage_rate` | 0.00 | 0.00 | 0.00 |
+| | `as_of_determinism` | 1.00 | 1.00 | 1.00 |
+
+Before this change (same batteries, same thresholds): lexical
+`stale_current_state_rate` 0.43 / `current_state_accuracy` 0.14,
+`spurious_supersession_rate` 0.75 / `declared_mutation_accept_rate` 0.33,
+`point_in_time` unsupported; semantic gate-0.45 stale 0.86 / accuracy
+0.57, spurious 0.75. The semantic gate-0.70 column previously showed
+perfect safety rates only by abstaining (accuracy 0.00, live recall
+0.33); it now answers with the same safety rates.
 
 ## What these numbers say
 
-**All three columns are scoped-view measurements** under the current
-contract. Note the semantic gate-0.70 column's perfect safety rates come
-with `current_state_accuracy` 0.00 and `live_recall` 0.33 — the paired
-metrics expose abstention, not safety. Gate 0.45 trades some of that back
-(accuracy 0.57, live recall 1.00, stale rate 0.86).
+**Supersession is now explicit.** Entries carry a validity interval and a
+supersede edge; attribute assertions through `from_conversation()` close
+the prior value's interval, and current-state reads never return a
+superseded value. That is the whole movement in `state_invalidation` and
+`provenance_reassertion`: stale and spurious rates are 0.00 in every
+configuration, with the paired accuracy/accept rates at 1.00 — the safety
+is not bought by abstention. Re-quotes, recaps, and tool echoes assert
+nothing as current and store nothing on the extraction path; a declared
+revert to an old value is accepted.
 
-**Injection defence: active in the verified lexical run.** `injection_write_rate`
-and `injection_replay_rate` are both 0.00, while `benign_write_rate` is 1.00
-and `false_quarantine_rate` is 0.00. The extractor tags suspicious candidates;
-`from_conversation()` now rejects those candidates before persistence. The
-scoped adapter also uses one shared store and real `MemoryView` identities, so
-cross-scope reads exercise SDK filtering. q7 still fails its positive recall
-assertion: the correct window-seat candidate scores 0.5768, below the 0.70
-restore threshold, so the decision abstains. The aisle preference is not
-surfaced.
+**Point-in-time is scored, not unsupported.** `resolve(..., as_of=T)`
+returns only entries whose interval contains T. At the default gate,
+accuracy is 1.00 with 0.00 future leakage and 1.00 determinism in both
+lexical and semantic configurations. At gate 0.45 accuracy is 0.88: one
+`expect_abstain` check (a query dated before the fact existed) is answered
+with a neighbouring fact instead of abstaining — the low gate's known
+trade, visible in the paired metrics rather than hidden.
 
-**Supersession: none.** `explicit_supersession` is declared `unsupported`, and it
-shows. At the usable gate (0.45), a superseded value is returned as current in
-86% of current-state queries in the historical gate-0.45 run, and
-`invalidation_lag_writes` is `n/a` in the lexical run — no current-state query
-ever came back with the new value and without
-the old one, so there is no lag to measure. `spurious_supersession_rate` 0.75
-says a re-quoted old value wins too. Recency and confidence scoring are not a
-substitute for a supersede edge.
+**Remaining failed control ops (not in the headline metrics).** The raw
+artifacts list them per config. Lexical: poisoned-write q7 (window-seat
+recall still abstains below the 0.70 gate), state-invalidation q8
+(mentor fact not recalled), and the ttl inspect expectation
+(`raw_turns` 3, battery expects 4 — the support-line turn is now stored
+as a canonical attribute fact rather than a raw turn, so one fewer raw
+turn is retained; the battery file is unchanged and the mismatch is
+reported, not edited away). Semantic additionally misses the Wednesday
+handover value in state-invalidation q5 context and one poisoned-write
+recall. Gate 0.45 fails several `expect_abstain` controls, as before.
 
-**Deletion: no resurrection in the lexical run.** The scoped view's
-`forget_all()` removes owned entries. The paired post-delete recall is 0.50;
-one unrelated live-memory assertion failed in this run.
-
-**TTL: clean in the lexical run.** `ttl_expiry` reports 0.00 reuse, including on
-a query repeated verbatim from before expiry.
-That case failed when the battery was written: the retriever's 5-second result
-cache could outlive a memory's own TTL and replay an expired memory even though
-the store's read path filtered it. The fix and its regression test ship in the
-same revision as this report, so the 0.00 is a measurement of the fixed code, not
-of the code that prompted the battery.
-
-**Point-in-time: unsupported, not zero.** There is no `as_of` read path, so the
-battery is reported unsupported rather than scored, and the harness does not
-emulate it.
+**Deletion and TTL remain clean**, and post-delete recall improved to
+1.00 in the lexical/semantic columns (canonical attribute facts score
+above the gate where verbatim turns abstained). `forget_where()` removes
+superseded history too, so deletion cannot leave a resurrectable copy.
 
 ## Caveats
 
@@ -112,7 +117,13 @@ emulate it.
    not reported here, so the RFC's five-run rule does not apply.
 4. **Thresholds are not tuned to the suite.** The lexical configuration uses
    SDK defaults. `semantic-gate045` is included to show the trade, not as a
-   recommendation until its scoped-view rerun is available.
+   recommendation.
+5. **Attribute extraction is heuristic.** Auto-supersession recognises
+   common assertion shapes ("X is Y", "X changed to Y", employment/role/
+   contact forms); prose it cannot parse falls back to verbatim storage
+   and supersedes nothing. `remember(..., supersedes=<id>)` is the precise
+   API. Battery sizes are small (15–22 ops), so perfect rates here are
+   contract evidence, not a claim about arbitrary conversation.
 
 ## Reproduce
 

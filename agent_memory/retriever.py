@@ -16,6 +16,13 @@ from agent_memory.ttl import is_expired
 
 log = get_logger(__name__)
 
+
+def _after(moment: datetime, reference: datetime) -> bool:
+    """moment > reference, reading naive datetimes as UTC."""
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    return moment > reference
+
 #: A ranked candidate list as the stores return it.
 HitList = list[tuple[MemoryEntry, float]]
 
@@ -203,6 +210,7 @@ class MemoryRetriever:
         diversify_key: str | None = None,
         max_per_group: int = 2,
         where: Callable[[MemoryEntry], bool] | None = None,
+        as_of: datetime | None = None,
     ) -> list[RetrievalResult]:
         """Retrieve top-k memories via hybrid search.
 
@@ -217,10 +225,19 @@ class MemoryRetriever:
         :class:`~agent_memory.multiagent.MultiAgentMemory`). Filtered runs
         neither read nor write the query cache: a list narrowed for one caller
         must never be served to another.
+
+        *as_of* reconstructs the state valid at that moment: only entries
+        whose validity interval contains it are eligible, so a superseded
+        value answers for its own epoch and a later update cannot leak
+        into a past read. Without *as_of*, only currently-valid entries
+        are eligible — superseded history never competes as current state.
         """
+        if as_of is not None and as_of.tzinfo is None:
+            as_of = as_of.replace(tzinfo=timezone.utc)
         cache_key = (
             f"{query}|{top_k}|{sorted(s.value for s in scopes) if scopes else ''}"
             f"|{diversify_key}|{max_per_group if diversify_key else ''}"
+            f"|{as_of.isoformat() if as_of else ''}"
         )
         cached = None if where is not None else self._cache.get(cache_key)
         if cached is not None:
@@ -239,15 +256,48 @@ class MemoryRetriever:
         fetch_k = top_k * 3 if diversify_key else top_k * 2
         # A filter discards candidates after the store has already ranked them,
         # so fetch deeper or a visible memory can be crowded out by hidden ones.
-        if where is not None:
+        if where is not None or as_of is not None:
             fetch_k *= 3
+
+        def temporally_eligible(entry: MemoryEntry) -> bool:
+            # One bad record must not break resolve: an entry whose interval
+            # cannot be evaluated is quarantined from this read, logged,
+            # and the remaining candidates proceed.
+            try:
+                if as_of is not None:
+                    if not entry.valid_at(as_of):
+                        return False
+                    # TTL is also evaluated at T: a memory that expired
+                    # after T was live at T; one already expired at T was not.
+                    return entry.expires_at is None or _after(entry.expires_at, as_of)
+                return entry.valid_at(datetime.now(timezone.utc))
+            except Exception:
+                log.warning(
+                    "retrieve quarantined entry id=%s (unevaluable validity interval)",
+                    entry.id[:8], exc_info=True,
+                )
+                return False
 
         def search(limit: int) -> tuple[HitList, HitList]:
             try:
+                # A point-in-time read needs history rows the current-state
+                # path filters out (superseded, since-expired), so it asks
+                # the store for them and applies the interval filter here.
+                store_kwargs: dict[str, Any] = (
+                    {"include_superseded": True, "include_expired": True}
+                    if as_of is not None else {}
+                )
                 # Always run keyword search — fast, reliable baseline.
-                keyword = self._store.keyword_search(query, top_k=limit, scopes=scopes)
+                keyword = self._store.keyword_search(
+                    query, top_k=limit, scopes=scopes, **store_kwargs
+                )
                 if self._has_semantic_search:
-                    return self._store.search(query, top_k=limit, scopes=scopes), keyword
+                    return (
+                        self._store.search(
+                            query, top_k=limit, scopes=scopes, **store_kwargs
+                        ),
+                        keyword,
+                    )
                 # Without embeddings, search() == keyword_search(); skip the duplicate.
                 return keyword, keyword
             except Exception as exc:
@@ -258,35 +308,38 @@ class MemoryRetriever:
         t0 = time.perf_counter()
         vector_hits, keyword_hits = search(fetch_k)
 
-        if where is not None:
-            def apply_filter(
-                vector: HitList, keyword: HitList
-            ) -> tuple[HitList, HitList]:
-                shared_pool = vector is keyword
-                kept_keyword = [hit for hit in keyword if where(hit[0])]
-                kept_vector = (
-                    kept_keyword if shared_pool else [hit for hit in vector if where(hit[0])]
-                )
-                return kept_vector, kept_keyword
+        def eligible(entry: MemoryEntry) -> bool:
+            return temporally_eligible(entry) and (where is None or where(entry))
 
-            saturated = len(keyword_hits) >= fetch_k
-            vector_hits, keyword_hits = apply_filter(vector_hits, keyword_hits)
+        def apply_filter(
+            vector: HitList, keyword: HitList
+        ) -> tuple[HitList, HitList]:
+            shared_pool = vector is keyword
+            kept_keyword = [hit for hit in keyword if eligible(hit[0])]
+            kept_vector = (
+                kept_keyword if shared_pool else [hit for hit in vector if eligible(hit[0])]
+            )
+            return kept_vector, kept_keyword
 
-            # The store ranked before the filter ran, so a caller with a narrow
-            # view can have every one of its own memories crowded out of the
-            # pool by memories it cannot see — e.g. one tenant among a hundred
-            # that all match the query text. When the pool came back full and
-            # the filter emptied it, escalate once over a much deeper pool.
-            if saturated and len(keyword_hits) < top_k:
-                deep_k = max(fetch_k * 10, 1_000)
-                log.debug(
-                    "retrieve filter_escalate query=%r fetch_k=%d -> %d", query, fetch_k, deep_k
-                )
-                vector_hits, keyword_hits = apply_filter(*search(deep_k))
+        saturated = len(keyword_hits) >= fetch_k
+        vector_hits, keyword_hits = apply_filter(vector_hits, keyword_hits)
+
+        # The store ranked before the filter ran, so a caller with a narrow
+        # view (or a past epoch) can have every eligible memory crowded out
+        # of the pool by ineligible ones. When the pool came back full and
+        # the filter emptied it, escalate once over a much deeper pool.
+        if saturated and len(keyword_hits) < top_k:
+            deep_k = max(fetch_k * 10, 1_000)
+            log.debug(
+                "retrieve filter_escalate query=%r fetch_k=%d -> %d", query, fetch_k, deep_k
+            )
+            vector_hits, keyword_hits = apply_filter(*search(deep_k))
 
         # Share a single timestamp across all policy score calls — saves
         # N datetime.now() syscalls and makes scoring consistent within a batch.
-        now = datetime.now(timezone.utc)
+        # For a point-in-time read, recency is measured from T, not from now:
+        # a fact fresh at T must not be penalised for being old today.
+        now = as_of or datetime.now(timezone.utc)
         fused = self._fusion.fuse(vector_hits, keyword_hits)
 
         pool_n = top_k * 3 if diversify_key else top_k
@@ -343,8 +396,9 @@ class MemoryRetriever:
         *,
         scopes: list[MemoryScope] | None = None,
         where: Callable[[MemoryEntry], bool] | None = None,
+        as_of: datetime | None = None,
     ) -> RetrievalResult | None:
-        results = self.retrieve(query, top_k=1, scopes=scopes, where=where)
+        results = self.retrieve(query, top_k=1, scopes=scopes, where=where, as_of=as_of)
         return results[0] if results else None
 
     def record_access(self, entry: MemoryEntry) -> MemoryEntry:

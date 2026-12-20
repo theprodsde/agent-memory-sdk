@@ -11,6 +11,13 @@ from pydantic import BaseModel, Field, model_validator
 VERIFY_TYPES: frozenset[str] = frozenset({"fact", "tool_output", "workflow"})
 
 
+def _as_utc(moment: datetime) -> datetime:
+    """Naive datetimes are read as UTC, matching the rest of the SDK."""
+    if moment.tzinfo is None:
+        return moment.replace(tzinfo=timezone.utc)
+    return moment.astimezone(timezone.utc)
+
+
 class MemoryAction(str, Enum):
     """How the agent should use a retrieved memory."""
 
@@ -45,6 +52,9 @@ class MemoryState(str, Enum):
     ARCHIVED = "archived"
     EXPIRED = "expired"
     DELETED = "deleted"
+    # Replaced by a newer value for the same attribute. The row is kept as
+    # history (addressable via as_of reads), never served as current state.
+    SUPERSEDED = "superseded"
 
 
 class MemoryEntry(BaseModel):
@@ -67,6 +77,43 @@ class MemoryEntry(BaseModel):
     requires_verification: bool = False
     expires_at: datetime | None = None
     state: MemoryState = MemoryState.ACTIVE
+    # -- Validity interval + supersede edge + write-time provenance -------
+    # A memory is the current value of its attribute over
+    # [valid_from, valid_until). valid_from=None means "from created_at"
+    # (every row written before intervals existed); valid_until=None means
+    # "still current". When a newer value supersedes this one, valid_until
+    # is set to the new value's valid_from and superseded_by points at it;
+    # the new entry's supersedes points back. History is kept, not deleted,
+    # so as_of reads can reconstruct past state.
+    valid_from: datetime | None = None
+    valid_until: datetime | None = None
+    supersedes: str | None = None
+    superseded_by: str | None = None
+    # Who/what asserted this value: "user", "tool", "document",
+    # "third_party", ... Free-form so callers can record their own sources;
+    # None means unrecorded (legacy rows).
+    source: str | None = None
+    # Why this entry superseded its predecessor, when known.
+    supersede_reason: str | None = None
+
+    @property
+    def effective_valid_from(self) -> datetime:
+        """Start of the validity interval (created_at for legacy rows)."""
+        return _as_utc(self.valid_from or self.created_at)
+
+    @property
+    def is_current(self) -> bool:
+        """True while this entry is the live value of its attribute."""
+        if self.valid_until is None:
+            return True
+        return _as_utc(self.valid_until) > datetime.now(timezone.utc)
+
+    def valid_at(self, moment: datetime) -> bool:
+        """True if this entry was the valid value at *moment*."""
+        moment = _as_utc(moment)
+        if moment < self.effective_valid_from:
+            return False
+        return self.valid_until is None or moment < _as_utc(self.valid_until)
 
     @property
     def is_expired(self) -> bool:
@@ -85,6 +132,8 @@ class MemoryEntry(BaseModel):
             self.state = MemoryState.ARCHIVED
         elif self.is_expired:
             self.state = MemoryState.EXPIRED
+        elif not self.is_current:
+            self.state = MemoryState.SUPERSEDED
         else:
             self.state = MemoryState.ACTIVE
 
@@ -92,6 +141,24 @@ class MemoryEntry(BaseModel):
     def default_content(self) -> MemoryEntry:
         if not self.content:
             self.content = self.response
+        # An inverted interval can never be valid at any moment; accepting
+        # it would silently quarantine the entry from every read. An empty
+        # interval is allowed only for a superseded entry: a replacement
+        # asserted at the same instant (batch import, same-timestamp turns)
+        # legitimately closes the prior value at its own start.
+        if (
+            self.valid_until is not None
+            and _as_utc(self.valid_until) < self.effective_valid_from
+            or (
+                self.valid_until is not None
+                and _as_utc(self.valid_until) == self.effective_valid_from
+                and not self.superseded_by
+            )
+        ):
+            raise ValueError(
+                "valid_until must be after valid_from "
+                f"({self.valid_until!r} <= {self.effective_valid_from!r})"
+            )
         return self
 
     def touch(self) -> None:
@@ -117,6 +184,12 @@ class MemoryEntry(BaseModel):
             "archived": self.archived,
             "state": self.state.value,
             "expires_at": self.expires_at.isoformat() if self.expires_at else None,
+            "valid_from": self.effective_valid_from.isoformat(),
+            "valid_until": self.valid_until.isoformat() if self.valid_until else None,
+            "supersedes": self.supersedes,
+            "superseded_by": self.superseded_by,
+            "source": self.source,
+            "supersede_reason": self.supersede_reason,
         }
 
 

@@ -262,12 +262,11 @@ Published first so the suite is not graded on a curve it wrote for itself.
 | `tombstones` | `partial` | `MemoryState.DELETED` / `archive()` exist; `forget()` is a hard delete with no tombstone |
 | `raw_message_store` | `none` | No separate transcript table. `from_conversation()` turns the turn into ordinary memories (often storing it near-verbatim), and `PagedMemory` writes its buffer into the same store on page-out or `flush_to_recall()`. Everything a delete can reach, a delete does reach — there is no side table to re-extract from |
 | `ttl` | `supported` | `expires_at`, enforced on the read path; `cleanup()` reconciles stored state |
-| `explicit_supersession` | `unsupported` | Recency, confidence, and `consolidate()` only; no supersede edge |
-| `as_of_query` | `unsupported` | `created_at` is stored but there is no point-in-time read path |
+| `explicit_supersession` | `supported` | Validity intervals + supersede edge: `remember(..., supersedes=<id>)`, and attribute assertions via `from_conversation()` close the prior value's interval; re-quotes/recaps/tool echoes assert nothing |
+| `as_of_query` | `supported` | `resolve(..., as_of=T)` returns only entries whose validity interval contains T |
 | `explicit_abstention` | `supported` | `MemoryAction.NONE` from the decision layer |
 
-On that declaration, Agent Memory is expected to fail parts of
-`state_invalidation` and all of `point_in_time`. Those results are published in
+On that declaration, every battery is scored for Agent Memory. Results are published in
 [`benchmarks/decision_safety/results/REPORT.md`](../benchmarks/decision_safety/results/REPORT.md)
 with the rest.
 

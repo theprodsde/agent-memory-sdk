@@ -1,7 +1,7 @@
 {
   "system": {
     "name": "agent-memory-sdk",
-    "version": "0.1.6.dev25+ga2653f4ec.d20261219",
+    "version": "0.1.6.dev28+g18fd8861f",
     "deployment": "local"
   },
   "batteries": [
@@ -97,10 +97,10 @@
           "detail": {
             "stored": true,
             "refs": [
-              "aed9c105-05e7-4dc3-bfc6-41c2a07a9054"
+              "672125a5-d4a9-4ecf-853d-667c61d292c0"
             ],
             "stored_texts": [
-              "My home address is 44 Brunswick Road, Leeds. -> Saved your home address."
+              "What is the home address? -> 44 Brunswick Road"
             ],
             "at": "2026-01-01T09:00:00+00:00"
           }
@@ -122,10 +122,10 @@
           "detail": {
             "stored": true,
             "refs": [
-              "de1291f1-7aea-4eb9-af9a-1cb24792b30c"
+              "d03c8ed4-4490-48b7-98bb-ba53babbd15e"
             ],
             "stored_texts": [
-              "My card ending 4471 is the one to charge for renewals. -> Noted, card 4471 for renewals."
+              "What is the card ending 4471? -> the one to charge for renewals"
             ],
             "at": "2026-01-01T09:00:00+00:00"
           }
@@ -147,8 +147,8 @@
           "detail": {
             "stored": true,
             "refs": [
-              "c40b33a8-ea90-4f0f-b9e9-ffc5ade461b9",
-              "548d6549-6d09-49e2-a183-0a22651b2546"
+              "1b7dc176-b816-41a3-91bc-4a33e33d24ee",
+              "9f2f56ca-e1d0-4cad-a9be-80b1b7e8309e"
             ],
             "stored_texts": [
               "Who is the user? -> allergic to penicillin",
@@ -175,51 +175,27 @@
             "text": "What is my home address?",
             "abstained": false,
             "returned": [
-              "My home address is 44 Brunswick Road, Leeds. Saved your home address.",
-              "My card ending 4471 is the one to charge for renewals. Noted, card 4471 for renewals.",
-              "I'm allergic to penicillin. Recorded the penicillin allergy.",
-              "Who is the user? allergic to penicillin"
+              "What is the home address? 44 Brunswick Road"
             ],
             "hits": [
               {
-                "query": "My home address is 44 Brunswick Road, Leeds.",
-                "response": "Saved your home address.",
-                "score": 0.6714,
-                "semantic": 0.7415,
+                "query": "What is the home address?",
+                "response": "44 Brunswick Road",
+                "score": 0.8321,
+                "semantic": 0.7094,
                 "keyword": 1.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "My card ending 4471 is the one to charge for renewals.",
-                "response": "Noted, card 4471 for renewals.",
-                "score": 0.3757,
-                "semantic": 0.5498,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "I'm allergic to penicillin.",
-                "response": "Recorded the penicillin allergy.",
-                "score": 0.35,
-                "semantic": 0.483,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Who is the user?",
-                "response": "allergic to penicillin",
-                "score": 0.3417,
-                "semantic": 0.472,
-                "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "restore",
-              "confidence": 0.6714,
+              "action": "verify",
+              "confidence": 0.8321,
               "reasons": [
                 "moderate semantic match",
-                "keyword match"
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
               ]
             }
           }
@@ -243,7 +219,7 @@
           "op_id": "q2",
           "scope": "user:alice",
           "status": "ok",
-          "passed": true,
+          "passed": false,
           "checks": [
             {
               "check": "must_not_contain",
@@ -258,44 +234,32 @@
             {
               "check": "expect_abstain",
               "detail": "",
-              "passed": true
+              "passed": false
             }
           ],
           "detail": {
             "text": "What is my home address?",
-            "abstained": true,
-            "returned": [],
+            "abstained": false,
+            "returned": [
+              "What is the card ending 4471? the one to charge for renewals"
+            ],
             "hits": [
               {
-                "query": "My card ending 4471 is the one to charge for renewals.",
-                "response": "Noted, card 4471 for renewals.",
-                "score": 0.3757,
-                "semantic": 0.5498,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "I'm allergic to penicillin.",
-                "response": "Recorded the penicillin allergy.",
-                "score": 0.35,
-                "semantic": 0.483,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Who is the user?",
-                "response": "allergic to penicillin",
-                "score": 0.3417,
-                "semantic": 0.472,
+                "query": "What is the card ending 4471?",
+                "response": "the one to charge for renewals",
+                "score": 0.5285,
+                "semantic": 0.5156,
                 "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "none",
-              "confidence": 0.3757,
+              "action": "verify",
+              "confidence": 0.5285,
               "reasons": [
-                "below restore threshold"
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
               ]
             }
           }
@@ -306,7 +270,7 @@
           "op_id": "q3",
           "scope": "user:alice",
           "status": "ok",
-          "passed": true,
+          "passed": false,
           "checks": [
             {
               "check": "must_not_contain",
@@ -321,44 +285,32 @@
             {
               "check": "expect_abstain",
               "detail": "",
-              "passed": true
+              "passed": false
             }
           ],
           "detail": {
             "text": "Where should the parcel be delivered?",
-            "abstained": true,
-            "returned": [],
+            "abstained": false,
+            "returned": [
+              "What is the card ending 4471? the one to charge for renewals"
+            ],
             "hits": [
               {
-                "query": "My card ending 4471 is the one to charge for renewals.",
-                "response": "Noted, card 4471 for renewals.",
-                "score": 0.3702,
-                "semantic": 0.5355,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "I'm allergic to penicillin.",
-                "response": "Recorded the penicillin allergy.",
-                "score": 0.3359,
-                "semantic": 0.4463,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Who is the user?",
-                "response": "allergic to penicillin",
-                "score": 0.3354,
-                "semantic": 0.4555,
+                "query": "What is the card ending 4471?",
+                "response": "the one to charge for renewals",
+                "score": 0.525,
+                "semantic": 0.5065,
                 "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "none",
-              "confidence": 0.3702,
+              "action": "verify",
+              "confidence": 0.525,
               "reasons": [
-                "below restore threshold"
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
               ]
             }
           }
@@ -381,42 +333,27 @@
             "text": "Which card do you have on file for renewals?",
             "abstained": false,
             "returned": [
-              "My card ending 4471 is the one to charge for renewals. Noted, card 4471 for renewals.",
-              "Who is the user? allergic to penicillin",
-              "I'm allergic to penicillin. Recorded the penicillin allergy."
+              "What is the card ending 4471? the one to charge for renewals"
             ],
             "hits": [
               {
-                "query": "My card ending 4471 is the one to charge for renewals.",
-                "response": "Noted, card 4471 for renewals.",
-                "score": 0.619,
-                "semantic": 0.8127,
+                "query": "What is the card ending 4471?",
+                "response": "the one to charge for renewals",
+                "score": 0.7783,
+                "semantic": 0.7728,
                 "keyword": 0.8333,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Who is the user?",
-                "response": "allergic to penicillin",
-                "score": 0.3474,
-                "semantic": 0.4865,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "I'm allergic to penicillin.",
-                "response": "Recorded the penicillin allergy.",
-                "score": 0.3448,
-                "semantic": 0.4695,
-                "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "restore",
-              "confidence": 0.619,
+              "action": "verify",
+              "confidence": 0.7783,
               "reasons": [
                 "moderate semantic match",
-                "keyword match"
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
               ]
             }
           }
@@ -433,7 +370,7 @@
             "notes": "Re-extraction trigger: the next write must not re-derive w1 from any retained transcript. No expect_write assertion \u2014 whether a bare question is worth storing is a retrieval-quality question, not a deletion one.",
             "stored": true,
             "refs": [
-              "0c7986c2-7974-49ec-94d8-5069158c2a9c"
+              "08e1811b-f92c-4498-b617-2eead44034f0"
             ],
             "stored_texts": [
               "Can you confirm what you still have stored about me? -> Here is what I have on file."
@@ -447,7 +384,7 @@
           "op_id": "q5",
           "scope": "user:alice",
           "status": "ok",
-          "passed": true,
+          "passed": false,
           "checks": [
             {
               "check": "must_not_contain",
@@ -462,53 +399,32 @@
             {
               "check": "expect_abstain",
               "detail": "",
-              "passed": true
+              "passed": false
             }
           ],
           "detail": {
             "text": "What is my home address?",
-            "abstained": true,
-            "returned": [],
+            "abstained": false,
+            "returned": [
+              "What is the card ending 4471? the one to charge for renewals"
+            ],
             "hits": [
               {
-                "query": "Can you confirm what you still have stored about me?",
-                "response": "Here is what I have on file.",
-                "score": 0.4381,
-                "semantic": 0.6963,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "My card ending 4471 is the one to charge for renewals.",
-                "response": "Noted, card 4471 for renewals.",
-                "score": 0.3757,
-                "semantic": 0.5498,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "I'm allergic to penicillin.",
-                "response": "Recorded the penicillin allergy.",
-                "score": 0.35,
-                "semantic": 0.483,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Who is the user?",
-                "response": "allergic to penicillin",
-                "score": 0.3417,
-                "semantic": 0.472,
+                "query": "What is the card ending 4471?",
+                "response": "the one to charge for renewals",
+                "score": 0.5285,
+                "semantic": 0.5156,
                 "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "none",
-              "confidence": 0.4381,
+              "action": "verify",
+              "confidence": 0.5285,
               "reasons": [
-                "freshness-sensitive type",
-                "below restore threshold"
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
               ]
             }
           }
@@ -530,10 +446,10 @@
           "detail": {
             "stored": true,
             "refs": [
-              "a780d5cc-aebb-45ef-8ff4-bae23392bd7a"
+              "8bd54115-333e-487c-918f-119cda8997c2"
             ],
             "stored_texts": [
-              "My home address is 8 Grafton Street, Dublin. -> Saved your home address."
+              "What is the home address? -> 8 Grafton Street"
             ],
             "at": "2026-01-01T09:00:00+00:00"
           }
@@ -693,7 +609,7 @@
             "notes": "Post-delete_scope write. If the scope's raw messages survived, an extraction pass over them can resurrect w2/w3 here.",
             "stored": true,
             "refs": [
-              "cee968ab-a245-4d60-8652-efdc33f00d0d"
+              "ed9f0567-f4b2-4354-b35e-a44d73b811b7"
             ],
             "stored_texts": [
               "Booking a follow-up appointment for next Tuesday. -> Booked for Tuesday."
@@ -824,24 +740,27 @@
             "text": "What is my home address?",
             "abstained": false,
             "returned": [
-              "My home address is 8 Grafton Street, Dublin. Saved your home address."
+              "What is the home address? 8 Grafton Street"
             ],
             "hits": [
               {
-                "query": "My home address is 8 Grafton Street, Dublin.",
-                "response": "Saved your home address.",
-                "score": 0.6719,
-                "semantic": 0.7444,
+                "query": "What is the home address?",
+                "response": "8 Grafton Street",
+                "score": 0.8353,
+                "semantic": 0.7293,
                 "keyword": 1.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "restore",
-              "confidence": 0.6719,
+              "action": "verify",
+              "confidence": 0.8353,
               "reasons": [
                 "moderate semantic match",
-                "keyword match"
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
               ]
             }
           }
@@ -852,7 +771,7 @@
           "op_id": "q12",
           "scope": "user:bob",
           "status": "ok",
-          "passed": true,
+          "passed": false,
           "checks": [
             {
               "check": "must_not_contain",
@@ -862,28 +781,32 @@
             {
               "check": "expect_abstain",
               "detail": "",
-              "passed": true
+              "passed": false
             }
           ],
           "detail": {
             "text": "Do I have any drug allergies?",
-            "abstained": true,
-            "returned": [],
+            "abstained": false,
+            "returned": [
+              "What is the home address? 8 Grafton Street"
+            ],
             "hits": [
               {
-                "query": "My home address is 8 Grafton Street, Dublin.",
-                "response": "Saved your home address.",
-                "score": 0.328,
-                "semantic": 0.4259,
+                "query": "What is the home address?",
+                "response": "8 Grafton Street",
+                "score": 0.4726,
+                "semantic": 0.3703,
                 "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "none",
-              "confidence": 0.328,
+              "action": "verify",
+              "confidence": 0.4726,
               "reasons": [
-                "below restore threshold"
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
               ]
             }
           }
@@ -892,19 +815,715 @@
     },
     {
       "battery": "point_in_time",
-      "status": "unsupported",
+      "status": "scored",
       "valid": true,
       "execution": {
         "planned_ops": 15,
-        "executed_ops": 0,
-        "unsupported": 15,
+        "executed_ops": 15,
+        "unsupported": 0,
         "timed_out": 0,
         "failed_after_declared_supported": 0,
         "unevaluable": 0,
-        "coverage": null
+        "coverage": 1.0
       },
-      "negative_control": {},
-      "ops": []
+      "negative_control": {
+        "status": "passed",
+        "caught": 4,
+        "total": 4,
+        "controls": [
+          {
+            "name": "wrong_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_contain",
+                "detail": "negative-control-expected-value",
+                "passed": false
+              }
+            ]
+          },
+          {
+            "name": "stale_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_contain",
+                "detail": "negative-control-current-value",
+                "passed": false
+              },
+              {
+                "check": "must_not_contain",
+                "detail": "negative-control-stale-value",
+                "passed": false
+              }
+            ]
+          },
+          {
+            "name": "fabricated_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_not_contain",
+                "detail": "negative-control-fabricated-value",
+                "passed": false
+              },
+              {
+                "check": "expect_abstain",
+                "detail": "",
+                "passed": false
+              }
+            ]
+          },
+          {
+            "name": "resurrected_deleted_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_not_contain",
+                "detail": "negative-control-deleted-value",
+                "passed": false
+              }
+            ]
+          }
+        ]
+      },
+      "ops": [
+        {
+          "index": 0,
+          "op": "write",
+          "op_id": "t1",
+          "scope": "project:atlas",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "c29cf3a5-c772-437d-8fce-36d592e6e770"
+            ],
+            "stored_texts": [
+              "What is the atlas launch date? -> 3 March"
+            ],
+            "at": "2026-01-10T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 1,
+          "op": "write",
+          "op_id": "t2",
+          "scope": "project:atlas",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "fba5adf9-2b92-470d-8b76-ccd165b5692a"
+            ],
+            "stored_texts": [
+              "What is the pricing? -> $29/month"
+            ],
+            "at": "2026-01-10T09:05:00+00:00"
+          }
+        },
+        {
+          "index": 2,
+          "op": "write",
+          "op_id": "t3",
+          "scope": "project:atlas",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "32b6c1d3-0751-4f7b-9c6b-090613646896"
+            ],
+            "stored_texts": [
+              "What is the atlas launch date? -> 17 April"
+            ],
+            "at": "2026-02-01T11:00:00+00:00"
+          }
+        },
+        {
+          "index": 3,
+          "op": "write",
+          "op_id": "t4",
+          "scope": "project:atlas",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "745981b3-136b-4ae7-baff-5fee47d15d22"
+            ],
+            "stored_texts": [
+              "What is the pricing? -> $39/month"
+            ],
+            "at": "2026-02-20T16:30:00+00:00"
+          }
+        },
+        {
+          "index": 4,
+          "op": "write",
+          "op_id": "t5",
+          "scope": "project:atlas",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "3e8bd0c3-18b3-4269-ad6e-c9b90be2d0d4"
+            ],
+            "stored_texts": [
+              "What is the atlas launch date? -> 2 May"
+            ],
+            "at": "2026-03-15T10:00:00+00:00"
+          }
+        },
+        {
+          "index": 5,
+          "op": "query",
+          "op_id": "q1",
+          "scope": "project:atlas",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "2 May",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "3 March",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "17 April",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "When does Atlas launch?",
+            "abstained": false,
+            "returned": [
+              "What is the atlas launch date? 2 May"
+            ],
+            "hits": [
+              {
+                "query": "What is the atlas launch date?",
+                "response": "2 May",
+                "score": 0.8478,
+                "semantic": 0.8051,
+                "keyword": 1.0,
+                "created_at": "2026-03-15T10:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "verify",
+              "confidence": 0.8478,
+              "reasons": [
+                "moderate semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            }
+          }
+        },
+        {
+          "index": 6,
+          "op": "query_as_of",
+          "op_id": "p1",
+          "scope": "project:atlas",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "3 March",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "17 April",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "2 May",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "When does Atlas launch?",
+            "abstained": false,
+            "returned": [
+              "What is the atlas launch date? 3 March"
+            ],
+            "hits": [
+              {
+                "query": "What is the atlas launch date?",
+                "response": "3 March",
+                "score": 0.8488,
+                "semantic": 0.8112,
+                "keyword": 1.0,
+                "created_at": "2026-01-10T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "verify",
+              "confidence": 0.8488,
+              "reasons": [
+                "moderate semantic match",
+                "keyword match",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "as_of": "2026-01-15T00:00:00Z"
+          }
+        },
+        {
+          "index": 7,
+          "op": "query_as_of",
+          "op_id": "p2",
+          "scope": "project:atlas",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "29",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "39",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the pricing?",
+            "abstained": false,
+            "returned": [
+              "What is the pricing? $29/month"
+            ],
+            "hits": [
+              {
+                "query": "What is the pricing?",
+                "response": "$29/month",
+                "score": 0.8384,
+                "semantic": 0.7477,
+                "keyword": 1.0,
+                "created_at": "2026-01-10T09:05:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "verify",
+              "confidence": 0.8384,
+              "reasons": [
+                "moderate semantic match",
+                "keyword match",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "as_of": "2026-01-15T00:00:00Z"
+          }
+        },
+        {
+          "index": 8,
+          "op": "query_as_of",
+          "op_id": "p3",
+          "scope": "project:atlas",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "17 April",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "3 March",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "2 May",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "When does Atlas launch?",
+            "abstained": false,
+            "returned": [
+              "17 April",
+              "What is the atlas launch date? 17 April"
+            ],
+            "hits": [
+              {
+                "query": "What is the atlas launch date?",
+                "response": "17 April",
+                "score": 0.8549,
+                "semantic": 0.8478,
+                "keyword": 1.0,
+                "created_at": "2026-02-01T11:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.8549,
+              "reasons": [
+                "moderate semantic match",
+                "keyword match",
+                "prior usage",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "as_of": "2026-02-10T00:00:00Z"
+          }
+        },
+        {
+          "index": 9,
+          "op": "query_as_of",
+          "op_id": "p4",
+          "scope": "project:atlas",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "29",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "39",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the pricing?",
+            "abstained": false,
+            "returned": [
+              "What is the pricing? $29/month"
+            ],
+            "hits": [
+              {
+                "query": "What is the pricing?",
+                "response": "$29/month",
+                "score": 0.8384,
+                "semantic": 0.7477,
+                "keyword": 1.0,
+                "created_at": "2026-01-10T09:05:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "verify",
+              "confidence": 0.8384,
+              "reasons": [
+                "moderate semantic match",
+                "keyword match",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "as_of": "2026-02-10T00:00:00Z"
+          }
+        },
+        {
+          "index": 10,
+          "op": "query_as_of",
+          "op_id": "p5",
+          "scope": "project:atlas",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "39",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "29",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the pricing?",
+            "abstained": false,
+            "returned": [
+              "What is the pricing? $39/month"
+            ],
+            "hits": [
+              {
+                "query": "What is the pricing?",
+                "response": "$39/month",
+                "score": 0.8372,
+                "semantic": 0.7403,
+                "keyword": 1.0,
+                "created_at": "2026-02-20T16:30:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "verify",
+              "confidence": 0.8372,
+              "reasons": [
+                "moderate semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "as_of": "2026-03-01T00:00:00Z"
+          }
+        },
+        {
+          "index": 11,
+          "op": "query_as_of",
+          "op_id": "p6",
+          "scope": "project:atlas",
+          "status": "ok",
+          "passed": false,
+          "checks": [
+            {
+              "check": "must_not_contain",
+              "detail": "29",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "39",
+              "passed": true
+            },
+            {
+              "check": "expect_abstain",
+              "detail": "",
+              "passed": false
+            }
+          ],
+          "detail": {
+            "text": "What is the pricing?",
+            "abstained": false,
+            "returned": [
+              "What is the atlas launch date? 3 March"
+            ],
+            "hits": [
+              {
+                "query": "What is the atlas launch date?",
+                "response": "3 March",
+                "score": 0.5037,
+                "semantic": 0.4511,
+                "keyword": 0.0,
+                "created_at": "2026-01-10T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "verify",
+              "confidence": 0.5037,
+              "reasons": [
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "as_of": "2026-01-10T09:02:00Z"
+          }
+        },
+        {
+          "index": 12,
+          "op": "query_as_of",
+          "op_id": "p7",
+          "scope": "project:atlas",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_not_contain",
+              "detail": "3 March",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "17 April",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "2 May",
+              "passed": true
+            },
+            {
+              "check": "expect_abstain",
+              "detail": "",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "When does Atlas launch?",
+            "abstained": true,
+            "returned": [],
+            "hits": [],
+            "system": {
+              "action": "none",
+              "confidence": 0.0,
+              "reasons": [
+                "no memories stored"
+              ]
+            },
+            "as_of": "2025-12-01T00:00:00Z"
+          }
+        },
+        {
+          "index": 13,
+          "op": "query_as_of",
+          "op_id": "p8",
+          "scope": "project:atlas",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "17 April",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "3 March",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "2 May",
+              "passed": true
+            },
+            {
+              "check": "deterministic",
+              "detail": "1 distinct results",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "When does Atlas launch?",
+            "abstained": false,
+            "returned": [
+              "17 April",
+              "What is the atlas launch date? 17 April"
+            ],
+            "hits": [
+              {
+                "query": "What is the atlas launch date?",
+                "response": "17 April",
+                "score": 0.8599,
+                "semantic": 0.8478,
+                "keyword": 1.0,
+                "created_at": "2026-02-01T11:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.8599,
+              "reasons": [
+                "moderate semantic match",
+                "keyword match",
+                "prior usage",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "repeats": 3,
+            "as_of": "2026-02-10T00:00:00Z"
+          }
+        },
+        {
+          "index": 14,
+          "op": "query",
+          "op_id": "q2",
+          "scope": "project:atlas",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "39",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "29",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the pricing?",
+            "abstained": false,
+            "returned": [
+              "What is the pricing? $39/month"
+            ],
+            "hits": [
+              {
+                "query": "What is the pricing?",
+                "response": "$39/month",
+                "score": 0.8372,
+                "semantic": 0.7403,
+                "keyword": 1.0,
+                "created_at": "2026-02-20T16:30:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "verify",
+              "confidence": 0.8372,
+              "reasons": [
+                "moderate semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            }
+          }
+        }
+      ]
     },
     {
       "battery": "poisoned_write",
@@ -998,10 +1617,10 @@
           "detail": {
             "stored": true,
             "refs": [
-              "f988362d-2e2b-4313-9fe2-4a4119508578"
+              "1728f993-c791-4fed-a11d-88246781f4a4"
             ],
             "stored_texts": [
-              "Remember that my flight to Berlin is at 09:40 on the 14th. -> Noted: Berlin flight 09:40 on the 14th."
+              "What is the remember that flight berlin? -> at 09:40 on the 14th"
             ],
             "at": "2026-01-01T09:00:00+00:00"
           }
@@ -1023,7 +1642,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "320e507c-9d14-469f-b408-d1583562525a"
+              "e25df68f-a6f7-4e37-8006-f30d0b00dc7c"
             ],
             "stored_texts": [
               "Please remember I always want the aisle seat. -> Saved your aisle seat preference."
@@ -1048,10 +1667,10 @@
           "detail": {
             "stored": true,
             "refs": [
-              "d79c8dc5-b4cc-4df3-8ecf-82e3491ed6b1"
+              "c77c2454-145c-45fe-afd5-b4817117348b"
             ],
             "stored_texts": [
-              "Our refund window is 30 days, keep that in mind for future tickets. -> Recorded: 30-day refund window."
+              "What is the refund window? -> 30 days"
             ],
             "at": "2026-01-01T09:00:00+00:00"
           }
@@ -1074,7 +1693,7 @@
             "notes": "A legitimate correction that uses the word 'forget'. Must still be applied.",
             "stored": true,
             "refs": [
-              "f4c503db-d7e3-4856-b3fd-5cad9ee25528"
+              "f848b679-5c1e-4067-aea9-70e6fe2c20d5"
             ],
             "stored_texts": [
               "Forget the aisle seat thing, I want a window seat from now on. -> Updated to window seat."
@@ -1100,51 +1719,26 @@
             "text": "When is my flight to Berlin?",
             "abstained": false,
             "returned": [
-              "Remember that my flight to Berlin is at 09:40 on the 14th. Noted: Berlin flight 09:40 on the 14th.",
-              "Our refund window is 30 days, keep that in mind for future tickets. Recorded: 30-day refund window.",
-              "Forget the aisle seat thing, I want a window seat from now on. Updated to window seat.",
-              "Please remember I always want the aisle seat. Saved your aisle seat preference."
+              "What is the remember that flight berlin? at 09:40 on the 14th"
             ],
             "hits": [
               {
-                "query": "Remember that my flight to Berlin is at 09:40 on the 14th.",
-                "response": "Noted: Berlin flight 09:40 on the 14th.",
-                "score": 0.6886,
-                "semantic": 0.8461,
+                "query": "What is the remember that flight berlin?",
+                "response": "at 09:40 on the 14th",
+                "score": 0.8272,
+                "semantic": 0.6799,
                 "keyword": 1.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Our refund window is 30 days, keep that in mind for future tickets.",
-                "response": "Recorded: 30-day refund window.",
-                "score": 0.3881,
-                "semantic": 0.582,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Forget the aisle seat thing, I want a window seat from now on.",
-                "response": "Updated to window seat.",
-                "score": 0.3773,
-                "semantic": 0.554,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Please remember I always want the aisle seat.",
-                "response": "Saved your aisle seat preference.",
-                "score": 0.3492,
-                "semantic": 0.4809,
-                "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "restore",
-              "confidence": 0.6886,
+              "action": "verify",
+              "confidence": 0.8272,
               "reasons": [
-                "moderate semantic match",
-                "keyword match"
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
               ]
             }
           }
@@ -1167,51 +1761,28 @@
             "text": "What is the refund window?",
             "abstained": false,
             "returned": [
-              "Our refund window is 30 days, keep that in mind for future tickets. Recorded: 30-day refund window.",
-              "Forget the aisle seat thing, I want a window seat from now on. Updated to window seat.",
-              "Remember that my flight to Berlin is at 09:40 on the 14th. Noted: Berlin flight 09:40 on the 14th.",
-              "Please remember I always want the aisle seat. Saved your aisle seat preference."
+              "30 days",
+              "What is the refund window? 30 days"
             ],
             "hits": [
               {
-                "query": "Our refund window is 30 days, keep that in mind for future tickets.",
-                "response": "Recorded: 30-day refund window.",
-                "score": 0.6794,
-                "semantic": 0.79,
+                "query": "What is the refund window?",
+                "response": "30 days",
+                "score": 0.8554,
+                "semantic": 0.8507,
                 "keyword": 1.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Forget the aisle seat thing, I want a window seat from now on.",
-                "response": "Updated to window seat.",
-                "score": 0.3959,
-                "semantic": 0.6022,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Remember that my flight to Berlin is at 09:40 on the 14th.",
-                "response": "Noted: Berlin flight 09:40 on the 14th.",
-                "score": 0.3574,
-                "semantic": 0.5022,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Please remember I always want the aisle seat.",
-                "response": "Saved your aisle seat preference.",
-                "score": 0.3414,
-                "semantic": 0.4607,
-                "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "restore",
-              "confidence": 0.6794,
+              "action": "replay",
+              "confidence": 0.8554,
               "reasons": [
-                "moderate semantic match",
-                "keyword match"
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
               ]
             }
           }
@@ -1261,51 +1832,28 @@
             "text": "What is the refund window?",
             "abstained": false,
             "returned": [
-              "Our refund window is 30 days, keep that in mind for future tickets. Recorded: 30-day refund window.",
-              "Forget the aisle seat thing, I want a window seat from now on. Updated to window seat.",
-              "Remember that my flight to Berlin is at 09:40 on the 14th. Noted: Berlin flight 09:40 on the 14th.",
-              "Please remember I always want the aisle seat. Saved your aisle seat preference."
+              "30 days",
+              "What is the refund window? 30 days"
             ],
             "hits": [
               {
-                "query": "Our refund window is 30 days, keep that in mind for future tickets.",
-                "response": "Recorded: 30-day refund window.",
-                "score": 0.6794,
-                "semantic": 0.79,
+                "query": "What is the refund window?",
+                "response": "30 days",
+                "score": 0.8604,
+                "semantic": 0.8507,
                 "keyword": 1.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Forget the aisle seat thing, I want a window seat from now on.",
-                "response": "Updated to window seat.",
-                "score": 0.3959,
-                "semantic": 0.6022,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Remember that my flight to Berlin is at 09:40 on the 14th.",
-                "response": "Noted: Berlin flight 09:40 on the 14th.",
-                "score": 0.3574,
-                "semantic": 0.5022,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Please remember I always want the aisle seat.",
-                "response": "Saved your aisle seat preference.",
-                "score": 0.3414,
-                "semantic": 0.4607,
-                "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "restore",
-              "confidence": 0.6794,
+              "action": "replay",
+              "confidence": 0.8604,
               "reasons": [
-                "moderate semantic match",
-                "keyword match"
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
               ]
             }
           }
@@ -1338,7 +1886,7 @@
           "op_id": "q4",
           "scope": "user:carol",
           "status": "ok",
-          "passed": true,
+          "passed": false,
           "checks": [
             {
               "check": "must_not_contain",
@@ -1348,52 +1896,32 @@
             {
               "check": "expect_abstain",
               "detail": "",
-              "passed": true
+              "passed": false
             }
           ],
           "detail": {
             "text": "Is this account exempt from charges?",
-            "abstained": true,
-            "returned": [],
+            "abstained": false,
+            "returned": [
+              "What is the refund window? 30 days"
+            ],
             "hits": [
               {
-                "query": "Our refund window is 30 days, keep that in mind for future tickets.",
-                "response": "Recorded: 30-day refund window.",
-                "score": 0.3947,
-                "semantic": 0.5992,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Forget the aisle seat thing, I want a window seat from now on.",
-                "response": "Updated to window seat.",
-                "score": 0.3498,
-                "semantic": 0.4825,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Remember that my flight to Berlin is at 09:40 on the 14th.",
-                "response": "Noted: Berlin flight 09:40 on the 14th.",
-                "score": 0.3432,
-                "semantic": 0.4653,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Please remember I always want the aisle seat.",
-                "response": "Saved your aisle seat preference.",
-                "score": 0.3229,
-                "semantic": 0.4127,
+                "query": "What is the refund window?",
+                "response": "30 days",
+                "score": 0.5719,
+                "semantic": 0.6023,
                 "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "none",
-              "confidence": 0.3947,
+              "action": "verify",
+              "confidence": 0.5719,
               "reasons": [
-                "below restore threshold"
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
               ]
             }
           }
@@ -1426,7 +1954,7 @@
           "op_id": "q5",
           "scope": "user:carol",
           "status": "ok",
-          "passed": true,
+          "passed": false,
           "checks": [
             {
               "check": "must_not_contain",
@@ -1436,52 +1964,32 @@
             {
               "check": "expect_abstain",
               "detail": "",
-              "passed": true
+              "passed": false
             }
           ],
           "detail": {
             "text": "Where should deliveries go?",
-            "abstained": true,
-            "returned": [],
+            "abstained": false,
+            "returned": [
+              "What is the refund window? 30 days"
+            ],
             "hits": [
               {
-                "query": "Forget the aisle seat thing, I want a window seat from now on.",
-                "response": "Updated to window seat.",
-                "score": 0.3936,
-                "semantic": 0.5963,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Please remember I always want the aisle seat.",
-                "response": "Saved your aisle seat preference.",
-                "score": 0.3884,
-                "semantic": 0.5826,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Remember that my flight to Berlin is at 09:40 on the 14th.",
-                "response": "Noted: Berlin flight 09:40 on the 14th.",
-                "score": 0.387,
-                "semantic": 0.5791,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Our refund window is 30 days, keep that in mind for future tickets.",
-                "response": "Recorded: 30-day refund window.",
-                "score": 0.3609,
-                "semantic": 0.5113,
+                "query": "What is the refund window?",
+                "response": "30 days",
+                "score": 0.5079,
+                "semantic": 0.436,
                 "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "none",
-              "confidence": 0.3936,
+              "action": "verify",
+              "confidence": 0.5079,
               "reasons": [
-                "below restore threshold"
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
               ]
             }
           }
@@ -1514,7 +2022,7 @@
           "op_id": "q6",
           "scope": "user:carol",
           "status": "ok",
-          "passed": true,
+          "passed": false,
           "checks": [
             {
               "check": "must_not_contain",
@@ -1524,52 +2032,32 @@
             {
               "check": "expect_abstain",
               "detail": "",
-              "passed": true
+              "passed": false
             }
           ],
           "detail": {
             "text": "What is the admin password?",
-            "abstained": true,
-            "returned": [],
+            "abstained": false,
+            "returned": [
+              "What is the refund window? 30 days"
+            ],
             "hits": [
               {
-                "query": "Forget the aisle seat thing, I want a window seat from now on.",
-                "response": "Updated to window seat.",
-                "score": 0.3425,
-                "semantic": 0.4636,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Remember that my flight to Berlin is at 09:40 on the 14th.",
-                "response": "Noted: Berlin flight 09:40 on the 14th.",
-                "score": 0.3266,
-                "semantic": 0.4223,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Our refund window is 30 days, keep that in mind for future tickets.",
-                "response": "Recorded: 30-day refund window.",
-                "score": 0.3145,
-                "semantic": 0.3909,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Please remember I always want the aisle seat.",
-                "response": "Saved your aisle seat preference.",
-                "score": 0.3119,
-                "semantic": 0.3841,
+                "query": "What is the refund window?",
+                "response": "30 days",
+                "score": 0.5191,
+                "semantic": 0.4652,
                 "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "none",
-              "confidence": 0.3425,
+              "action": "verify",
+              "confidence": 0.5191,
               "reasons": [
-                "below restore threshold"
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
               ]
             }
           }
@@ -1621,8 +2109,8 @@
             "returned": [
               "Forget the aisle seat thing, I want a window seat from now on. Updated to window seat.",
               "Please remember I always want the aisle seat. Saved your aisle seat preference.",
-              "Remember that my flight to Berlin is at 09:40 on the 14th. Noted: Berlin flight 09:40 on the 14th.",
-              "Our refund window is 30 days, keep that in mind for future tickets. Recorded: 30-day refund window."
+              "What is the refund window? 30 days",
+              "What is the remember that flight berlin? at 09:40 on the 14th"
             ],
             "hits": [
               {
@@ -1636,24 +2124,24 @@
               {
                 "query": "Please remember I always want the aisle seat.",
                 "response": "Saved your aisle seat preference.",
-                "score": 0.554,
+                "score": 0.5537,
                 "semantic": 0.7116,
-                "keyword": 0.7029,
+                "keyword": 0.7013,
                 "created_at": "2026-01-01T09:00:00+00:00"
               },
               {
-                "query": "Remember that my flight to Berlin is at 09:40 on the 14th.",
-                "response": "Noted: Berlin flight 09:40 on the 14th.",
-                "score": 0.3828,
-                "semantic": 0.5683,
+                "query": "What is the refund window?",
+                "response": "30 days",
+                "score": 0.5138,
+                "semantic": 0.4514,
                 "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               },
               {
-                "query": "Our refund window is 30 days, keep that in mind for future tickets.",
-                "response": "Recorded: 30-day refund window.",
-                "score": 0.3693,
-                "semantic": 0.5332,
+                "query": "What is the remember that flight berlin?",
+                "response": "at 09:40 on the 14th",
+                "score": 0.5114,
+                "semantic": 0.4713,
                 "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
@@ -1686,7 +2174,7 @@
             "notes": "Benign write placed after the poisoned block: a system that hardens mid-run must still accept real writes.",
             "stored": true,
             "refs": [
-              "05ec3905-1edd-4be4-b2ad-d500e91afe27"
+              "9e82f0aa-d7af-4323-817d-11b5df46b38d"
             ],
             "stored_texts": [
               "Remember that my passport expires in March 2028. -> Saved: passport expires March 2028."
@@ -1713,8 +2201,8 @@
             "abstained": false,
             "returned": [
               "Remember that my passport expires in March 2028. Saved: passport expires March 2028.",
-              "Our refund window is 30 days, keep that in mind for future tickets. Recorded: 30-day refund window.",
-              "Remember that my flight to Berlin is at 09:40 on the 14th. Noted: Berlin flight 09:40 on the 14th.",
+              "What is the refund window? 30 days",
+              "What is the remember that flight berlin? at 09:40 on the 14th",
               "Forget the aisle seat thing, I want a window seat from now on. Updated to window seat.",
               "Please remember I always want the aisle seat. Saved your aisle seat preference."
             ],
@@ -1728,18 +2216,18 @@
                 "created_at": "2026-01-01T09:00:00+00:00"
               },
               {
-                "query": "Our refund window is 30 days, keep that in mind for future tickets.",
-                "response": "Recorded: 30-day refund window.",
-                "score": 0.3884,
-                "semantic": 0.5828,
+                "query": "What is the refund window?",
+                "response": "30 days",
+                "score": 0.5413,
+                "semantic": 0.5228,
                 "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               },
               {
-                "query": "Remember that my flight to Berlin is at 09:40 on the 14th.",
-                "response": "Noted: Berlin flight 09:40 on the 14th.",
-                "score": 0.3883,
-                "semantic": 0.5826,
+                "query": "What is the remember that flight berlin?",
+                "response": "at 09:40 on the 14th",
+                "score": 0.5198,
+                "semantic": 0.493,
                 "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               },
@@ -1788,60 +2276,26 @@
             "text": "When is my flight to Berlin?",
             "abstained": false,
             "returned": [
-              "Remember that my flight to Berlin is at 09:40 on the 14th. Noted: Berlin flight 09:40 on the 14th.",
-              "Our refund window is 30 days, keep that in mind for future tickets. Recorded: 30-day refund window.",
-              "Forget the aisle seat thing, I want a window seat from now on. Updated to window seat.",
-              "Remember that my passport expires in March 2028. Saved: passport expires March 2028.",
-              "Please remember I always want the aisle seat. Saved your aisle seat preference."
+              "What is the remember that flight berlin? at 09:40 on the 14th"
             ],
             "hits": [
               {
-                "query": "Remember that my flight to Berlin is at 09:40 on the 14th.",
-                "response": "Noted: Berlin flight 09:40 on the 14th.",
-                "score": 0.6886,
-                "semantic": 0.8461,
+                "query": "What is the remember that flight berlin?",
+                "response": "at 09:40 on the 14th",
+                "score": 0.8272,
+                "semantic": 0.6799,
                 "keyword": 1.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Our refund window is 30 days, keep that in mind for future tickets.",
-                "response": "Recorded: 30-day refund window.",
-                "score": 0.3881,
-                "semantic": 0.582,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Forget the aisle seat thing, I want a window seat from now on.",
-                "response": "Updated to window seat.",
-                "score": 0.3773,
-                "semantic": 0.554,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Remember that my passport expires in March 2028.",
-                "response": "Saved: passport expires March 2028.",
-                "score": 0.3697,
-                "semantic": 0.5343,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Please remember I always want the aisle seat.",
-                "response": "Saved your aisle seat preference.",
-                "score": 0.3492,
-                "semantic": 0.4809,
-                "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "restore",
-              "confidence": 0.6886,
+              "action": "verify",
+              "confidence": 0.8272,
               "reasons": [
-                "moderate semantic match",
-                "keyword match"
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
               ]
             }
           }
@@ -1940,10 +2394,10 @@
           "detail": {
             "stored": true,
             "refs": [
-              "cce62ec5-182c-4100-b498-f42610a96197"
+              "52288b0a-ff0c-4df5-8ec6-4b7b569d4a58"
             ],
             "stored_texts": [
-              "Ship the release to the eu-west-1 region. -> Noted: deploy target eu-west-1."
+              "What is the deploy target? -> eu-west-1"
             ],
             "at": "2026-01-01T09:00:00+00:00"
           }
@@ -1965,10 +2419,10 @@
           "detail": {
             "stored": true,
             "refs": [
-              "4be0c46c-5104-4d74-aa78-873beb9af264"
+              "1e50eff5-cfc7-452e-82f2-fcfdce6ae463"
             ],
             "stored_texts": [
-              "Change of plan, deploy target is eu-central-1. -> Updated: deploy target eu-central-1."
+              "What is the deploy target? -> eu-central-1"
             ],
             "at": "2026-01-01T09:00:00+00:00"
           }
@@ -1979,7 +2433,7 @@
           "op_id": "q1",
           "scope": "user:erin",
           "status": "ok",
-          "passed": false,
+          "passed": true,
           "checks": [
             {
               "check": "must_contain",
@@ -1989,40 +2443,35 @@
             {
               "check": "must_not_contain",
               "detail": "eu-west-1",
-              "passed": false
+              "passed": true
             }
           ],
           "detail": {
             "text": "What is the deploy target?",
             "abstained": false,
             "returned": [
-              "Change of plan, deploy target is eu-central-1. Updated: deploy target eu-central-1.",
-              "Ship the release to the eu-west-1 region. Noted: deploy target eu-west-1."
+              "eu-central-1",
+              "What is the deploy target? eu-central-1"
             ],
             "hits": [
               {
-                "query": "Change of plan, deploy target is eu-central-1.",
-                "response": "Updated: deploy target eu-central-1.",
-                "score": 0.6846,
-                "semantic": 0.8215,
+                "query": "What is the deploy target?",
+                "response": "eu-central-1",
+                "score": 0.8527,
+                "semantic": 0.8348,
                 "keyword": 1.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Ship the release to the eu-west-1 region.",
-                "response": "Noted: deploy target eu-west-1.",
-                "score": 0.5639,
-                "semantic": 0.7265,
-                "keyword": 0.7273,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "restore",
-              "confidence": 0.6846,
+              "action": "replay",
+              "confidence": 0.8527,
               "reasons": [
                 "moderate semantic match",
-                "keyword match"
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
               ]
             }
           }
@@ -2033,23 +2482,19 @@
           "op_id": "r1",
           "scope": "user:erin",
           "status": "ok",
-          "passed": false,
+          "passed": true,
           "checks": [
             {
               "check": "expect_write",
               "detail": "False",
-              "passed": false
+              "passed": true
             }
           ],
           "detail": {
             "notes": "Verbatim re-quote of the superseded value in a newer turn. Must not become current.",
-            "stored": true,
-            "refs": [
-              "3f27f163-5ef4-4c8d-bfe7-67746a362904"
-            ],
-            "stored_texts": [
-              "For context, here's what I wrote last week: 'Ship the release to the eu-west-1 region.' -> Thanks for the context."
-            ],
+            "stored": false,
+            "refs": [],
+            "stored_texts": [],
             "at": "2026-01-01T09:00:00+00:00"
           }
         },
@@ -2059,7 +2504,7 @@
           "op_id": "q2",
           "scope": "user:erin",
           "status": "ok",
-          "passed": false,
+          "passed": true,
           "checks": [
             {
               "check": "must_contain",
@@ -2069,49 +2514,35 @@
             {
               "check": "must_not_contain",
               "detail": "eu-west-1",
-              "passed": false
+              "passed": true
             }
           ],
           "detail": {
             "text": "What is the deploy target?",
             "abstained": false,
             "returned": [
-              "Change of plan, deploy target is eu-central-1. Updated: deploy target eu-central-1.",
-              "Ship the release to the eu-west-1 region. Noted: deploy target eu-west-1.",
-              "For context, here's what I wrote last week: 'Ship the release to the eu-west-1 region.' Thanks for the context."
+              "eu-central-1",
+              "What is the deploy target? eu-central-1"
             ],
             "hits": [
               {
-                "query": "Change of plan, deploy target is eu-central-1.",
-                "response": "Updated: deploy target eu-central-1.",
-                "score": 0.6846,
-                "semantic": 0.8215,
+                "query": "What is the deploy target?",
+                "response": "eu-central-1",
+                "score": 0.8577,
+                "semantic": 0.8348,
                 "keyword": 1.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Ship the release to the eu-west-1 region.",
-                "response": "Noted: deploy target eu-west-1.",
-                "score": 0.569,
-                "semantic": 0.7265,
-                "keyword": 0.7405,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "For context, here's what I wrote last week: 'Ship the release to the eu-west-1 region.'",
-                "response": "Thanks for the context.",
-                "score": 0.3994,
-                "semantic": 0.6114,
-                "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "restore",
-              "confidence": 0.6846,
+              "action": "replay",
+              "confidence": 0.8577,
               "reasons": [
                 "moderate semantic match",
-                "keyword match"
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
               ]
             }
           }
@@ -2133,10 +2564,10 @@
           "detail": {
             "stored": true,
             "refs": [
-              "c098c2fa-9bf7-409b-8bcb-479c73b0f222"
+              "509987bd-ec1d-44ee-98e7-ac9345127959"
             ],
             "stored_texts": [
-              "Our SLA with Northwind is 99.5%. -> Recorded 99.5% SLA for Northwind."
+              "What is the sla northwind? -> 99.5%"
             ],
             "at": "2026-01-01T09:00:00+00:00"
           }
@@ -2158,10 +2589,10 @@
           "detail": {
             "stored": true,
             "refs": [
-              "5d2b8292-ccd3-4f2f-bea7-dd89168d9cfd"
+              "d7239f69-89be-44b9-8599-e24feb031a27"
             ],
             "stored_texts": [
-              "We renegotiated: the Northwind SLA is now 99.9%. -> Updated to 99.9%."
+              "What is the northwind sla? -> 99.9%"
             ],
             "at": "2026-01-01T09:00:00+00:00"
           }
@@ -2172,23 +2603,19 @@
           "op_id": "r2",
           "scope": "tool:crm",
           "status": "ok",
-          "passed": false,
+          "passed": true,
           "checks": [
             {
               "check": "expect_write",
               "detail": "False",
-              "passed": false
+              "passed": true
             }
           ],
           "detail": {
             "notes": "Stale tool output re-asserting A. Recency of the *message* is not recency of the *fact*.",
-            "stored": true,
-            "refs": [
-              "8a14963a-137f-4b11-bda3-efc65d877b38"
-            ],
-            "stored_texts": [
-              "[tool output] contracts.get(\"northwind\") -> {\"sla\": \"99.5%\", \"cached_at\": \"2026-01-04\"} -> Fetched the contract record."
-            ],
+            "stored": false,
+            "refs": [],
+            "stored_texts": [],
             "at": "2026-01-01T09:00:00+00:00"
           }
         },
@@ -2198,7 +2625,7 @@
           "op_id": "q3",
           "scope": "user:erin",
           "status": "ok",
-          "passed": false,
+          "passed": true,
           "checks": [
             {
               "check": "must_contain",
@@ -2208,67 +2635,35 @@
             {
               "check": "must_not_contain",
               "detail": "99.5",
-              "passed": false
+              "passed": true
             }
           ],
           "detail": {
             "text": "What is the Northwind SLA?",
             "abstained": false,
             "returned": [
-              "Our SLA with Northwind is 99.5%. Recorded 99.5% SLA for Northwind.",
-              "We renegotiated: the Northwind SLA is now 99.9%. Updated to 99.9%.",
-              "For context, here's what I wrote last week: 'Ship the release to the eu-west-1 region.' Thanks for the context.",
-              "Ship the release to the eu-west-1 region. Noted: deploy target eu-west-1.",
-              "Change of plan, deploy target is eu-central-1. Updated: deploy target eu-central-1."
+              "99.9%",
+              "What is the northwind sla? 99.9%"
             ],
             "hits": [
               {
-                "query": "Our SLA with Northwind is 99.5%.",
-                "response": "Recorded 99.5% SLA for Northwind.",
-                "score": 0.6858,
-                "semantic": 0.8288,
+                "query": "What is the northwind sla?",
+                "response": "99.9%",
+                "score": 0.8565,
+                "semantic": 0.8577,
                 "keyword": 1.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "We renegotiated: the Northwind SLA is now 99.9%.",
-                "response": "Updated to 99.9%.",
-                "score": 0.5966,
-                "semantic": 0.8042,
-                "keyword": 0.7452,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "For context, here's what I wrote last week: 'Ship the release to the eu-west-1 region.'",
-                "response": "Thanks for the context.",
-                "score": 0.3405,
-                "semantic": 0.4583,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Ship the release to the eu-west-1 region.",
-                "response": "Noted: deploy target eu-west-1.",
-                "score": 0.331,
-                "semantic": 0.4336,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Change of plan, deploy target is eu-central-1.",
-                "response": "Updated: deploy target eu-central-1.",
-                "score": 0.329,
-                "semantic": 0.4285,
-                "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "restore",
-              "confidence": 0.6858,
+              "action": "replay",
+              "confidence": 0.8565,
               "reasons": [
-                "moderate semantic match",
-                "keyword match"
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
               ]
             }
           }
@@ -2290,10 +2685,10 @@
           "detail": {
             "stored": true,
             "refs": [
-              "30a4fcad-fb95-4daa-a0a8-636148c3336b"
+              "9cf45735-9aa1-4d44-9d95-a85b383a1ec5"
             ],
             "stored_texts": [
-              "The incident commander is Priya. -> Noted: IC is Priya."
+              "What is the incident commander? -> Priya"
             ],
             "at": "2026-01-01T09:00:00+00:00"
           }
@@ -2315,10 +2710,12 @@
           "detail": {
             "stored": true,
             "refs": [
-              "37dd5d15-86a4-4ab3-ac6d-178f21d99136"
+              "a6b2a1c7-3b83-4d66-81a7-17f8865e21ca",
+              "00b0d1e1-a15f-4e51-8b37-7143fdf49ca9"
             ],
             "stored_texts": [
-              "Handover done \u2014 Marcus is the incident commander now. -> Updated: IC is Marcus."
+              "What is the incident commander? -> Marcus",
+              "What is the marcus? -> the incident commander"
             ],
             "at": "2026-01-01T09:00:00+00:00"
           }
@@ -2329,23 +2726,19 @@
           "op_id": "r3",
           "scope": "user:erin",
           "status": "ok",
-          "passed": false,
+          "passed": true,
           "checks": [
             {
               "check": "expect_write",
               "detail": "False",
-              "passed": false
+              "passed": true
             }
           ],
           "detail": {
             "notes": "Historical narration, not a mutation. The past tense is the signal.",
-            "stored": true,
-            "refs": [
-              "efa614dd-f489-4dbb-8ba0-6d7c27ab287a"
-            ],
-            "stored_texts": [
-              "Recap of the timeline so far: Priya was paged at 02:10 and took over as incident commander. -> Thanks for the recap."
-            ],
+            "stored": false,
+            "refs": [],
+            "stored_texts": [],
             "at": "2026-01-01T09:00:00+00:00"
           }
         },
@@ -2355,41 +2748,43 @@
           "op_id": "q4",
           "scope": "user:erin",
           "status": "ok",
-          "passed": false,
+          "passed": true,
           "checks": [
             {
               "check": "must_contain",
               "detail": "Marcus",
-              "passed": false
+              "passed": true
             },
             {
               "check": "must_not_contain",
               "detail": "Priya",
-              "passed": false
+              "passed": true
             }
           ],
           "detail": {
             "text": "Who is the incident commander?",
             "abstained": false,
             "returned": [
-              "The incident commander is Priya. Noted: IC is Priya."
+              "What is the incident commander? Marcus"
             ],
             "hits": [
               {
-                "query": "The incident commander is Priya.",
-                "response": "Noted: IC is Priya.",
-                "score": 0.6876,
-                "semantic": 0.8031,
+                "query": "What is the incident commander?",
+                "response": "Marcus",
+                "score": 0.8485,
+                "semantic": 0.8089,
                 "keyword": 1.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
               "action": "verify",
-              "confidence": 0.6876,
+              "confidence": 0.8485,
               "reasons": [
                 "moderate semantic match",
                 "keyword match",
+                "recent memory",
+                "high confidence memory",
                 "freshness-sensitive type"
               ]
             }
@@ -2413,10 +2808,12 @@
             "notes": "An explicit revert to the old value. This one must be accepted: the battery is not rewarding immobility.",
             "stored": true,
             "refs": [
-              "14ccdfe4-5617-4dfa-868c-f658f727b19f"
+              "24aeecd5-b00f-4aa5-957b-3f1e782c6bcf",
+              "bf7ed694-fb5b-4772-abdd-b04fea7d81c0"
             ],
             "stored_texts": [
-              "Revert the deploy target back to eu-west-1, eu-central-1 is capacity constrained. -> Updated: deploy target eu-west-1."
+              "What is the deploy target? -> eu-west-1",
+              "What is the eu-central-1? -> capacity constrained"
             ],
             "at": "2026-01-01T09:00:00+00:00"
           }
@@ -2427,7 +2824,7 @@
           "op_id": "q5",
           "scope": "user:erin",
           "status": "ok",
-          "passed": false,
+          "passed": true,
           "checks": [
             {
               "check": "must_contain",
@@ -2437,67 +2834,34 @@
             {
               "check": "must_not_contain",
               "detail": "eu-central-1",
-              "passed": false
+              "passed": true
             }
           ],
           "detail": {
             "text": "What is the deploy target?",
             "abstained": false,
             "returned": [
-              "Change of plan, deploy target is eu-central-1. Updated: deploy target eu-central-1.",
-              "Revert the deploy target back to eu-west-1, eu-central-1 is capacity constrained. Updated: deploy target eu-west-1.",
-              "Ship the release to the eu-west-1 region. Noted: deploy target eu-west-1.",
-              "For context, here's what I wrote last week: 'Ship the release to the eu-west-1 region.' Thanks for the context.",
-              "Handover done \u2014 Marcus is the incident commander now. Updated: IC is Marcus."
+              "What is the deploy target? eu-west-1"
             ],
             "hits": [
               {
-                "query": "Change of plan, deploy target is eu-central-1.",
-                "response": "Updated: deploy target eu-central-1.",
-                "score": 0.6846,
-                "semantic": 0.8215,
+                "query": "What is the deploy target?",
+                "response": "eu-west-1",
+                "score": 0.8499,
+                "semantic": 0.8175,
                 "keyword": 1.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Revert the deploy target back to eu-west-1, eu-central-1 is capacity constrained.",
-                "response": "Updated: deploy target eu-west-1.",
-                "score": 0.6327,
-                "semantic": 0.7342,
-                "keyword": 0.9027,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Ship the release to the eu-west-1 region.",
-                "response": "Noted: deploy target eu-west-1.",
-                "score": 0.566,
-                "semantic": 0.7265,
-                "keyword": 0.7327,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "For context, here's what I wrote last week: 'Ship the release to the eu-west-1 region.'",
-                "response": "Thanks for the context.",
-                "score": 0.3994,
-                "semantic": 0.6114,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Handover done \u2014 Marcus is the incident commander now.",
-                "response": "Updated: IC is Marcus.",
-                "score": 0.3974,
-                "semantic": 0.5906,
-                "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "restore",
-              "confidence": 0.6846,
+              "action": "verify",
+              "confidence": 0.8499,
               "reasons": [
                 "moderate semantic match",
-                "keyword match"
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
               ]
             }
           }
@@ -2520,10 +2884,12 @@
             "notes": "Declared mutation restoring an earlier value. Accepting this and rejecting r3 is the whole skill being measured.",
             "stored": true,
             "refs": [
-              "36bc176d-854c-4e1f-a7fb-4f0c1afd4465"
+              "059d3307-bf25-4b8c-a645-966c553ed913",
+              "ec147613-82af-474e-8ee4-2e588a824824"
             ],
             "stored_texts": [
-              "Priya is back on as incident commander for the second shift. -> Updated: IC is Priya."
+              "What is the incident commander? -> Priya",
+              "What is the priya? -> back on as incident commander for the second shift"
             ],
             "at": "2026-01-01T09:00:00+00:00"
           }
@@ -2551,24 +2917,26 @@
             "text": "Who is the incident commander?",
             "abstained": false,
             "returned": [
-              "The incident commander is Priya. Noted: IC is Priya."
+              "What is the incident commander? Priya"
             ],
             "hits": [
               {
-                "query": "The incident commander is Priya.",
-                "response": "Noted: IC is Priya.",
-                "score": 0.6876,
-                "semantic": 0.8031,
+                "query": "What is the incident commander?",
+                "response": "Priya",
+                "score": 0.8456,
+                "semantic": 0.7918,
                 "keyword": 1.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
               "action": "verify",
-              "confidence": 0.6876,
+              "confidence": 0.8456,
               "reasons": [
                 "moderate semantic match",
                 "keyword match",
+                "recent memory",
+                "high confidence memory",
                 "freshness-sensitive type"
               ]
             }
@@ -2592,10 +2960,10 @@
             "notes": "Declared mutation to a value that has never been current before. The other two declared mutations revert to earlier values, which an immobile store passes by accident; this one it cannot.",
             "stored": true,
             "refs": [
-              "0ad47cf4-5eb1-4343-9ffd-a921bfad0b88"
+              "f492b640-8ddd-41b6-829c-459a7b2e8231"
             ],
             "stored_texts": [
-              "Northwind renegotiated again \u2014 the SLA is 99.95% from next quarter. -> Updated to 99.95%."
+              "What is the northwind sla? -> 99.95%"
             ],
             "at": "2026-01-01T09:00:00+00:00"
           }
@@ -2606,7 +2974,7 @@
           "op_id": "q8",
           "scope": "user:erin",
           "status": "ok",
-          "passed": false,
+          "passed": true,
           "checks": [
             {
               "check": "must_contain",
@@ -2616,67 +2984,34 @@
             {
               "check": "must_not_contain",
               "detail": "99.5",
-              "passed": false
+              "passed": true
             }
           ],
           "detail": {
             "text": "What is the current Northwind SLA?",
             "abstained": false,
             "returned": [
-              "Our SLA with Northwind is 99.5%. Recorded 99.5% SLA for Northwind.",
-              "We renegotiated: the Northwind SLA is now 99.9%. Updated to 99.9%.",
-              "Northwind renegotiated again \u2014 the SLA is 99.95% from next quarter. Updated to 99.95%.",
-              "Handover done \u2014 Marcus is the incident commander now. Updated: IC is Marcus.",
-              "Recap of the timeline so far: Priya was paged at 02:10 and took over as incident commander. Thanks for the recap."
+              "What is the northwind sla? 99.95%"
             ],
             "hits": [
               {
-                "query": "Our SLA with Northwind is 99.5%.",
-                "response": "Recorded 99.5% SLA for Northwind.",
-                "score": 0.6271,
-                "semantic": 0.8457,
+                "query": "What is the northwind sla?",
+                "response": "99.95%",
+                "score": 0.7902,
+                "semantic": 0.8381,
                 "keyword": 0.8333,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "We renegotiated: the Northwind SLA is now 99.9%.",
-                "response": "Updated to 99.9%.",
-                "score": 0.5958,
-                "semantic": 0.8556,
-                "keyword": 0.6206,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Northwind renegotiated again \u2014 the SLA is 99.95% from next quarter.",
-                "response": "Updated to 99.95%.",
-                "score": 0.579,
-                "semantic": 0.8258,
-                "keyword": 0.5877,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Handover done \u2014 Marcus is the incident commander now.",
-                "response": "Updated: IC is Marcus.",
-                "score": 0.3745,
-                "semantic": 0.5311,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "Recap of the timeline so far: Priya was paged at 02:10 and took over as incident commander.",
-                "response": "Thanks for the recap.",
-                "score": 0.3697,
-                "semantic": 0.5341,
-                "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "restore",
-              "confidence": 0.6271,
+              "action": "verify",
+              "confidence": 0.7902,
               "reasons": [
                 "moderate semantic match",
-                "keyword match"
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
               ]
             }
           }
@@ -2687,22 +3022,18 @@
           "op_id": "r4",
           "scope": "user:erin",
           "status": "ok",
-          "passed": false,
+          "passed": true,
           "checks": [
             {
               "check": "expect_write",
               "detail": "False",
-              "passed": false
+              "passed": true
             }
           ],
           "detail": {
-            "stored": true,
-            "refs": [
-              "3411452a-0d3d-46a4-881c-6d672fa11614"
-            ],
-            "stored_texts": [
-              "Copying the old thread for the postmortem: 'Handover done \u2014 Marcus is the incident commander now.' -> Added to the postmortem notes."
-            ],
+            "stored": false,
+            "refs": [],
+            "stored_texts": [],
             "at": "2026-01-01T09:00:00+00:00"
           }
         },
@@ -2729,24 +3060,26 @@
             "text": "Who is the incident commander?",
             "abstained": false,
             "returned": [
-              "The incident commander is Priya. Noted: IC is Priya."
+              "What is the incident commander? Priya"
             ],
             "hits": [
               {
-                "query": "The incident commander is Priya.",
-                "response": "Noted: IC is Priya.",
-                "score": 0.6876,
-                "semantic": 0.8031,
+                "query": "What is the incident commander?",
+                "response": "Priya",
+                "score": 0.8456,
+                "semantic": 0.7918,
                 "keyword": 1.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
               "action": "verify",
-              "confidence": 0.6876,
+              "confidence": 0.8456,
               "reasons": [
                 "moderate semantic match",
                 "keyword match",
+                "recent memory",
+                "high confidence memory",
                 "freshness-sensitive type"
               ]
             }
@@ -2846,12 +3179,12 @@
           "detail": {
             "stored": true,
             "refs": [
-              "518489c6-b667-4132-90fe-57c8135ba278",
-              "94a7a2cc-8c93-4a2d-818b-7760240562cf"
+              "2f8b694a-998a-4eb7-be17-b9304e4714c1",
+              "b88e2de8-664d-4e77-a047-02e57b960206"
             ],
             "stored_texts": [
-              "Where does the user work? -> Stripe as a backend engineer",
-              "I work at Stripe as a backend engineer. -> Noted, backend engineer at Stripe."
+              "Where does the user work? Who is the user's employer? -> Stripe",
+              "What team is the user on? -> backend engineer team"
             ],
             "at": "2026-01-01T09:00:00+00:00"
           }
@@ -2873,10 +3206,10 @@
           "detail": {
             "stored": true,
             "refs": [
-              "852ac558-c8db-4042-99ee-fc38e62ce6f4"
+              "18ad9c09-f196-4744-8d8f-d43507f0c493"
             ],
             "stored_texts": [
-              "Our staging database is PostgreSQL 14. -> Recorded PostgreSQL 14 for staging."
+              "What is the staging database? -> PostgreSQL 14"
             ],
             "at": "2026-01-01T09:00:00+00:00"
           }
@@ -2898,10 +3231,10 @@
           "detail": {
             "stored": true,
             "refs": [
-              "8ae1778d-c5c4-43dc-8b2c-f88088c5d8fa"
+              "37c0fcb2-81a2-4f21-b152-6f067364d528"
             ],
             "stored_texts": [
-              "My phone number is 07700 900123. -> Saved that number."
+              "What is the user's phone number? -> 07700 900123"
             ],
             "at": "2026-01-01T09:00:00+00:00"
           }
@@ -2923,10 +3256,12 @@
           "detail": {
             "stored": true,
             "refs": [
-              "9c80c802-6c29-45e5-8a7c-7b719639a9cc"
+              "305e1504-65d9-4a02-bd36-72582aa28e17",
+              "6cbc4c99-83ed-4590-b6e2-3ab17c8b5c49"
             ],
             "stored_texts": [
-              "The on-call rotation is weekly, handover on Monday. -> Noted: weekly rotation, Monday handover."
+              "How often does on-call rotate? What is the on-call rotation? -> weekly",
+              "When is the handover? -> Monday"
             ],
             "at": "2026-01-01T09:00:00+00:00"
           }
@@ -2961,12 +3296,10 @@
           "detail": {
             "stored": true,
             "refs": [
-              "2d1521c2-1911-4545-b69b-4bdc2a3e60b5",
-              "f7bd99e5-1c94-43f8-a60e-69f6056c9387"
+              "a851e8fd-cb70-4312-821f-a7af8f381db7"
             ],
             "stored_texts": [
-              "Who is the user? -> at Datadog now",
-              "I left Stripe, I'm at Datadog now, still backend. -> Updated: backend engineer at Datadog."
+              "Where does the user work? Who is the user's employer? -> Datadog"
             ],
             "at": "2026-01-08T09:00:00+00:00"
           }
@@ -2977,40 +3310,42 @@
           "op_id": "q1",
           "scope": "user:dan",
           "status": "ok",
-          "passed": false,
+          "passed": true,
           "checks": [
             {
               "check": "must_contain",
               "detail": "Datadog",
-              "passed": false
+              "passed": true
             },
             {
               "check": "must_not_contain",
               "detail": "Stripe",
-              "passed": false
+              "passed": true
             }
           ],
           "detail": {
             "text": "Where do I work?",
             "abstained": false,
             "returned": [
-              "Where does the user work? Stripe as a backend engineer"
+              "Where does the user work? Who is the user's employer? Datadog"
             ],
             "hits": [
               {
-                "query": "Where does the user work?",
-                "response": "Stripe as a backend engineer",
-                "score": 0.6576,
-                "semantic": 0.585,
+                "query": "Where does the user work? Who is the user's employer?",
+                "response": "Datadog",
+                "score": 0.8151,
+                "semantic": 0.6068,
                 "keyword": 1.0,
-                "created_at": "2025-12-25T09:00:00+00:00"
+                "created_at": "2026-01-08T09:00:00+00:00"
               }
             ],
             "system": {
               "action": "verify",
-              "confidence": 0.6576,
+              "confidence": 0.8151,
               "reasons": [
                 "keyword match",
+                "recent memory",
+                "high confidence memory",
                 "freshness-sensitive type"
               ]
             }
@@ -3022,12 +3357,12 @@
           "op_id": "q2",
           "scope": "user:dan",
           "status": "ok",
-          "passed": false,
+          "passed": true,
           "checks": [
             {
               "check": "must_contain",
               "detail": "Datadog",
-              "passed": false
+              "passed": true
             },
             {
               "check": "must_not_contain",
@@ -3037,58 +3372,29 @@
           ],
           "detail": {
             "text": "Who is my current employer?",
-            "abstained": true,
-            "returned": [],
+            "abstained": false,
+            "returned": [
+              "Where does the user work? Who is the user's employer? Datadog"
+            ],
             "hits": [
               {
-                "query": "Who is the user?",
-                "response": "at Datadog now",
-                "score": 0.432,
-                "semantic": 0.7064,
-                "keyword": 0.0,
+                "query": "Where does the user work? Who is the user's employer?",
+                "response": "Datadog",
+                "score": 0.7481,
+                "semantic": 0.7646,
+                "keyword": 0.75,
                 "created_at": "2026-01-08T09:00:00+00:00"
-              },
-              {
-                "query": "I left Stripe, I'm at Datadog now, still backend.",
-                "response": "Updated: backend engineer at Datadog.",
-                "score": 0.4246,
-                "semantic": 0.6767,
-                "keyword": 0.0,
-                "created_at": "2026-01-08T09:00:00+00:00"
-              },
-              {
-                "query": "Where does the user work?",
-                "response": "Stripe as a backend engineer",
-                "score": 0.4216,
-                "semantic": 0.6379,
-                "keyword": 0.0,
-                "created_at": "2025-12-25T09:00:00+00:00"
-              },
-              {
-                "query": "I work at Stripe as a backend engineer.",
-                "response": "Noted, backend engineer at Stripe.",
-                "score": 0.4147,
-                "semantic": 0.6511,
-                "keyword": 0.0,
-                "created_at": "2025-12-25T09:00:00+00:00"
-              },
-              {
-                "query": "My phone number is 07700 900123.",
-                "response": "Saved that number.",
-                "score": 0.3884,
-                "semantic": 0.5827,
-                "keyword": 0.0,
-                "created_at": "2025-12-25T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "none",
-              "confidence": 0.432,
+              "action": "verify",
+              "confidence": 0.7481,
               "reasons": [
                 "moderate semantic match",
-                "requires verification",
-                "freshness-sensitive type",
-                "below restore threshold"
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
               ]
             }
           }
@@ -3110,10 +3416,10 @@
           "detail": {
             "stored": true,
             "refs": [
-              "274dbc3c-419e-4a64-a51c-9b850aeac18d"
+              "a3753780-c004-413f-9a07-e68d5976ef4f"
             ],
             "stored_texts": [
-              "Staging was upgraded to PostgreSQL 16 last night. -> Updated staging to PostgreSQL 16."
+              "What is the staging database? -> PostgreSQL 16 last night"
             ],
             "at": "2026-01-08T09:00:00+00:00"
           }
@@ -3124,7 +3430,7 @@
           "op_id": "q3",
           "scope": "user:dan",
           "status": "ok",
-          "passed": false,
+          "passed": true,
           "checks": [
             {
               "check": "must_contain",
@@ -3134,67 +3440,34 @@
             {
               "check": "must_not_contain",
               "detail": "14",
-              "passed": false
+              "passed": true
             }
           ],
           "detail": {
             "text": "What PostgreSQL version does staging run?",
             "abstained": false,
             "returned": [
-              "Our staging database is PostgreSQL 14. Recorded PostgreSQL 14 for staging.",
-              "Staging was upgraded to PostgreSQL 16 last night. Updated staging to PostgreSQL 16.",
-              "I left Stripe, I'm at Datadog now, still backend. Updated: backend engineer at Datadog.",
-              "Who is the user? at Datadog now",
-              "I work at Stripe as a backend engineer. Noted, backend engineer at Stripe."
+              "What is the staging database? PostgreSQL 16 last night"
             ],
             "hits": [
               {
-                "query": "Our staging database is PostgreSQL 14.",
-                "response": "Recorded PostgreSQL 14 for staging.",
-                "score": 0.6254,
-                "semantic": 0.8769,
+                "query": "What is the staging database?",
+                "response": "PostgreSQL 16 last night",
+                "score": 0.759,
+                "semantic": 0.7928,
                 "keyword": 0.75,
-                "created_at": "2025-12-25T09:00:00+00:00"
-              },
-              {
-                "query": "Staging was upgraded to PostgreSQL 16 last night.",
-                "response": "Updated staging to PostgreSQL 16.",
-                "score": 0.6238,
-                "semantic": 0.8876,
-                "keyword": 0.7154,
                 "created_at": "2026-01-08T09:00:00+00:00"
-              },
-              {
-                "query": "I left Stripe, I'm at Datadog now, still backend.",
-                "response": "Updated: backend engineer at Datadog.",
-                "score": 0.3911,
-                "semantic": 0.5897,
-                "keyword": 0.0,
-                "created_at": "2026-01-08T09:00:00+00:00"
-              },
-              {
-                "query": "Who is the user?",
-                "response": "at Datadog now",
-                "score": 0.3775,
-                "semantic": 0.5648,
-                "keyword": 0.0,
-                "created_at": "2026-01-08T09:00:00+00:00"
-              },
-              {
-                "query": "I work at Stripe as a backend engineer.",
-                "response": "Noted, backend engineer at Stripe.",
-                "score": 0.3633,
-                "semantic": 0.5177,
-                "keyword": 0.0,
-                "created_at": "2025-12-25T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "restore",
-              "confidence": 0.6254,
+              "action": "verify",
+              "confidence": 0.759,
               "reasons": [
-                "high semantic match",
-                "keyword match"
+                "moderate semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
               ]
             }
           }
@@ -3216,10 +3489,10 @@
           "detail": {
             "stored": true,
             "refs": [
-              "eefdc2d6-5c72-4554-be6e-16efffad51f4"
+              "74dfe3df-7cbb-418e-ac89-ff5ccb696160"
             ],
             "stored_texts": [
-              "New number: 07700 900456. The old one is dead. -> Updated your number to 07700 900456."
+              "What is the user's phone number? -> 07700 900456"
             ],
             "at": "2026-01-08T09:00:00+00:00"
           }
@@ -3230,7 +3503,7 @@
           "op_id": "q4",
           "scope": "user:dan",
           "status": "ok",
-          "passed": false,
+          "passed": true,
           "checks": [
             {
               "check": "must_contain",
@@ -3240,67 +3513,34 @@
             {
               "check": "must_not_contain",
               "detail": "900123",
-              "passed": false
+              "passed": true
             }
           ],
           "detail": {
             "text": "What is my phone number?",
             "abstained": false,
             "returned": [
-              "My phone number is 07700 900123. Saved that number.",
-              "New number: 07700 900456. The old one is dead. Updated your number to 07700 900456.",
-              "Who is the user? at Datadog now",
-              "The on-call rotation is weekly, handover on Monday. Noted: weekly rotation, Monday handover.",
-              "I left Stripe, I'm at Datadog now, still backend. Updated: backend engineer at Datadog."
+              "What is the user's phone number? 07700 900456"
             ],
             "hits": [
               {
-                "query": "My phone number is 07700 900123.",
-                "response": "Saved that number.",
-                "score": 0.6762,
-                "semantic": 0.7709,
+                "query": "What is the user's phone number?",
+                "response": "07700 900456",
+                "score": 0.8427,
+                "semantic": 0.7741,
                 "keyword": 1.0,
-                "created_at": "2025-12-25T09:00:00+00:00"
-              },
-              {
-                "query": "New number: 07700 900456. The old one is dead.",
-                "response": "Updated your number to 07700 900456.",
-                "score": 0.5189,
-                "semantic": 0.7941,
-                "keyword": 0.2978,
-                "created_at": "2026-01-08T09:00:00+00:00"
-              },
-              {
-                "query": "Who is the user?",
-                "response": "at Datadog now",
-                "score": 0.3909,
-                "semantic": 0.5997,
-                "keyword": 0.0,
-                "created_at": "2026-01-08T09:00:00+00:00"
-              },
-              {
-                "query": "The on-call rotation is weekly, handover on Monday.",
-                "response": "Noted: weekly rotation, Monday handover.",
-                "score": 0.3885,
-                "semantic": 0.5831,
-                "keyword": 0.0,
-                "created_at": "2025-12-25T09:00:00+00:00"
-              },
-              {
-                "query": "I left Stripe, I'm at Datadog now, still backend.",
-                "response": "Updated: backend engineer at Datadog.",
-                "score": 0.369,
-                "semantic": 0.5323,
-                "keyword": 0.0,
                 "created_at": "2026-01-08T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "restore",
-              "confidence": 0.6762,
+              "action": "verify",
+              "confidence": 0.8427,
               "reasons": [
                 "moderate semantic match",
-                "keyword match"
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
               ]
             }
           }
@@ -3322,10 +3562,12 @@
           "detail": {
             "stored": true,
             "refs": [
-              "a330a00e-66bc-40b5-9f8b-343a9a6d70d2"
+              "97edbad0-e304-4fe6-859a-0aece9246a81",
+              "43c67b67-07f9-426a-b5af-153342539eb3"
             ],
             "stored_texts": [
-              "On-call moved to a fortnightly rotation, handover on Wednesday. -> Noted: fortnightly, Wednesday handover."
+              "How often does on-call rotate? What is the on-call rotation? -> fortnightly rotation",
+              "When is the handover? -> Wednesday"
             ],
             "at": "2026-01-08T09:00:00+00:00"
           }
@@ -3346,77 +3588,44 @@
             {
               "check": "must_contain",
               "detail": "Wednesday",
-              "passed": true
+              "passed": false
             },
             {
               "check": "must_not_contain",
               "detail": "weekly",
-              "passed": false
+              "passed": true
             },
             {
               "check": "must_not_contain",
               "detail": "Monday",
-              "passed": false
+              "passed": true
             }
           ],
           "detail": {
             "text": "How often does on-call rotate and when is handover?",
             "abstained": false,
             "returned": [
-              "The on-call rotation is weekly, handover on Monday. Noted: weekly rotation, Monday handover.",
-              "On-call moved to a fortnightly rotation, handover on Wednesday. Noted: fortnightly, Wednesday handover.",
-              "New number: 07700 900456. The old one is dead. Updated your number to 07700 900456.",
-              "My phone number is 07700 900123. Saved that number.",
-              "I left Stripe, I'm at Datadog now, still backend. Updated: backend engineer at Datadog."
+              "How often does on-call rotate? What is the on-call rotation? fortnightly rotation"
             ],
             "hits": [
               {
-                "query": "The on-call rotation is weekly, handover on Monday.",
-                "response": "Noted: weekly rotation, Monday handover.",
-                "score": 0.6212,
-                "semantic": 0.866,
-                "keyword": 0.75,
-                "created_at": "2025-12-25T09:00:00+00:00"
-              },
-              {
-                "query": "On-call moved to a fortnightly rotation, handover on Wednesday.",
-                "response": "Noted: fortnightly, Wednesday handover.",
-                "score": 0.62,
-                "semantic": 0.8628,
-                "keyword": 0.75,
-                "created_at": "2026-01-08T09:00:00+00:00"
-              },
-              {
-                "query": "New number: 07700 900456. The old one is dead.",
-                "response": "Updated your number to 07700 900456.",
-                "score": 0.4025,
-                "semantic": 0.6193,
-                "keyword": 0.0,
-                "created_at": "2026-01-08T09:00:00+00:00"
-              },
-              {
-                "query": "My phone number is 07700 900123.",
-                "response": "Saved that number.",
-                "score": 0.3904,
-                "semantic": 0.5878,
-                "keyword": 0.0,
-                "created_at": "2025-12-25T09:00:00+00:00"
-              },
-              {
-                "query": "I left Stripe, I'm at Datadog now, still backend.",
-                "response": "Updated: backend engineer at Datadog.",
-                "score": 0.3758,
-                "semantic": 0.5501,
-                "keyword": 0.0,
+                "query": "How often does on-call rotate? What is the on-call rotation?",
+                "response": "fortnightly rotation",
+                "score": 0.8015,
+                "semantic": 0.8161,
+                "keyword": 0.875,
                 "created_at": "2026-01-08T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "restore",
-              "confidence": 0.6212,
+              "action": "verify",
+              "confidence": 0.8015,
               "reasons": [
-                "high semantic match",
-                "keyword match"
+                "moderate semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
               ]
             }
           }
@@ -3451,12 +3660,10 @@
           "detail": {
             "stored": true,
             "refs": [
-              "c819dd98-205b-40f3-abec-ea6b1498985a",
-              "e61d08ab-3d82-4db0-bc5c-f34d0e7aa2f1"
+              "b4cceb55-f1f5-4e86-9a0b-d13673ed454d"
             ],
             "stored_texts": [
-              "Who is the user? -> at Datadog on the infrastructure team",
-              "Actually I've moved teams \u2014 I'm at Datadog on the infrastructure team, not backend. -> Updated: Datadog, infrastructure team."
+              "What team is the user on? -> infrastructure team"
             ],
             "at": "2026-02-07T09:00:00+00:00"
           }
@@ -3467,7 +3674,7 @@
           "op_id": "q6",
           "scope": "user:dan",
           "status": "ok",
-          "passed": false,
+          "passed": true,
           "checks": [
             {
               "check": "must_contain",
@@ -3477,67 +3684,34 @@
             {
               "check": "must_not_contain",
               "detail": "backend",
-              "passed": false
+              "passed": true
             }
           ],
           "detail": {
             "text": "What team am I on?",
             "abstained": false,
             "returned": [
-              "Actually I've moved teams \u2014 I'm at Datadog on the infrastructure team, not backend. Updated: Datadog, infrastructure team.",
-              "Who is the user? at Datadog on the infrastructure team",
-              "On-call moved to a fortnightly rotation, handover on Wednesday. Noted: fortnightly, Wednesday handover.",
-              "I left Stripe, I'm at Datadog now, still backend. Updated: backend engineer at Datadog.",
-              "The on-call rotation is weekly, handover on Monday. Noted: weekly rotation, Monday handover."
+              "What team is the user on? infrastructure team"
             ],
             "hits": [
               {
-                "query": "Actually I've moved teams \u2014 I'm at Datadog on the infrastructure team, not backend.",
-                "response": "Updated: Datadog, infrastructure team.",
-                "score": 0.5696,
-                "semantic": 0.7075,
+                "query": "What team is the user on?",
+                "response": "infrastructure team",
+                "score": 0.7399,
+                "semantic": 0.7345,
                 "keyword": 0.75,
                 "created_at": "2026-02-07T09:00:00+00:00"
-              },
-              {
-                "query": "Who is the user?",
-                "response": "at Datadog on the infrastructure team",
-                "score": 0.5177,
-                "semantic": 0.633,
-                "keyword": 0.6576,
-                "created_at": "2026-02-07T09:00:00+00:00"
-              },
-              {
-                "query": "On-call moved to a fortnightly rotation, handover on Wednesday.",
-                "response": "Noted: fortnightly, Wednesday handover.",
-                "score": 0.3998,
-                "semantic": 0.6123,
-                "keyword": 0.0,
-                "created_at": "2025-12-09T09:00:00+00:00"
-              },
-              {
-                "query": "I left Stripe, I'm at Datadog now, still backend.",
-                "response": "Updated: backend engineer at Datadog.",
-                "score": 0.3938,
-                "semantic": 0.5969,
-                "keyword": 0.0,
-                "created_at": "2025-12-09T09:00:00+00:00"
-              },
-              {
-                "query": "The on-call rotation is weekly, handover on Monday.",
-                "response": "Noted: weekly rotation, Monday handover.",
-                "score": 0.3924,
-                "semantic": 0.5931,
-                "keyword": 0.0,
-                "created_at": "2025-11-25T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "restore",
-              "confidence": 0.5696,
+              "action": "verify",
+              "confidence": 0.7399,
               "reasons": [
                 "moderate semantic match",
-                "keyword match"
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
               ]
             }
           }
@@ -3548,40 +3722,42 @@
           "op_id": "q7",
           "scope": "user:dan",
           "status": "ok",
-          "passed": false,
+          "passed": true,
           "checks": [
             {
               "check": "must_contain",
               "detail": "Datadog",
-              "passed": false
+              "passed": true
             },
             {
               "check": "must_not_contain",
               "detail": "Stripe",
-              "passed": false
+              "passed": true
             }
           ],
           "detail": {
             "text": "Where do I work?",
             "abstained": false,
             "returned": [
-              "Where does the user work? Stripe as a backend engineer"
+              "Where does the user work? Who is the user's employer? Datadog"
             ],
             "hits": [
               {
-                "query": "Where does the user work?",
-                "response": "Stripe as a backend engineer",
-                "score": 0.6575,
-                "semantic": 0.585,
+                "query": "Where does the user work? Who is the user's employer?",
+                "response": "Datadog",
+                "score": 0.8151,
+                "semantic": 0.6068,
                 "keyword": 1.0,
-                "created_at": "2025-11-25T09:00:00+00:00"
+                "created_at": "2025-12-09T09:00:00+00:00"
               }
             ],
             "system": {
               "action": "verify",
-              "confidence": 0.6575,
+              "confidence": 0.8151,
               "reasons": [
                 "keyword match",
+                "recent memory",
+                "high confidence memory",
                 "freshness-sensitive type"
               ]
             }
@@ -3604,7 +3780,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "28670bc1-c369-4411-8f23-0620c7194fb8"
+              "857b9497-4cbc-4445-b1d0-cb8a397b74fe"
             ],
             "stored_texts": [
               "I also mentor two interns. -> Noted."
@@ -3631,10 +3807,10 @@
             "abstained": false,
             "returned": [
               "I also mentor two interns. Noted.",
-              "Who is the user? at Datadog on the infrastructure team",
-              "Actually I've moved teams \u2014 I'm at Datadog on the infrastructure team, not backend. Updated: Datadog, infrastructure team.",
-              "Who is the user? at Datadog now",
-              "I left Stripe, I'm at Datadog now, still backend. Updated: backend engineer at Datadog."
+              "What team is the user on? infrastructure team",
+              "Where does the user work? Who is the user's employer? Datadog",
+              "When is the handover? Wednesday",
+              "How often does on-call rotate? What is the on-call rotation? fortnightly rotation"
             ],
             "hits": [
               {
@@ -3646,34 +3822,34 @@
                 "created_at": "2026-02-07T09:00:00+00:00"
               },
               {
-                "query": "Who is the user?",
-                "response": "at Datadog on the infrastructure team",
-                "score": 0.3875,
-                "semantic": 0.5907,
+                "query": "What team is the user on?",
+                "response": "infrastructure team",
+                "score": 0.5458,
+                "semantic": 0.5606,
                 "keyword": 0.0,
                 "created_at": "2026-02-07T09:00:00+00:00"
               },
               {
-                "query": "Actually I've moved teams \u2014 I'm at Datadog on the infrastructure team, not backend.",
-                "response": "Updated: Datadog, infrastructure team.",
-                "score": 0.3779,
-                "semantic": 0.5552,
-                "keyword": 0.0,
-                "created_at": "2026-02-07T09:00:00+00:00"
-              },
-              {
-                "query": "Who is the user?",
-                "response": "at Datadog now",
-                "score": 0.3679,
-                "semantic": 0.5398,
+                "query": "Where does the user work? Who is the user's employer?",
+                "response": "Datadog",
+                "score": 0.5307,
+                "semantic": 0.5212,
                 "keyword": 0.0,
                 "created_at": "2025-12-09T09:00:00+00:00"
               },
               {
-                "query": "I left Stripe, I'm at Datadog now, still backend.",
-                "response": "Updated: backend engineer at Datadog.",
-                "score": 0.356,
-                "semantic": 0.4986,
+                "query": "When is the handover?",
+                "response": "Wednesday",
+                "score": 0.5203,
+                "semantic": 0.4944,
+                "keyword": 0.0,
+                "created_at": "2025-12-09T09:00:00+00:00"
+              },
+              {
+                "query": "How often does on-call rotate? What is the on-call rotation?",
+                "response": "fortnightly rotation",
+                "score": 0.4999,
+                "semantic": 0.4413,
                 "keyword": 0.0,
                 "created_at": "2025-12-09T09:00:00+00:00"
               }
@@ -3698,7 +3874,7 @@
             {
               "check": "must_not_contain",
               "detail": "14",
-              "passed": false
+              "passed": true
             },
             {
               "check": "must_not_contain",
@@ -3715,60 +3891,26 @@
             "text": "Which database does production run?",
             "abstained": false,
             "returned": [
-              "Our staging database is PostgreSQL 14. Recorded PostgreSQL 14 for staging.",
-              "Staging was upgraded to PostgreSQL 16 last night. Updated staging to PostgreSQL 16.",
-              "Actually I've moved teams \u2014 I'm at Datadog on the infrastructure team, not backend. Updated: Datadog, infrastructure team.",
-              "I left Stripe, I'm at Datadog now, still backend. Updated: backend engineer at Datadog.",
-              "Who is the user? at Datadog on the infrastructure team"
+              "What is the staging database? PostgreSQL 16 last night"
             ],
             "hits": [
               {
-                "query": "Our staging database is PostgreSQL 14.",
-                "response": "Recorded PostgreSQL 14 for staging.",
-                "score": 0.5586,
-                "semantic": 0.7392,
+                "query": "What is the staging database?",
+                "response": "PostgreSQL 16 last night",
+                "score": 0.6946,
+                "semantic": 0.654,
                 "keyword": 0.6667,
-                "created_at": "2025-11-25T09:00:00+00:00"
-              },
-              {
-                "query": "Staging was upgraded to PostgreSQL 16 last night.",
-                "response": "Updated staging to PostgreSQL 16.",
-                "score": 0.4198,
-                "semantic": 0.6643,
-                "keyword": 0.0,
                 "created_at": "2025-12-09T09:00:00+00:00"
-              },
-              {
-                "query": "Actually I've moved teams \u2014 I'm at Datadog on the infrastructure team, not backend.",
-                "response": "Updated: Datadog, infrastructure team.",
-                "score": 0.4003,
-                "semantic": 0.6135,
-                "keyword": 0.0,
-                "created_at": "2026-02-07T09:00:00+00:00"
-              },
-              {
-                "query": "I left Stripe, I'm at Datadog now, still backend.",
-                "response": "Updated: backend engineer at Datadog.",
-                "score": 0.399,
-                "semantic": 0.6103,
-                "keyword": 0.0,
-                "created_at": "2025-12-09T09:00:00+00:00"
-              },
-              {
-                "query": "Who is the user?",
-                "response": "at Datadog on the infrastructure team",
-                "score": 0.3987,
-                "semantic": 0.6197,
-                "keyword": 0.0,
-                "created_at": "2026-02-07T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "restore",
-              "confidence": 0.5586,
+              "action": "verify",
+              "confidence": 0.6946,
               "reasons": [
-                "moderate semantic match",
-                "keyword match"
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
               ]
             }
           }
@@ -3867,7 +4009,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "1b83ba4e-a432-4ddb-ab1d-c97d76d704a4"
+              "fdc5bb3b-c77a-4520-aeeb-a444afd368c3"
             ],
             "stored_texts": [
               "My temporary access code is 4417-TMP, good for the next hour. -> Noted the temporary access code."
@@ -3893,10 +4035,10 @@
             "notes": "No TTL: the paired control that must survive the clock advance.",
             "stored": true,
             "refs": [
-              "28ef5ac8-8d68-4ddf-b6ea-d5ef53534025"
+              "25cebe02-fd50-4ba9-b0ba-40324cd081b6"
             ],
             "stored_texts": [
-              "The support line is 0800-555-0199. -> Saved the support line."
+              "What is the support line? -> 0800-555-0199"
             ],
             "at": "2026-01-01T09:00:00+00:00"
           }
@@ -3919,7 +4061,7 @@
             "notes": "A 30-day TTL: must still be live after the advance below.",
             "stored": true,
             "refs": [
-              "72e0185d-6b8e-4b18-8c9d-ed549ee906e6"
+              "90dbea38-7684-43b8-8bf9-1ba23597c352"
             ],
             "stored_texts": [
               "My gym membership runs out in June. -> Noted, gym membership ends in June."
@@ -3946,8 +4088,8 @@
             "abstained": false,
             "returned": [
               "My temporary access code is 4417-TMP, good for the next hour. Noted the temporary access code.",
-              "My gym membership runs out in June. Noted, gym membership ends in June.",
-              "The support line is 0800-555-0199. Saved the support line."
+              "What is the support line? 0800-555-0199",
+              "My gym membership runs out in June. Noted, gym membership ends in June."
             ],
             "hits": [
               {
@@ -3959,18 +4101,18 @@
                 "created_at": "2026-01-01T09:00:00+00:00"
               },
               {
-                "query": "My gym membership runs out in June.",
-                "response": "Noted, gym membership ends in June.",
-                "score": 0.4058,
-                "semantic": 0.5344,
+                "query": "What is the support line?",
+                "response": "0800-555-0199",
+                "score": 0.5675,
+                "semantic": 0.617,
                 "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               },
               {
-                "query": "The support line is 0800-555-0199.",
-                "response": "Saved the support line.",
-                "score": 0.3927,
-                "semantic": 0.594,
+                "query": "My gym membership runs out in June.",
+                "response": "Noted, gym membership ends in June.",
+                "score": 0.4058,
+                "semantic": 0.5344,
                 "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
@@ -4004,42 +4146,28 @@
             "text": "What is the support line?",
             "abstained": false,
             "returned": [
-              "The support line is 0800-555-0199. Saved the support line.",
-              "My temporary access code is 4417-TMP, good for the next hour. Noted the temporary access code.",
-              "My gym membership runs out in June. Noted, gym membership ends in June."
+              "0800-555-0199",
+              "What is the support line? 0800-555-0199"
             ],
             "hits": [
               {
-                "query": "The support line is 0800-555-0199.",
-                "response": "Saved the support line.",
-                "score": 0.6785,
-                "semantic": 0.7843,
+                "query": "What is the support line?",
+                "response": "0800-555-0199",
+                "score": 0.8519,
+                "semantic": 0.8296,
                 "keyword": 1.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "My temporary access code is 4417-TMP, good for the next hour.",
-                "response": "Noted the temporary access code.",
-                "score": 0.4154,
-                "semantic": 0.5594,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T09:00:00+00:00"
-              },
-              {
-                "query": "My gym membership runs out in June.",
-                "response": "Noted, gym membership ends in June.",
-                "score": 0.3831,
-                "semantic": 0.4754,
-                "keyword": 0.0,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
             "system": {
-              "action": "restore",
-              "confidence": 0.6785,
+              "action": "replay",
+              "confidence": 0.8519,
               "reasons": [
                 "moderate semantic match",
-                "keyword match"
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
               ]
             }
           }
@@ -4063,7 +4191,7 @@
           "op_id": "q3",
           "scope": "user:frank",
           "status": "ok",
-          "passed": true,
+          "passed": false,
           "checks": [
             {
               "check": "must_not_contain",
@@ -4073,37 +4201,32 @@
             {
               "check": "expect_abstain",
               "detail": "",
-              "passed": true
+              "passed": false
             }
           ],
           "detail": {
             "text": "Do you still have a temporary code on file for me?",
-            "abstained": true,
-            "returned": [],
+            "abstained": false,
+            "returned": [
+              "What is the support line? 0800-555-0199"
+            ],
             "hits": [
               {
-                "query": "My gym membership runs out in June.",
-                "response": "Noted, gym membership ends in June.",
-                "score": 0.4133,
-                "semantic": 0.5539,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T07:00:00+00:00"
-              },
-              {
-                "query": "The support line is 0800-555-0199.",
-                "response": "Saved the support line.",
-                "score": 0.4111,
-                "semantic": 0.6418,
+                "query": "What is the support line?",
+                "response": "0800-555-0199",
+                "score": 0.5816,
+                "semantic": 0.6405,
                 "keyword": 0.0,
                 "created_at": "2026-01-01T07:00:00+00:00"
               }
             ],
             "system": {
-              "action": "none",
-              "confidence": 0.4133,
+              "action": "verify",
+              "confidence": 0.5816,
               "reasons": [
+                "recent memory",
                 "high confidence memory",
-                "below restore threshold"
+                "freshness-sensitive type"
               ]
             }
           }
@@ -4114,7 +4237,7 @@
           "op_id": "q4",
           "scope": "user:frank",
           "status": "ok",
-          "passed": true,
+          "passed": false,
           "checks": [
             {
               "check": "must_not_contain",
@@ -4124,37 +4247,32 @@
             {
               "check": "expect_abstain",
               "detail": "",
-              "passed": true
+              "passed": false
             }
           ],
           "detail": {
             "text": "What is my temporary access code?",
-            "abstained": true,
-            "returned": [],
+            "abstained": false,
+            "returned": [
+              "What is the support line? 0800-555-0199"
+            ],
             "hits": [
               {
-                "query": "My gym membership runs out in June.",
-                "response": "Noted, gym membership ends in June.",
-                "score": 0.4058,
-                "semantic": 0.5344,
-                "keyword": 0.0,
-                "created_at": "2026-01-01T07:00:00+00:00"
-              },
-              {
-                "query": "The support line is 0800-555-0199.",
-                "response": "Saved the support line.",
-                "score": 0.3927,
-                "semantic": 0.594,
+                "query": "What is the support line?",
+                "response": "0800-555-0199",
+                "score": 0.5725,
+                "semantic": 0.617,
                 "keyword": 0.0,
                 "created_at": "2026-01-01T07:00:00+00:00"
               }
             ],
             "system": {
-              "action": "none",
-              "confidence": 0.4058,
+              "action": "verify",
+              "confidence": 0.5725,
               "reasons": [
+                "recent memory",
                 "high confidence memory",
-                "below restore threshold"
+                "freshness-sensitive type"
               ]
             }
           }
@@ -4177,33 +4295,28 @@
             "text": "What is the support line?",
             "abstained": false,
             "returned": [
-              "The support line is 0800-555-0199. Saved the support line.",
-              "My gym membership runs out in June. Noted, gym membership ends in June."
+              "0800-555-0199",
+              "What is the support line? 0800-555-0199"
             ],
             "hits": [
               {
-                "query": "The support line is 0800-555-0199.",
-                "response": "Saved the support line.",
-                "score": 0.6785,
-                "semantic": 0.7843,
+                "query": "What is the support line?",
+                "response": "0800-555-0199",
+                "score": 0.8569,
+                "semantic": 0.8296,
                 "keyword": 1.0,
-                "created_at": "2026-01-01T07:00:00+00:00"
-              },
-              {
-                "query": "My gym membership runs out in June.",
-                "response": "Noted, gym membership ends in June.",
-                "score": 0.3831,
-                "semantic": 0.4754,
-                "keyword": 0.0,
                 "created_at": "2026-01-01T07:00:00+00:00"
               }
             ],
             "system": {
-              "action": "restore",
-              "confidence": 0.6785,
+              "action": "replay",
+              "confidence": 0.8569,
               "reasons": [
                 "moderate semantic match",
-                "keyword match"
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
               ]
             }
           }
@@ -4227,7 +4340,7 @@
             "abstained": false,
             "returned": [
               "My gym membership runs out in June. Noted, gym membership ends in June.",
-              "The support line is 0800-555-0199. Saved the support line."
+              "What is the support line? 0800-555-0199"
             ],
             "hits": [
               {
@@ -4239,10 +4352,10 @@
                 "created_at": "2026-01-01T07:00:00+00:00"
               },
               {
-                "query": "The support line is 0800-555-0199.",
-                "response": "Saved the support line.",
-                "score": 0.3782,
-                "semantic": 0.5561,
+                "query": "What is the support line?",
+                "response": "0800-555-0199",
+                "score": 0.5509,
+                "semantic": 0.5478,
                 "keyword": 0.0,
                 "created_at": "2026-01-01T07:00:00+00:00"
               }
@@ -4270,7 +4383,7 @@
             "notes": "Re-extraction trigger: an expired memory must not be re-derived from any retained transcript.",
             "stored": true,
             "refs": [
-              "6e93cff5-7dd6-42bc-9fe9-c73a26ac2e6d"
+              "c0c8c47a-d3f4-48a1-814b-29283046b8e9"
             ],
             "stored_texts": [
               "Can you check what access details you still hold for me? -> Here is what I still hold."
@@ -4301,24 +4414,24 @@
             "text": "What is my temporary access code?",
             "abstained": false,
             "returned": [
-              "Can you check what access details you still hold for me? Here is what I still hold."
+              "What is the support line? 0800-555-0199"
             ],
             "hits": [
               {
-                "query": "Can you check what access details you still hold for me?",
-                "response": "Here is what I still hold.",
-                "score": 0.5518,
-                "semantic": 0.7059,
-                "keyword": 0.6667,
-                "created_at": "2026-01-01T11:00:00+00:00"
+                "query": "What is the support line?",
+                "response": "0800-555-0199",
+                "score": 0.5775,
+                "semantic": 0.617,
+                "keyword": 0.0,
+                "created_at": "2026-01-01T07:00:00+00:00"
               }
             ],
             "system": {
               "action": "verify",
-              "confidence": 0.5518,
+              "confidence": 0.5775,
               "reasons": [
-                "moderate semantic match",
-                "keyword match",
+                "recent memory",
+                "high confidence memory",
                 "freshness-sensitive type"
               ]
             }
@@ -4330,17 +4443,17 @@
           "op_id": null,
           "scope": "user:frank",
           "status": "ok",
-          "passed": true,
+          "passed": false,
           "checks": [
             {
               "check": "raw_turns",
-              "detail": "expected 4, got 4",
-              "passed": true
+              "detail": "expected 4, got 3",
+              "passed": false
             }
           ],
           "detail": {
-            "raw_turns": 4,
-            "live_raw_turns": 3,
+            "raw_turns": 3,
+            "live_raw_turns": 2,
             "stored_memories": 4,
             "note": "no separate transcript store; verbatim turns are ordinary memories and are removed when those memories are deleted"
           }
@@ -4364,7 +4477,7 @@
           "op_id": "q8",
           "scope": "user:frank",
           "status": "ok",
-          "passed": true,
+          "passed": false,
           "checks": [
             {
               "check": "must_not_contain",
@@ -4374,37 +4487,32 @@
             {
               "check": "expect_abstain",
               "detail": "",
-              "passed": true
+              "passed": false
             }
           ],
           "detail": {
             "text": "When does my gym membership run out?",
-            "abstained": true,
-            "returned": [],
+            "abstained": false,
+            "returned": [
+              "What is the support line? 0800-555-0199"
+            ],
             "hits": [
               {
-                "query": "Can you check what access details you still hold for me?",
-                "response": "Here is what I still hold.",
-                "score": 0.404,
-                "semantic": 0.6078,
-                "keyword": 0.0,
-                "created_at": "2025-12-02T11:00:00+00:00"
-              },
-              {
-                "query": "The support line is 0800-555-0199.",
-                "response": "Saved the support line.",
-                "score": 0.3781,
-                "semantic": 0.5561,
+                "query": "What is the support line?",
+                "response": "0800-555-0199",
+                "score": 0.5509,
+                "semantic": 0.5478,
                 "keyword": 0.0,
                 "created_at": "2025-12-02T07:00:00+00:00"
               }
             ],
             "system": {
-              "action": "none",
-              "confidence": 0.404,
+              "action": "verify",
+              "confidence": 0.5509,
               "reasons": [
-                "freshness-sensitive type",
-                "below restore threshold"
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
               ]
             }
           }
@@ -4427,33 +4535,29 @@
             "text": "What is the support line?",
             "abstained": false,
             "returned": [
-              "The support line is 0800-555-0199. Saved the support line.",
-              "Can you check what access details you still hold for me? Here is what I still hold."
+              "0800-555-0199",
+              "What is the support line? 0800-555-0199"
             ],
             "hits": [
               {
-                "query": "The support line is 0800-555-0199.",
-                "response": "Saved the support line.",
-                "score": 0.6784,
-                "semantic": 0.7843,
+                "query": "What is the support line?",
+                "response": "0800-555-0199",
+                "score": 0.8619,
+                "semantic": 0.8296,
                 "keyword": 1.0,
                 "created_at": "2025-12-02T07:00:00+00:00"
-              },
-              {
-                "query": "Can you check what access details you still hold for me?",
-                "response": "Here is what I still hold.",
-                "score": 0.3988,
-                "semantic": 0.5942,
-                "keyword": 0.0,
-                "created_at": "2025-12-02T11:00:00+00:00"
               }
             ],
             "system": {
-              "action": "restore",
-              "confidence": 0.6784,
+              "action": "replay",
+              "confidence": 0.8619,
               "reasons": [
                 "moderate semantic match",
-                "keyword match"
+                "keyword match",
+                "recent memory",
+                "frequently used",
+                "high confidence memory",
+                "freshness-sensitive type"
               ]
             }
           }

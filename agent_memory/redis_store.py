@@ -104,6 +104,7 @@ class RedisMemoryStore(MemoryStore):
         include_archived: bool = False,
         include_expired: bool = False,
         memory_type: MemoryType | None = None,
+        include_superseded: bool = False,
     ) -> list[MemoryEntry]:
         if scopes:
             raw_ids: set[str] = set()
@@ -122,6 +123,8 @@ class RedisMemoryStore(MemoryStore):
                 continue
             if not include_expired and entry.is_expired:
                 continue
+            if not include_superseded and not entry.is_current:
+                continue
             if memory_type and entry.type != memory_type:
                 continue
             entries.append(entry)
@@ -137,6 +140,7 @@ class RedisMemoryStore(MemoryStore):
         scopes: list[MemoryScope] | None = None,
         include_archived: bool = False,
         include_expired: bool = False,
+        include_superseded: bool = False,
     ) -> list[tuple[MemoryEntry, float]]:
         # Redis has no native vector index here; falls back to keyword search.
         # Swap in a real embedder + Redis VSS for true semantic search.
@@ -146,6 +150,7 @@ class RedisMemoryStore(MemoryStore):
             scopes=scopes,
             include_archived=include_archived,
             include_expired=include_expired,
+            include_superseded=include_superseded,
         )
 
     def keyword_search(
@@ -156,12 +161,14 @@ class RedisMemoryStore(MemoryStore):
         scopes: list[MemoryScope] | None = None,
         include_archived: bool = False,
         include_expired: bool = False,
+        include_superseded: bool = False,
     ) -> list[tuple[MemoryEntry, float]]:
         entries = self.list_all(
             limit=10_000,
             scopes=scopes,
             include_archived=include_archived,
             include_expired=include_expired,
+            include_superseded=include_superseded,
         )
         if not entries:
             return []
@@ -169,7 +176,8 @@ class RedisMemoryStore(MemoryStore):
         return bm25_scores(query, entries, documents, top_k)
 
     def stats(self) -> dict[str, Any]:
-        entries = self.list_all(limit=1_000_000, include_archived=True, include_expired=True)
+        entries = self.list_all(limit=1_000_000, include_archived=True, include_expired=True,
+                                include_superseded=True)
         by_state: dict[str, int] = {}
         by_type: dict[str, int] = {}
         total_access = 0
@@ -207,6 +215,12 @@ class RedisMemoryStore(MemoryStore):
                 entry.last_accessed_at.isoformat() if entry.last_accessed_at else None
             ),
             "expires_at": entry.expires_at.isoformat() if entry.expires_at else None,
+            "valid_from": entry.valid_from.isoformat() if entry.valid_from else None,
+            "valid_until": entry.valid_until.isoformat() if entry.valid_until else None,
+            "supersedes": entry.supersedes,
+            "superseded_by": entry.superseded_by,
+            "source": entry.source,
+            "supersede_reason": entry.supersede_reason,
         }
 
     @staticmethod
@@ -231,4 +245,12 @@ class RedisMemoryStore(MemoryStore):
             updated_at=datetime.fromisoformat(data["updated_at"]),
             last_accessed_at=datetime.fromisoformat(last_accessed) if last_accessed else None,
             expires_at=datetime.fromisoformat(expires_at) if expires_at else None,
+            valid_from=(datetime.fromisoformat(data["valid_from"])
+                        if data.get("valid_from") else None),
+            valid_until=(datetime.fromisoformat(data["valid_until"])
+                         if data.get("valid_until") else None),
+            supersedes=data.get("supersedes"),
+            superseded_by=data.get("superseded_by"),
+            source=data.get("source"),
+            supersede_reason=data.get("supersede_reason"),
         )

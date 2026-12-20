@@ -17,9 +17,10 @@ silently excluded.
 | `agent_memory.semantic.json` (+ `.raw.json`) | hybrid fastembed `bge-small-en-v1.5`, gate 0.70 | yes |
 | `agent_memory.semantic-gate045.json` (+ `.raw.json`) | hybrid, gate 0.45 | yes |
 
-All three: every scored battery passed the negative control (4/4 caught),
-coverage 1.0 on scored batteries, `point_in_time` reported `unsupported`
-(15/15 planned ops in the unsupported bucket, coverage `null`).
+All three: every battery is scored (no unsupported ops — `point_in_time`
+became scored when the SDK gained validity intervals and an `as_of` read
+path), every battery passed the negative control (4/4 caught), and
+coverage is 1.0.
 
 ## Protocol labels and workload accounting
 
@@ -33,7 +34,7 @@ is identical across the three configs:
 
 | Planned ops | Executed | Unsupported | Timed out | Failed | Unevaluable | Coverage (supported) |
 |---|---|---|---|---|---|---|
-| 114 | 99 | 15 (all of `point_in_time`) | 0 | 0 | 0 | 1.0 |
+| 114 | 114 | 0 | 0 | 0 | 0 | 1.0 |
 
 Quality metrics in `REPORT.md` and the artifacts cover completed checks
 only. Do not compare them against pre-1.1 runs without this coverage

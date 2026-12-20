@@ -176,6 +176,26 @@ class MemoryView:
             return None
         return entry
 
+    def history(self, memory_id: str) -> builtins.list[MemoryEntry]:
+        """Supersede chain for *memory_id*, limited to what this view sees."""
+        if self.get(memory_id) is None:
+            return []
+        return [e for e in self.memory.history(memory_id) if self.visible(e)]
+
+    def supersede(
+        self, memory_id: str, query: str, response: str, **kwargs: Any
+    ) -> MemoryEntry:
+        """Replace an owned memory's value, closing its validity interval."""
+        entry = self.get(memory_id)
+        if entry is None or not self.owns(entry):
+            raise ValueError(
+                "supersede target is not owned by this view; refusing"
+            )
+        metadata = self._stamp_metadata(kwargs.pop("metadata", None))
+        return self.memory.remember(
+            query, response, metadata=metadata, supersedes=memory_id, **kwargs
+        )
+
     # -- deletes -----------------------------------------------------------
 
     def forget(self, memory_id: str) -> bool:

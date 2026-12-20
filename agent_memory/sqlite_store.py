@@ -223,15 +223,34 @@ class SqliteMemoryStore(MemoryStore):
                     access_count INTEGER NOT NULL DEFAULT 0,
                     created_at TEXT NOT NULL,
                     updated_at TEXT NOT NULL,
-                    expires_at TEXT
+                    expires_at TEXT,
+                    valid_from TEXT,
+                    valid_until TEXT,
+                    supersedes TEXT,
+                    superseded_by TEXT,
+                    source TEXT,
+                    supersede_reason TEXT
                 )
             """)
+            # Databases created before validity intervals lack the columns
+            # above; add them in place. Existing rows get NULLs, which the
+            # model reads as "current from created_at" — no backfill needed.
+            existing = {
+                row[1] for row in conn.execute("PRAGMA table_info(memories)")
+            }
+            for column in (
+                "valid_from", "valid_until", "supersedes",
+                "superseded_by", "source", "supersede_reason",
+            ):
+                if column not in existing:
+                    conn.execute(f"ALTER TABLE memories ADD COLUMN {column} TEXT")
             for index_sql in (
                 "CREATE INDEX IF NOT EXISTS idx_memories_scope ON memories(scope)",
                 "CREATE INDEX IF NOT EXISTS idx_memories_type ON memories(type)",
                 "CREATE INDEX IF NOT EXISTS idx_memories_archived ON memories(archived)",
                 "CREATE INDEX IF NOT EXISTS idx_memories_state ON memories(state)",
                 "CREATE INDEX IF NOT EXISTS idx_memories_expires_at ON memories(expires_at)",
+                "CREATE INDEX IF NOT EXISTS idx_memories_valid_until ON memories(valid_until)",
             ):
                 conn.execute(index_sql)
             self._init_fts(conn)
@@ -372,8 +391,10 @@ class SqliteMemoryStore(MemoryStore):
                 INSERT INTO memories (
                     id, query, response, content, type, scope, metadata, tags,
                     confidence, requires_verification, archived, state, access_count,
-                    created_at, updated_at, expires_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    created_at, updated_at, expires_at,
+                    valid_from, valid_until, supersedes, superseded_by,
+                    source, supersede_reason
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(id) DO UPDATE SET
                     query = excluded.query,
                     response = excluded.response,
@@ -389,7 +410,13 @@ class SqliteMemoryStore(MemoryStore):
                     access_count = excluded.access_count,
                     created_at = excluded.created_at,
                     updated_at = excluded.updated_at,
-                    expires_at = excluded.expires_at
+                    expires_at = excluded.expires_at,
+                    valid_from = excluded.valid_from,
+                    valid_until = excluded.valid_until,
+                    supersedes = excluded.supersedes,
+                    superseded_by = excluded.superseded_by,
+                    source = excluded.source,
+                    supersede_reason = excluded.supersede_reason
                 """,
                 (
                     entry.id,
@@ -408,6 +435,12 @@ class SqliteMemoryStore(MemoryStore):
                     entry.created_at.isoformat(),
                     entry.updated_at.isoformat(),
                     entry.expires_at.isoformat() if entry.expires_at else None,
+                    entry.valid_from.isoformat() if entry.valid_from else None,
+                    entry.valid_until.isoformat() if entry.valid_until else None,
+                    entry.supersedes,
+                    entry.superseded_by,
+                    entry.source,
+                    entry.supersede_reason,
                 ),
             )
             rowid = conn.execute(
@@ -522,6 +555,7 @@ class SqliteMemoryStore(MemoryStore):
         include_expired: bool,
         memory_type: MemoryType | None = None,
         table_alias: str = "",
+        include_superseded: bool = False,
     ) -> tuple[list[str], list[Any]]:
         prefix = f"{table_alias}." if table_alias else ""
         where_clauses: list[str] = []
@@ -541,6 +575,14 @@ class SqliteMemoryStore(MemoryStore):
                 f"({prefix}expires_at IS NULL OR {prefix}expires_at > ?))"
             )
             params.append(datetime.now(timezone.utc).isoformat())
+        if not include_superseded:
+            # Superseded rows are history: kept for as_of reads, never
+            # served as current state. A future valid_until is a scheduled
+            # end, so the row is still current until that moment.
+            where_clauses.append(
+                f"({prefix}valid_until IS NULL OR {prefix}valid_until > ?)"
+            )
+            params.append(datetime.now(timezone.utc).isoformat())
         return where_clauses, params
 
     def list_all(
@@ -552,12 +594,14 @@ class SqliteMemoryStore(MemoryStore):
         include_archived: bool = False,
         include_expired: bool = False,
         memory_type: MemoryType | None = None,
+        include_superseded: bool = False,
     ) -> list[MemoryEntry]:
         where_clauses, params = self._build_filters(
             scopes=scopes,
             include_archived=include_archived,
             include_expired=include_expired,
             memory_type=memory_type,
+            include_superseded=include_superseded,
         )
         where_sql = "WHERE " + " AND ".join(where_clauses) if where_clauses else ""
         params.extend([limit, offset])
@@ -585,6 +629,7 @@ class SqliteMemoryStore(MemoryStore):
         scopes: list[MemoryScope] | None = None,
         include_archived: bool = False,
         include_expired: bool = False,
+        include_superseded: bool = False,
     ) -> list[tuple[MemoryEntry, float]]:
         if self._vec_enabled:
             return self._vector_search(
@@ -593,6 +638,7 @@ class SqliteMemoryStore(MemoryStore):
                 scopes=scopes,
                 include_archived=include_archived,
                 include_expired=include_expired,
+                include_superseded=include_superseded,
             )
         # Without embeddings, "semantic" search is lexical (BM25 scaled by
         # query-term coverage). Install agent-memory-sdk[semantic] or use the
@@ -603,6 +649,7 @@ class SqliteMemoryStore(MemoryStore):
             scopes=scopes,
             include_archived=include_archived,
             include_expired=include_expired,
+            include_superseded=include_superseded,
         )
 
     def keyword_search(
@@ -613,6 +660,7 @@ class SqliteMemoryStore(MemoryStore):
         scopes: list[MemoryScope] | None = None,
         include_archived: bool = False,
         include_expired: bool = False,
+        include_superseded: bool = False,
     ) -> list[tuple[MemoryEntry, float]]:
         if not self._fts_enabled:
             return self._python_keyword_search(
@@ -621,6 +669,7 @@ class SqliteMemoryStore(MemoryStore):
                 scopes=scopes,
                 include_archived=include_archived,
                 include_expired=include_expired,
+                include_superseded=include_superseded,
             )
 
         # ── Bloom filter NONE fast-path ───────────────────────────────────────
@@ -642,6 +691,7 @@ class SqliteMemoryStore(MemoryStore):
             scopes=scopes,
             include_archived=include_archived,
             include_expired=include_expired,
+            include_superseded=include_superseded,
             table_alias="m",
         )
         filter_sql = (" AND " + " AND ".join(where_clauses)) if where_clauses else ""
@@ -694,12 +744,14 @@ class SqliteMemoryStore(MemoryStore):
         scopes: list[MemoryScope] | None,
         include_archived: bool,
         include_expired: bool,
+        include_superseded: bool = False,
     ) -> list[tuple[MemoryEntry, float]]:
         entries = self.list_all(
             limit=10_000,
             scopes=scopes,
             include_archived=include_archived,
             include_expired=include_expired,
+            include_superseded=include_superseded,
         )
         if not entries:
             return []
@@ -714,6 +766,7 @@ class SqliteMemoryStore(MemoryStore):
         scopes: list[MemoryScope] | None,
         include_archived: bool,
         include_expired: bool,
+        include_superseded: bool = False,
     ) -> list[tuple[MemoryEntry, float]]:
         import sqlite_vec
 
@@ -740,6 +793,7 @@ class SqliteMemoryStore(MemoryStore):
                     scopes=scopes,
                     include_archived=include_archived,
                     include_expired=include_expired,
+                    include_superseded=include_superseded,
                 )
                 filter_sql = (" AND " + " AND ".join(where_clauses)) if where_clauses else ""
                 rows = conn.execute(
@@ -796,11 +850,12 @@ class SqliteMemoryStore(MemoryStore):
                     WHEN archived = 1 THEN 'archived'
                     WHEN state = 'expired'
                          OR (expires_at IS NOT NULL AND expires_at <= ?) THEN 'expired'
+                    WHEN valid_until IS NOT NULL AND valid_until <= ? THEN 'superseded'
                     ELSE 'active'
                 END AS effective_state, COUNT(*)
                 FROM memories GROUP BY effective_state
                 """,
-                (now,),
+                (now, now),
             ).fetchall()
             type_rows = conn.execute(
                 "SELECT type, COUNT(*) FROM memories GROUP BY type"
@@ -862,4 +917,10 @@ class SqliteMemoryStore(MemoryStore):
             created_at=datetime.fromisoformat(row["created_at"]),
             updated_at=datetime.fromisoformat(row["updated_at"]),
             expires_at=datetime.fromisoformat(row["expires_at"]) if row["expires_at"] else None,
+            valid_from=datetime.fromisoformat(row["valid_from"]) if row["valid_from"] else None,
+            valid_until=datetime.fromisoformat(row["valid_until"]) if row["valid_until"] else None,
+            supersedes=row["supersedes"],
+            superseded_by=row["superseded_by"],
+            source=row["source"],
+            supersede_reason=row["supersede_reason"],
         )

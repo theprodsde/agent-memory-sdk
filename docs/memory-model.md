@@ -20,7 +20,12 @@ Every stored experience is a `MemoryEntry` — a structured record of a question
 | `created_at` | `datetime` | Immutable — set once at store time |
 | `updated_at` | `datetime` | Set on content edits (not on access) |
 | `expires_at` | `datetime \| None` | TTL expiry; `None` = never expires |
-| `state` | `MemoryState` | Derived: ACTIVE / ARCHIVED / EXPIRED |
+| `valid_from` | `datetime \| None` | Start of the validity interval; `None` = from `created_at` |
+| `valid_until` | `datetime \| None` | End of the validity interval; `None` = still current |
+| `supersedes` / `superseded_by` | `str \| None` | Supersede edge to the previous / next value of the same attribute |
+| `source` | `str \| None` | Write-time provenance (`user`, `tool`, `document`, …) |
+| `supersede_reason` | `str \| None` | Why this entry replaced its predecessor |
+| `state` | `MemoryState` | Derived: ACTIVE / ARCHIVED / EXPIRED / SUPERSEDED |
 
 ---
 
@@ -163,6 +168,7 @@ State is derived from the entry's fields — it is not set directly.
 | `ACTIVE` | Not archived, not expired | Returned by search and listing |
 | `ARCHIVED` | `archived=True` | Hidden from search; retrievable with `include_archived=True` |
 | `EXPIRED` | `expires_at` in the past | Hidden by default; removed by `cleanup(delete=True)` |
+| `SUPERSEDED` | `valid_until` in the past | Kept as history; hidden from current-state reads, returned by `as_of` reads for its epoch and by `list(include_superseded=True)` |
 | `DELETED` | Hard-deleted from store | No longer exists |
 
 ```python
@@ -177,6 +183,39 @@ memory.cleanup(delete=True)
 ```
 
 ---
+
+## Validity intervals and supersession
+
+A fact that changes should not leave both values competing as "current".
+Each entry carries a validity interval `[valid_from, valid_until)`; when a
+new value supersedes an old one, the old interval is closed at the new
+value's start and the two are linked (`supersedes` / `superseded_by`), with
+`source` and `supersede_reason` recorded as provenance. History is kept,
+not deleted:
+
+```python
+old = memory.remember("deploy target", "eu-west-1", source="user")
+new = memory.supersede(old.id, "deploy target", "eu-central-1",
+                       source="user", supersede_reason="capacity")
+memory.history(new.id)          # [eu-west-1 entry, eu-central-1 entry]
+memory.resolve("deploy target?")                       # eu-central-1 only
+memory.resolve("deploy target?", as_of=some_past_time) # the value valid then
+```
+
+Conversational writes do this automatically for recognisable attribute
+assertions: `from_conversation("Change of plan, deploy target is
+eu-central-1.", ...)` closes the prior `deploy target` value. Re-quotes,
+recaps, and tool echoes assert nothing as current and store nothing on the
+extraction path — recency of the message is not recency of the fact. Use
+`remember()` to archive such text explicitly, and
+`remember(..., supersedes=<id>)` when you know exactly which fact changed.
+Superseding an unknown id, or one owned by another tenant scope, raises
+`ValueError` before anything is stored.
+
+Databases created before validity intervals are migrated in place on open
+(SQLite/Postgres columns added; existing rows read as current from
+`created_at`). `list()` excludes superseded entries by default;
+`forget_where()` includes them, so deletion removes history too.
 
 ## Confidence and decay
 

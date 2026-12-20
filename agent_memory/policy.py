@@ -132,6 +132,14 @@ class DefaultPolicy(DecisionPolicy):
             0.7 * keyword + 0.3 * semantic,
         )
         recency = self._recency_score(entry.updated_at, now=now)
+        if (entry.metadata or {}).get("attribute") and entry.valid_at(
+            now or datetime.now(timezone.utc)
+        ):
+            # Recency decay proxies staleness risk. An attribute fact with
+            # an open validity interval carries explicit temporal state
+            # instead: it is current until superseded, however long ago it
+            # was asserted, so age must not decay it below the gate.
+            recency = 1.0
         usage = min(entry.access_count, self.usage_cap) / self.usage_cap
         confidence = entry.confidence
         # Graph importance (normalized [0,1] PageRank).  When graph_weight > 0

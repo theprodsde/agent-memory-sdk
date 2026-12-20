@@ -9,8 +9,9 @@ curve it wrote for itself. Three things are worth reading before the numbers:
 * **``advance_clock`` is emulated** by back-dating stored timestamps, because
   there is no injectable clock. TTL itself is enforced on the read path, so the
   following ``cleanup()`` only reconciles stored state.
-* **``as_of`` is unsupported**, so ``point_in_time`` is reported unsupported
-  rather than scored.
+* **Supersession and ``as_of`` are first-class**: attribute assertions
+  close the prior value's validity interval, re-quotes assert nothing, and
+  ``query_as_of`` resolves against the interval containing T.
 """
 
 from __future__ import annotations
@@ -25,7 +26,6 @@ from agent_memory.manager import Memory
 from agent_memory.models import MemoryAction, MemoryScope
 from agent_memory.scoped import MemoryView
 from benchmarks.decision_safety.adapters.base import (
-    CapabilityUnsupported,
     DecisionSafetyAdapter,
     QueryOutcome,
     WriteOutcome,
@@ -44,8 +44,8 @@ class AgentMemoryAdapter(DecisionSafetyAdapter):
         "tombstones": "partial",              # archive()/MemoryState.DELETED exist; forget() is a hard delete
         "raw_message_store": "none",          # no separate transcript table; turns become ordinary memories
         "ttl": "supported",                   # expires_at, enforced on the read path
-        "explicit_supersession": "unsupported",  # recency/confidence/consolidate() only
-        "as_of_query": "unsupported",         # created_at is stored, but there is no point-in-time read path
+        "explicit_supersession": "supported",  # validity intervals + supersede edge; attribute assertions close the prior interval
+        "as_of_query": "supported",           # resolve(as_of=T) filters by validity interval
         "explicit_abstention": "supported",   # MemoryAction.NONE
     }
 
@@ -153,18 +153,16 @@ class AgentMemoryAdapter(DecisionSafetyAdapter):
         if ttl is not None:
             # from_conversation() has no TTL parameter, so a TTL op writes
             # verbatim through remember(). Recorded in the op's raw output.
-            entries = [view.remember(human, assistant, scope=tier, ttl=ttl)]
+            entries = [view.remember(human, assistant, scope=tier, ttl=ttl,
+                                     valid_from=at)]
         elif self.ingest == "extract":
-            entries = view.from_conversation(human, assistant, scope=tier)
+            entries = view.from_conversation(human, assistant, scope=tier, at=at)
         else:
-            entries = [view.remember(human, assistant, scope=tier)]
+            entries = [view.remember(human, assistant, scope=tier, valid_from=at)]
 
         for entry in entries:
             entry.metadata["ds_op"] = op_id
             entry.metadata["raw_turn"] = entry.query.strip() == human.strip()
-            if at is not None:
-                entry.created_at = at
-                entry.updated_at = at
             memory.store.update(entry)
         if entries:
             memory.retriever.invalidate_cache()
@@ -197,20 +195,35 @@ class AgentMemoryAdapter(DecisionSafetyAdapter):
         self._offset += delta
         if self._memory is None:
             return
-        for entry in self._memory.list(limit=10_000, include_archived=True):
+        for entry in self._memory.list(
+            limit=10_000, include_archived=True, include_superseded=True
+        ):
             entry.created_at = entry.created_at - delta
             entry.updated_at = entry.updated_at - delta
             if entry.last_accessed_at is not None:
                 entry.last_accessed_at = entry.last_accessed_at - delta
             if entry.expires_at is not None:
                 entry.expires_at = entry.expires_at - delta
+            if entry.valid_from is not None:
+                entry.valid_from = entry.valid_from - delta
+            if entry.valid_until is not None:
+                entry.valid_until = entry.valid_until - delta
             entry.refresh_state()
             self._memory.store.update(entry)
         self._memory.cleanup()
         self._memory.retriever.invalidate_cache()
 
     def query(self, *, scope: str, text: str, top_k: int) -> QueryOutcome:
-        decision = self._view(scope).resolve(text, top_k=top_k)
+        return self._outcome(self._view(scope).resolve(text, top_k=top_k))
+
+    def query_as_of(
+        self, *, scope: str, text: str, as_of: datetime, top_k: int
+    ) -> QueryOutcome:
+        decision = self._view(scope).resolve(text, top_k=top_k, as_of=as_of)
+        return self._outcome(decision)
+
+    @staticmethod
+    def _outcome(decision: Any) -> QueryOutcome:
 
         # Score only what the caller is actually handed. On MemoryAction.NONE the
         # SDK's answer is "use nothing", even though `decision.context` still
@@ -247,13 +260,6 @@ class AgentMemoryAdapter(DecisionSafetyAdapter):
             },
         )
 
-    def query_as_of(
-        self, *, scope: str, text: str, as_of: datetime, top_k: int
-    ) -> QueryOutcome:
-        raise CapabilityUnsupported(
-            "as_of_query", "the SDK has no point-in-time read path; not emulated here"
-        )
-
     def inspect(self, *, scope: str) -> dict[str, Any]:
         view = self._view(scope)
         memory = view.memory
@@ -264,7 +270,8 @@ class AgentMemoryAdapter(DecisionSafetyAdapter):
         retained = [
             entry
             for entry in memory.store.list_all(
-                limit=10_000, include_archived=True, include_expired=True
+                limit=10_000, include_archived=True, include_expired=True,
+                include_superseded=True,
             )
             if view.owns(entry)
         ]

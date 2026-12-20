@@ -85,9 +85,26 @@ class PostgresMemoryStore(MemoryStore):
                         updated_at TIMESTAMPTZ NOT NULL,
                         last_accessed_at TIMESTAMPTZ,
                         expires_at TIMESTAMPTZ,
+                        valid_from TIMESTAMPTZ,
+                        valid_until TIMESTAMPTZ,
+                        supersedes TEXT,
+                        superseded_by TEXT,
+                        source TEXT,
+                        supersede_reason TEXT,
                         search_vector TSVECTOR
                     )
                 """)
+                # Tables created before validity intervals: add columns in
+                # place; NULLs read as "current from created_at".
+                for column, ddl in (
+                    ("valid_from", "TIMESTAMPTZ"), ("valid_until", "TIMESTAMPTZ"),
+                    ("supersedes", "TEXT"), ("superseded_by", "TEXT"),
+                    ("source", "TEXT"), ("supersede_reason", "TEXT"),
+                ):
+                    cur.execute(
+                        f"ALTER TABLE {self._table} "
+                        f"ADD COLUMN IF NOT EXISTS {column} {ddl}"
+                    )
                 for sql in (
                     f"CREATE INDEX IF NOT EXISTS idx_{self._table}_scope ON {self._table}(scope)",
                     f"CREATE INDEX IF NOT EXISTS idx_{self._table}_type ON {self._table}(type)",
@@ -175,11 +192,14 @@ class PostgresMemoryStore(MemoryStore):
                     INSERT INTO {self._table} (
                         id, query, response, content, type, scope, metadata, tags,
                         confidence, requires_verification, archived, state, access_count,
-                        created_at, updated_at, last_accessed_at, expires_at, search_vector
+                        created_at, updated_at, last_accessed_at, expires_at,
+                        valid_from, valid_until, supersedes, superseded_by,
+                        source, supersede_reason, search_vector
                     ) VALUES (
                         %s, %s, %s, %s, %s, %s, %s::jsonb, %s::jsonb,
                         %s, %s, %s, %s, %s,
-                        %s, %s, %s, %s, to_tsvector('english', %s)
+                        %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                        to_tsvector('english', %s)
                     )
                     ON CONFLICT (id) DO UPDATE SET
                         query = EXCLUDED.query,
@@ -198,6 +218,12 @@ class PostgresMemoryStore(MemoryStore):
                         updated_at = EXCLUDED.updated_at,
                         last_accessed_at = EXCLUDED.last_accessed_at,
                         expires_at = EXCLUDED.expires_at,
+                        valid_from = EXCLUDED.valid_from,
+                        valid_until = EXCLUDED.valid_until,
+                        supersedes = EXCLUDED.supersedes,
+                        superseded_by = EXCLUDED.superseded_by,
+                        source = EXCLUDED.source,
+                        supersede_reason = EXCLUDED.supersede_reason,
                         search_vector = EXCLUDED.search_vector
                     """,
                     (
@@ -218,6 +244,12 @@ class PostgresMemoryStore(MemoryStore):
                         entry.updated_at,
                         entry.last_accessed_at,
                         entry.expires_at,
+                        entry.valid_from,
+                        entry.valid_until,
+                        entry.supersedes,
+                        entry.superseded_by,
+                        entry.source,
+                        entry.supersede_reason,
                         search_text,
                     ),
                 )
@@ -271,12 +303,14 @@ class PostgresMemoryStore(MemoryStore):
         include_archived: bool = False,
         include_expired: bool = False,
         memory_type: MemoryType | None = None,
+        include_superseded: bool = False,
     ) -> list[MemoryEntry]:
         where_clauses, params = self._build_filters(
             scopes=scopes,
             include_archived=include_archived,
             include_expired=include_expired,
             memory_type=memory_type,
+            include_superseded=include_superseded,
         )
         where_sql = "WHERE " + " AND ".join(where_clauses) if where_clauses else ""
         params.extend([limit, offset])
@@ -301,6 +335,7 @@ class PostgresMemoryStore(MemoryStore):
         scopes: list[MemoryScope] | None = None,
         include_archived: bool = False,
         include_expired: bool = False,
+        include_superseded: bool = False,
     ) -> list[tuple[MemoryEntry, float]]:
         if self._vec_enabled and self._embedder is not None:
             return self._vector_search(
@@ -309,6 +344,7 @@ class PostgresMemoryStore(MemoryStore):
                 scopes=scopes,
                 include_archived=include_archived,
                 include_expired=include_expired,
+                include_superseded=include_superseded,
             )
         return self.keyword_search(
             query,
@@ -326,6 +362,7 @@ class PostgresMemoryStore(MemoryStore):
         scopes: list[MemoryScope] | None = None,
         include_archived: bool = False,
         include_expired: bool = False,
+        include_superseded: bool = False,
     ) -> list[tuple[MemoryEntry, float]]:
         if not query.strip():
             return []
@@ -334,6 +371,7 @@ class PostgresMemoryStore(MemoryStore):
             scopes=scopes,
             include_archived=include_archived,
             include_expired=include_expired,
+            include_superseded=include_superseded,
         )
         where_clauses.append("search_vector @@ plainto_tsquery('english', %s)")
         params.append(query)
@@ -385,6 +423,7 @@ class PostgresMemoryStore(MemoryStore):
         scopes: list[MemoryScope] | None,
         include_archived: bool,
         include_expired: bool,
+        include_superseded: bool = False,
     ) -> list[tuple[MemoryEntry, float]]:
         assert self._embedder is not None
         query_vector = self._embedder([query])[0]
@@ -393,6 +432,7 @@ class PostgresMemoryStore(MemoryStore):
             scopes=scopes,
             include_archived=include_archived,
             include_expired=include_expired,
+            include_superseded=include_superseded,
         )
         where_clauses.append("embedding IS NOT NULL")
         where_sql = "WHERE " + " AND ".join(where_clauses)
@@ -426,6 +466,7 @@ class PostgresMemoryStore(MemoryStore):
         include_archived: bool,
         include_expired: bool,
         memory_type: MemoryType | None = None,
+        include_superseded: bool = False,
     ) -> tuple[list[str], list[Any]]:
         where_clauses: list[str] = []
         params: list[Any] = []
@@ -442,6 +483,8 @@ class PostgresMemoryStore(MemoryStore):
             where_clauses.append(
                 "(state != 'expired' AND (expires_at IS NULL OR expires_at > NOW()))"
             )
+        if not include_superseded:
+            where_clauses.append("(valid_until IS NULL OR valid_until > NOW())")
         return where_clauses, params
 
     def stats(self) -> dict[str, Any]:
@@ -457,6 +500,7 @@ class PostgresMemoryStore(MemoryStore):
                         WHEN archived THEN 'archived'
                         WHEN state = 'expired'
                              OR (expires_at IS NOT NULL AND expires_at <= NOW()) THEN 'expired'
+                        WHEN valid_until IS NOT NULL AND valid_until <= NOW() THEN 'superseded'
                         ELSE 'active'
                     END AS effective_state, COUNT(*)
                     FROM {self._table} GROUP BY effective_state
@@ -527,4 +571,10 @@ class PostgresMemoryStore(MemoryStore):
             updated_at=row["updated_at"],
             last_accessed_at=row["last_accessed_at"],
             expires_at=row["expires_at"],
+            valid_from=row["valid_from"],
+            valid_until=row["valid_until"],
+            supersedes=row["supersedes"],
+            superseded_by=row["superseded_by"],
+            source=row["source"],
+            supersede_reason=row["supersede_reason"],
         )

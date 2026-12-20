@@ -8,6 +8,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Validity intervals, supersede edge, and point-in-time `as_of` reads**
+  (the SDK-side commitment from mem0#7453). `MemoryEntry` gains
+  `valid_from`/`valid_until`, `supersedes`/`superseded_by`, `source`, and
+  `supersede_reason`; `MemoryState.SUPERSEDED` for closed intervals.
+  `remember(..., supersedes=<id>, valid_from=..., source=...)`,
+  `Memory.supersede()`, `Memory.history()`, and `resolve(..., as_of=T)`
+  (also on scoped views). Attribute assertions through
+  `from_conversation()` supersede the prior current value of the same
+  attribute in the same scope; re-quotes, recaps, and tool echoes assert
+  nothing and store nothing on the extraction path. Current-state reads
+  never return superseded values; `list()` excludes them by default and
+  `forget_where()` includes them so deletion removes history. Existing
+  SQLite/Postgres databases migrate in place; pre-interval rows read as
+  current from `created_at`. Decision-safety artifacts regenerated: all
+  six batteries now scored (114/114 planned ops executed, coverage 1.0,
+  negative control 4/4), `point_in_time` accuracy 1.0 with 0.0 future
+  leakage at the default gate, stale-current-state 0.0, spurious
+  supersession 0.0 — see `benchmarks/decision_safety/results/REPORT.md`
+  for before/after and remaining failed control ops.
+
+### Added
 - **Protocol-version labeling enforced** (mem0#7453 review): the result
   validator and schema now reject a `decision_safety` block without a
   non-empty `suite_version`, and the results manifest/report surface the

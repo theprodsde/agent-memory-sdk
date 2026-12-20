@@ -104,6 +104,10 @@ def bm25_scores(
     return results[:top_k]
 
 
+def _parse_optional(raw: object) -> datetime | None:
+    return datetime.fromisoformat(raw) if isinstance(raw, str) and raw else None
+
+
 class MemoryStore(ABC):
     """Abstract base class for memory storage backends.
     This defines the common interface that all memory store implementations
@@ -142,6 +146,7 @@ class MemoryStore(ABC):
         include_archived: bool = False,
         include_expired: bool = False,
         memory_type: MemoryType | None = None,
+        include_superseded: bool = False,
     ) -> list[MemoryEntry]:
         """List memory entries with optional filtering."""
         ...
@@ -155,6 +160,7 @@ class MemoryStore(ABC):
         scopes: list[MemoryScope] | None = None,
         include_archived: bool = False,
         include_expired: bool = False,
+        include_superseded: bool = False,
     ) -> list[tuple[MemoryEntry, float]]:
         """Search memories using semantic/vector similarity."""
         ...
@@ -168,6 +174,7 @@ class MemoryStore(ABC):
         scopes: list[MemoryScope] | None = None,
         include_archived: bool = False,
         include_expired: bool = False,
+        include_superseded: bool = False,
     ) -> list[tuple[MemoryEntry, float]]:
         """Search memories using keyword/BM25 matching."""
         ...
@@ -200,7 +207,8 @@ class MemoryStore(ABC):
         Default implementation loads entries into Python; backends with a
         query engine (e.g. SQLite) override this with real aggregates.
         """
-        entries = self.list_all(limit=1_000_000, include_archived=True, include_expired=True)
+        entries = self.list_all(limit=1_000_000, include_archived=True, include_expired=True,
+                                include_superseded=True)
         by_state: dict[str, int] = {}
         by_type: dict[str, int] = {}
         total_access = 0
@@ -222,7 +230,8 @@ class MemoryStore(ABC):
         Returns counts: {"expired": N, "deleted": M}. Default implementation
         loads entries into Python; backends with a query engine override it.
         """
-        entries = self.list_all(limit=1_000_000, include_archived=True, include_expired=True)
+        entries = self.list_all(limit=1_000_000, include_archived=True, include_expired=True,
+                                include_superseded=True)
         expired_count = 0
         deleted_count = 0
         for entry in entries:
@@ -301,6 +310,7 @@ class ChromaDBStore(MemoryStore):
         include_archived: bool = False,
         include_expired: bool = False,
         memory_type: MemoryType | None = None,
+        include_superseded: bool = False,
     ) -> list[MemoryEntry]:
         where = self._build_where(scopes=scopes, include_archived=include_archived, memory_type=memory_type)
         kwargs: dict[str, Any] = {
@@ -325,7 +335,8 @@ class ChromaDBStore(MemoryStore):
                     metadata=metadata or {},
                 )
             )
-        return self._filter_entries(entries, include_archived=include_archived, include_expired=include_expired)
+        return self._filter_entries(entries, include_archived=include_archived, include_expired=include_expired,
+                                    include_superseded=include_superseded)
 
     def search(
         self,
@@ -335,6 +346,7 @@ class ChromaDBStore(MemoryStore):
         scopes: list[MemoryScope] | None = None,
         include_archived: bool = False,
         include_expired: bool = False,
+        include_superseded: bool = False,
     ) -> list[tuple[MemoryEntry, float]]:
         if self.count == 0:
             return []
@@ -365,7 +377,8 @@ class ChromaDBStore(MemoryStore):
             )
             matches.append((entry, similarity))
 
-        return self._filter_matches(matches, include_archived=include_archived, include_expired=include_expired)
+        return self._filter_matches(matches, include_archived=include_archived, include_expired=include_expired,
+                                    include_superseded=include_superseded)
 
     def keyword_search(
         self,
@@ -375,12 +388,14 @@ class ChromaDBStore(MemoryStore):
         scopes: list[MemoryScope] | None = None,
         include_archived: bool = False,
         include_expired: bool = False,
+        include_superseded: bool = False,
     ) -> list[tuple[MemoryEntry, float]]:
         entries = self.list_all(
             limit=10_000,
             scopes=scopes,
             include_archived=include_archived,
             include_expired=include_expired,
+            include_superseded=include_superseded,
         )
         if not entries:
             return []
@@ -438,6 +453,12 @@ class ChromaDBStore(MemoryStore):
             "requires_verification": entry.requires_verification,
             "expires_at": entry.expires_at.isoformat() if entry.expires_at else "",
             "state": entry.state.value,
+            "valid_from": entry.valid_from.isoformat() if entry.valid_from else "",
+            "valid_until": entry.valid_until.isoformat() if entry.valid_until else "",
+            "supersedes": entry.supersedes or "",
+            "superseded_by": entry.superseded_by or "",
+            "source": entry.source or "",
+            "supersede_reason": entry.supersede_reason or "",
         }
 
     def _metadata_to_entry(self, memory_id: str, document: str, metadata: dict[str, Any]) -> MemoryEntry:
@@ -468,6 +489,12 @@ class ChromaDBStore(MemoryStore):
             requires_verification=bool(metadata.get("requires_verification", False)),
             expires_at=datetime.fromisoformat(expires_raw) if expires_raw else None,
             state=MemoryState(metadata.get("state", MemoryState.ACTIVE.value)),
+            valid_from=_parse_optional(metadata.get("valid_from")),
+            valid_until=_parse_optional(metadata.get("valid_until")),
+            supersedes=metadata.get("supersedes") or None,
+            superseded_by=metadata.get("superseded_by") or None,
+            source=metadata.get("source") or None,
+            supersede_reason=metadata.get("supersede_reason") or None,
         )
         entry.refresh_state()
         return entry
@@ -478,12 +505,15 @@ class ChromaDBStore(MemoryStore):
         *,
         include_archived: bool,
         include_expired: bool,
+        include_superseded: bool = False,
     ) -> list[MemoryEntry]:
         filtered: list[MemoryEntry] = []
         for entry in entries:
             if entry.archived and not include_archived:
                 continue
             if entry.is_expired and not include_expired:
+                continue
+            if not entry.is_current and not include_superseded:
                 continue
             filtered.append(entry)
         return filtered
@@ -494,9 +524,12 @@ class ChromaDBStore(MemoryStore):
         *,
         include_archived: bool,
         include_expired: bool,
+        include_superseded: bool = False,
     ) -> list[tuple[MemoryEntry, float]]:
         return [
             (entry, score)
             for entry, score in matches
-            if (include_archived or not entry.archived) and (include_expired or not entry.is_expired)
+            if (include_archived or not entry.archived)
+            and (include_expired or not entry.is_expired)
+            and (include_superseded or entry.is_current)
         ]

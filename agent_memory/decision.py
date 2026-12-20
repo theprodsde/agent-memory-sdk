@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
+from datetime import datetime
 
 from agent_memory.exceptions import DecisionError
 from agent_memory.explain import enrich_decision
@@ -47,10 +48,13 @@ class DecisionEngine:
         scopes: list[MemoryScope] | None = None,
         enable_verify: bool = True,
         where: Callable[[MemoryEntry], bool] | None = None,
+        as_of: datetime | None = None,
     ) -> MemoryDecision:
         t0 = time.perf_counter()
         try:
-            results = self._retriever.retrieve(query, top_k=top_k, scopes=scopes, where=where)
+            results = self._retriever.retrieve(
+                query, top_k=top_k, scopes=scopes, where=where, as_of=as_of
+            )
         except Exception as exc:
             raise DecisionError(f"Retrieval failed during decide: {exc}") from exc
 

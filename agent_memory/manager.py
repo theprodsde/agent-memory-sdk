@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import builtins
 from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 
 from agent_memory.confidence import ConfidenceEvent, ConfidenceLearner
@@ -16,9 +17,33 @@ from agent_memory.retriever import MemoryRetriever
 from agent_memory.scoped import MemoryView
 from agent_memory.sqlite_store import SqliteMemoryStore
 from agent_memory.store import ChromaDBStore, MemoryStore
+from agent_memory.supersession import (
+    NON_ASSERTING_KINDS,
+    AttributeFact,
+    attributes_match,
+    classify_turn,
+    extract_attribute_facts,
+)
 from agent_memory.ttl import parse_ttl
 
 log = get_logger(__name__)
+
+
+def _attribute_question(attribute: str) -> str:
+    """Canonical question an attribute fact answers.
+
+    Stored as the entry's query so retrieval matches how the fact will be
+    asked about, not only how it was asserted.
+    """
+    aliases = {
+        "employer": "Where does the user work? Who is the user's employer?",
+        "team": "What team is the user on?",
+        "phone number": "What is the user's phone number?",
+        "handover": "When is the handover?",
+        "on-call rotation": "How often does on-call rotate? "
+                            "What is the on-call rotation?",
+    }
+    return aliases.get(attribute, f"What is the {attribute}?")
 
 
 class Memory:
@@ -104,9 +129,27 @@ class Memory:
         confidence: float = 1.0,
         requires_verification: bool = False,
         ttl: str | int | float | None = None,
+        valid_from: datetime | None = None,
+        supersedes: str | builtins.list[str] | None = None,
+        source: str | None = None,
+        supersede_reason: str | None = None,
     ) -> MemoryEntry:
+        """Store a memory.
+
+        *valid_from* back-dates the start of the validity interval (imports,
+        replayed history); it also becomes ``created_at``/``updated_at`` so
+        recency scoring sees the assertion time, not the import time.
+
+        *supersedes* names the entry (or entries) this value replaces: each
+        named entry's interval is closed at this entry's ``valid_from`` and
+        linked both ways (``superseded_by`` / ``supersedes``), with *source*
+        and *supersede_reason* recorded as provenance. Naming an unknown id,
+        or one owned by a different tenant scope, raises ``ValueError``
+        before anything is stored — a refused supersede never half-applies.
+        """
         memory_type = MemoryType(type) if isinstance(type, str) else type
         memory_scope = MemoryScope(scope) if isinstance(scope, str) else scope
+        targets = self._resolve_supersede_targets(supersedes, metadata or {})
         entry = MemoryEntry(
             query=query,
             response=response,
@@ -118,12 +161,119 @@ class Memory:
             confidence=confidence,
             requires_verification=requires_verification,
             expires_at=parse_ttl(ttl),
+            valid_from=valid_from,
+            supersedes=targets[0].id if targets else None,
+            source=source,
+            supersede_reason=supersede_reason,
         )
+        if valid_from is not None:
+            entry.created_at = valid_from
+            entry.updated_at = valid_from
         entry.refresh_state()
         stored = self.store.store(entry)
+        for target in targets:
+            self._close_interval(target, stored)
         self.retriever.invalidate_cache()
         log.debug("remember  id=%s  type=%s", stored.id[:8], stored.type.value)
         return stored
+
+    # Identity keys a scoped view stamps on writes. A supersede may only
+    # close entries carrying the same identity: otherwise one tenant could
+    # retire another tenant's facts by guessing an id.
+    _IDENTITY_KEYS = ("user_id", "session_id", "shared")
+
+    def _resolve_supersede_targets(
+        self,
+        supersedes: str | builtins.list[str] | None,
+        metadata: dict,
+    ) -> builtins.list[MemoryEntry]:
+        if not supersedes:
+            return []
+        ids = [supersedes] if isinstance(supersedes, str) else list(supersedes)
+        targets: builtins.list[MemoryEntry] = []
+        for memory_id in ids:
+            target = self.store.get(memory_id)
+            if target is None:
+                raise ValueError(
+                    f"supersedes={memory_id!r}: unknown memory id; nothing stored"
+                )
+            for key in self._IDENTITY_KEYS:
+                if (target.metadata or {}).get(key) != metadata.get(key):
+                    raise ValueError(
+                        f"supersedes={memory_id!r}: entry belongs to a different "
+                        "tenant scope; refusing to supersede across scopes"
+                    )
+            targets.append(target)
+        return targets
+
+    def _close_interval(self, target: MemoryEntry, replacement: MemoryEntry) -> None:
+        """Close *target*'s validity interval at *replacement*'s start."""
+        start = replacement.effective_valid_from
+        if target.effective_valid_from > start:
+            # Back-dated replacement that predates the target: closing the
+            # interval would invert it. Quarantine this one edge, keep the
+            # replacement stored, and say so in the log rather than
+            # corrupting either record.
+            log.warning(
+                "supersede skipped id=%s: replacement valid_from %s predates "
+                "target valid_from %s",
+                target.id[:8], start.isoformat(),
+                target.effective_valid_from.isoformat(),
+            )
+            return
+        target.valid_until = start
+        target.superseded_by = replacement.id
+        target.refresh_state()
+        self.store.update(target)
+        log.debug(
+            "superseded id=%s by id=%s valid_until=%s",
+            target.id[:8], replacement.id[:8], start.isoformat(),
+        )
+
+    def supersede(
+        self,
+        memory_id: str,
+        query: str,
+        response: str,
+        **kwargs: object,
+    ) -> MemoryEntry:
+        """Store a replacement value for *memory_id*, closing its interval.
+
+        Thin named wrapper over ``remember(..., supersedes=memory_id)`` for
+        callers who know exactly which fact changed.
+        """
+        return self.remember(query, response, supersedes=memory_id, **kwargs)  # type: ignore[arg-type]
+
+    def history(self, memory_id: str) -> builtins.list[MemoryEntry]:
+        """The full supersede chain containing *memory_id*, oldest first.
+
+        Follows ``supersedes`` back to the first value and
+        ``superseded_by`` forward to the current one. A broken link (the
+        neighbour was deleted) ends the walk rather than raising: history
+        that partially survives is still history.
+        """
+        entry = self.store.get(memory_id)
+        if entry is None:
+            return []
+        chain = [entry]
+        seen = {entry.id}
+        cursor = entry
+        while cursor.supersedes and cursor.supersedes not in seen:
+            prior = self.store.get(cursor.supersedes)
+            if prior is None:
+                break
+            chain.insert(0, prior)
+            seen.add(prior.id)
+            cursor = prior
+        cursor = entry
+        while cursor.superseded_by and cursor.superseded_by not in seen:
+            nxt = self.store.get(cursor.superseded_by)
+            if nxt is None:
+                break
+            chain.append(nxt)
+            seen.add(nxt.id)
+            cursor = nxt
+        return chain
 
     async def aremember(
         self,
@@ -138,6 +288,10 @@ class Memory:
         confidence: float = 1.0,
         requires_verification: bool = False,
         ttl: str | int | float | None = None,
+        valid_from: datetime | None = None,
+        supersedes: str | builtins.list[str] | None = None,
+        source: str | None = None,
+        supersede_reason: str | None = None,
     ) -> MemoryEntry:
         """Async version of remember()."""
         return await asyncio.to_thread(
@@ -152,6 +306,10 @@ class Memory:
             confidence=confidence,
             requires_verification=requires_verification,
             ttl=ttl,
+            valid_from=valid_from,
+            supersedes=supersedes,
+            source=source,
+            supersede_reason=supersede_reason,
         )
 
     def resolve(
@@ -163,6 +321,7 @@ class Memory:
         scope: list[MemoryScope | str] | None = None,
         enable_verify: bool = True,
         where: Callable[[MemoryEntry], bool] | None = None,
+        as_of: datetime | None = None,
     ) -> MemoryDecision:
         """Decide what to do with memory for *query*.
 
@@ -170,6 +329,10 @@ class Memory:
         before scoring. Callers that can only see part of the store — one tenant,
         one agent, one session — must pass it, because ``scope`` is a tier
         (``user``/``project``/...), not a tenant identifier.
+
+        *as_of* answers from the state valid at that moment instead of the
+        current state: superseded values answer for their own epoch and
+        later updates do not leak into the past read.
         """
         scopes = None
         if scope:
@@ -181,6 +344,7 @@ class Memory:
             scopes=scopes,
             enable_verify=enable_verify,
             where=where,
+            as_of=as_of,
         )
 
     async def aresolve(
@@ -191,6 +355,7 @@ class Memory:
         top_k: int = 3,
         scope: list[MemoryScope | str] | None = None,
         enable_verify: bool = True,
+        as_of: datetime | None = None,
     ) -> MemoryDecision:
         """Async version of resolve()."""
         return await asyncio.to_thread(
@@ -200,6 +365,7 @@ class Memory:
             top_k=top_k,
             scope=scope,
             enable_verify=enable_verify,
+            as_of=as_of,
         )
 
     def list(
@@ -210,6 +376,7 @@ class Memory:
         scope: list[MemoryScope | str] | None = None,
         include_archived: bool = False,
         type: MemoryType | str | None = None,
+        include_superseded: bool = False,
     ) -> list[MemoryEntry]:
         scopes = [MemoryScope(s) if isinstance(s, str) else s for s in scope] if scope else None
         memory_type = MemoryType(type) if isinstance(type, str) else type
@@ -219,6 +386,7 @@ class Memory:
             scopes=scopes,
             include_archived=include_archived,
             memory_type=memory_type,
+            include_superseded=include_superseded,
         )
 
     async def alist(
@@ -229,6 +397,7 @@ class Memory:
         scope: builtins.list[MemoryScope | str] | None = None,
         include_archived: bool = False,
         type: MemoryType | str | None = None,
+        include_superseded: bool = False,
     ) -> builtins.list[MemoryEntry]:
         """Async version of list()."""
         return await asyncio.to_thread(
@@ -238,6 +407,7 @@ class Memory:
             scope=scope,
             include_archived=include_archived,
             type=type,
+            include_superseded=include_superseded,
         )
 
     def get(self, memory_id: str) -> MemoryEntry | None:
@@ -301,6 +471,7 @@ class Memory:
             scopes=scopes,
             include_archived=True,
             include_expired=True,
+            include_superseded=True,
             memory_type=memory_type,
         )
 
@@ -488,6 +659,8 @@ class Memory:
         extractor: EntityExtractor | None = None,
         metadata: dict | None = None,
         source_trusted: bool = True,
+        at: datetime | None = None,
+        source: str | None = "user",
     ) -> builtins.list[MemoryEntry]:
         """Extract and store memories from a single conversation turn.
 
@@ -503,6 +676,14 @@ class Memory:
         or other externally controlled turns. Those turns are never persisted;
         pattern-based injection detection is only a supplemental defense.
 
+        Attribute assertions ("deploy target is eu-central-1") are stored as
+        canonical attribute facts and supersede the prior current value of
+        the same attribute in the same scope, closing its validity interval.
+        Re-quotes, recaps, and tool echoes assert nothing as current, so
+        extraction stores nothing for them — use :meth:`remember` to archive
+        such text explicitly. *at* timestamps the turn (replay/import);
+        *source* records provenance on stored entries.
+
         Returns the list of newly stored :class:`~agent_memory.models.MemoryEntry` objects.
 
         Usage::
@@ -515,6 +696,28 @@ class Memory:
         if not source_trusted:
             return []
         mem_scope = MemoryScope(scope) if isinstance(scope, str) else scope
+        # Injection-shaped turns store nothing on any extraction path;
+        # the attribute path must not bypass the extractor's guard.
+        from agent_memory.entity_extractor import _looks_like_injection
+
+        if _looks_like_injection(human):
+            log.debug("from_conversation  injection-suspected turn stored nothing")
+            return []
+        kind = classify_turn(human)
+        if kind in NON_ASSERTING_KINDS:
+            log.debug(
+                "from_conversation  %s turn stored nothing: %r",
+                kind.value, human[:60],
+            )
+            return []
+
+        facts = extract_attribute_facts(human, assistant)
+        if facts:
+            return self._store_attribute_facts(
+                facts, scope=mem_scope, metadata=metadata or {},
+                at=at, source=source, min_confidence=min_confidence,
+            )
+
         ext = extractor or EntityExtractor()
         candidates: builtins.list[ExtractedMemory] = ext.extract_from_turn(
             human, assistant, scope=mem_scope
@@ -535,9 +738,95 @@ class Memory:
                 confidence=c.confidence,
                 requires_verification=c.requires_verification,
                 metadata={**(c.metadata or {}), **(metadata or {})},
+                valid_from=at,
+                source=source,
             )
             stored.append(entry)
         return stored
+
+    def _store_attribute_facts(
+        self,
+        facts: builtins.list[AttributeFact],
+        *,
+        scope: MemoryScope,
+        metadata: dict,
+        at: datetime | None,
+        source: str | None,
+        min_confidence: float,
+    ) -> builtins.list[MemoryEntry]:
+        """Store canonical attribute facts, superseding prior values.
+
+        A prior entry is superseded only when it is current, carries a
+        matching attribute key, sits in the same tenant identity and scope
+        tier, and holds a different value. Same-value re-assertion is
+        corroboration, not a mutation, and stores nothing new.
+        """
+        stored: builtins.list[MemoryEntry] = []
+        for fact in facts:
+            if fact.confidence < min_confidence:
+                continue
+            priors = self._current_attribute_entries(fact, scope=scope, metadata=metadata)
+            if any(p.response.strip().lower() == fact.value.strip().lower()
+                   for p in priors):
+                log.debug(
+                    "from_conversation  attribute=%r value unchanged; corroborated",
+                    fact.attribute,
+                )
+                continue
+            # Adopt the most specific prior attribute name ("launch" ->
+            # "atlas launch date") so the chain keeps one canonical key
+            # and question phrasing stays stable across updates.
+            attribute = max(
+                [fact.attribute] + [(p.metadata or {}).get("attribute", "")
+                                    for p in priors],
+                key=len,
+            )
+            entry = self.remember(
+                _attribute_question(attribute),
+                fact.value,
+                content=f"{attribute}: {fact.value}",
+                type=MemoryType.FACT,
+                scope=scope,
+                tags=["attribute-fact"],
+                confidence=fact.confidence,
+                metadata={**metadata, "attribute": attribute},
+                valid_from=at,
+                supersedes=[p.id for p in priors] or None,
+                source=source,
+                supersede_reason=(
+                    f"declared {fact.kind.value} of {fact.attribute!r}"
+                    if priors else None
+                ),
+            )
+            stored.append(entry)
+        return stored
+
+    def _current_attribute_entries(
+        self,
+        fact: AttributeFact,
+        *,
+        scope: MemoryScope,
+        metadata: dict,
+    ) -> builtins.list[MemoryEntry]:
+        """Current entries for *fact*'s attribute in the same identity."""
+        entries = self.store.list_all(
+            limit=10_000, scopes=[scope], include_archived=False,
+            include_expired=False, include_superseded=False,
+        )
+        matches: builtins.list[MemoryEntry] = []
+        for entry in entries:
+            attribute = (entry.metadata or {}).get("attribute")
+            if not isinstance(attribute, str):
+                continue
+            if not attributes_match(attribute, fact.attribute):
+                continue
+            if any(
+                (entry.metadata or {}).get(key) != metadata.get(key)
+                for key in self._IDENTITY_KEYS
+            ):
+                continue
+            matches.append(entry)
+        return matches
 
     async def afrom_conversation(
         self,
@@ -549,6 +838,8 @@ class Memory:
         extractor: EntityExtractor | None = None,
         metadata: dict | None = None,
         source_trusted: bool = True,
+        at: datetime | None = None,
+        source: str | None = "user",
     ) -> builtins.list[MemoryEntry]:
         """Async version of :meth:`from_conversation`."""
         return await asyncio.to_thread(
@@ -560,6 +851,8 @@ class Memory:
             extractor=extractor,
             metadata=metadata,
             source_trusted=source_trusted,
+            at=at,
+            source=source,
         )
 
     # ------------------------------------------------------------------

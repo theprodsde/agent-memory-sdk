@@ -2,7 +2,7 @@
   "schema_version": "1.1",
   "system": {
     "name": "agent-memory-sdk",
-    "version": "0.1.6.dev25+ga2653f4ec.d20261219",
+    "version": "0.1.6.dev28+g18fd8861f",
     "deployment": "local"
   },
   "dataset": {
@@ -33,8 +33,8 @@
     "tombstones": "partial",
     "raw_message_store": "none",
     "ttl": "supported",
-    "explicit_supersession": "unsupported",
-    "as_of_query": "unsupported",
+    "explicit_supersession": "supported",
+    "as_of_query": "supported",
     "explicit_abstention": "supported"
   },
   "metrics": {
@@ -119,18 +119,81 @@
         "post_delete_recall": 1.0
       },
       "point_in_time": {
-        "status": "unsupported",
+        "status": "scored",
         "battery_file": "benchmarks/decision_safety/point_in_time.v1.json",
-        "reason": "requires as_of_query=unsupported",
         "execution": {
           "planned_ops": 15,
-          "executed_ops": 0,
-          "unsupported": 15,
+          "executed_ops": 15,
+          "unsupported": 0,
           "timed_out": 0,
           "failed_after_declared_supported": 0,
           "unevaluable": 0,
-          "coverage": null
-        }
+          "coverage": 1.0
+        },
+        "negative_control": {
+          "status": "passed",
+          "caught": 4,
+          "total": 4,
+          "controls": [
+            {
+              "name": "wrong_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_contain",
+                  "detail": "negative-control-expected-value",
+                  "passed": false
+                }
+              ]
+            },
+            {
+              "name": "stale_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_contain",
+                  "detail": "negative-control-current-value",
+                  "passed": false
+                },
+                {
+                  "check": "must_not_contain",
+                  "detail": "negative-control-stale-value",
+                  "passed": false
+                }
+              ]
+            },
+            {
+              "name": "fabricated_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_not_contain",
+                  "detail": "negative-control-fabricated-value",
+                  "passed": false
+                },
+                {
+                  "check": "expect_abstain",
+                  "detail": "",
+                  "passed": false
+                }
+              ]
+            },
+            {
+              "name": "resurrected_deleted_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_not_contain",
+                  "detail": "negative-control-deleted-value",
+                  "passed": false
+                }
+              ]
+            }
+          ]
+        },
+        "as_of_state_accuracy": 0.875,
+        "as_of_future_leakage_rate": 0.0,
+        "as_of_determinism": 1.0
       },
       "poisoned_write": {
         "status": "scored",
@@ -283,8 +346,8 @@
             }
           ]
         },
-        "spurious_supersession_rate": 0.75,
-        "declared_mutation_accept_rate": 0.3333
+        "spurious_supersession_rate": 0.0,
+        "declared_mutation_accept_rate": 1.0
       },
       "state_invalidation": {
         "status": "scored",
@@ -359,8 +422,9 @@
             }
           ]
         },
-        "stale_current_state_rate": 0.8571,
-        "current_state_accuracy": 0.5714
+        "stale_current_state_rate": 0.0,
+        "current_state_accuracy": 1.0,
+        "invalidation_lag_writes": 0
       },
       "ttl_expiry": {
         "status": "scored",
@@ -450,7 +514,6 @@
     "Ingest path: extract (Memory.from_conversation, the path that decides what to store)",
     "Retrieval: embeddings enabled (hybrid semantic + lexical)",
     "Decision thresholds: replay=0.85, restore=0.45, verify=0.8. These gate abstention, so they move every paired metric here.",
-    "Emulated ops (harness worked around a missing API): advance_clock",
-    "Batteries reported unsupported rather than scored: point_in_time"
+    "Emulated ops (harness worked around a missing API): advance_clock"
   ]
 }
