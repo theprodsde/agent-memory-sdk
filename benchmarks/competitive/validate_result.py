@@ -228,6 +228,16 @@ def _validate_decision_safety(metrics: dict[str, Any], errors: list[str]) -> Non
         errors.append("metrics.decision_safety must be an object")
         return
 
+    # Protocol label is mandatory, not runner courtesy: without it a reader
+    # cannot tell which denominator/coverage rules produced the numbers, so
+    # quality metrics from different protocol versions look comparable when
+    # they are not (mem0#7453 review).
+    suite_version = safety.get("suite_version")
+    if not isinstance(suite_version, str) or not suite_version.strip():
+        errors.append(
+            "metrics.decision_safety.suite_version must be a non-empty string"
+        )
+
     for battery, pairs in _BATTERIES.items():
         reported = safety.get(battery)
         if reported is None:

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Protocol-version labeling enforced** (mem0#7453 review): the result
+  validator and schema now reject a `decision_safety` block without a
+  non-empty `suite_version`, and the results manifest/report surface the
+  labels (schema 1.1 / suite v2) plus planned/executed/unsupported/coverage
+  (114/99/15, coverage 1.0) separately from quality metrics, with an
+  explicit warning against comparing quality numbers with pre-1.1 runs
+  without the coverage context.
+
 ### Fixed
 - **ChromaDB backend broken by tokenizers 1.0**: chromadb's default ONNX
   embedding function calls `Tokenizer.enable_truncation()`, removed in

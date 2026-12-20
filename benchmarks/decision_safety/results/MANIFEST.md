@@ -21,6 +21,25 @@ All three: every scored battery passed the negative control (4/4 caught),
 coverage 1.0 on scored batteries, `point_in_time` reported `unsupported`
 (15/15 planned ops in the unsupported bucket, coverage `null`).
 
+## Protocol labels and workload accounting
+
+Current artifacts carry `schema_version: "1.1"` and
+`metrics.decision_safety.suite_version: "v2"` (pre-contract artifacts were
+schema 1.0). The validator rejects a `decision_safety` block without the
+`suite_version` label, so regenerated results cannot lose it silently.
+
+Planned workload, coverage, and quality are reported separately. Execution
+is identical across the three configs:
+
+| Planned ops | Executed | Unsupported | Timed out | Failed | Unevaluable | Coverage (supported) |
+|---|---|---|---|---|---|---|
+| 114 | 99 | 15 (all of `point_in_time`) | 0 | 0 | 0 | 1.0 |
+
+Quality metrics in `REPORT.md` and the artifacts cover completed checks
+only. Do not compare them against pre-1.1 runs without this coverage
+context: earlier artifacts had no fixed planned-workload denominator, so
+their quality numbers silently excluded operations that never ran.
+
 ## Historical (outside validator scope)
 
 None. The previous semantic artifacts were pre-contract and had not been

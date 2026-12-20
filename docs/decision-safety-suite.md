@@ -331,8 +331,13 @@ system:
 * An op the adapter fulfils by working around a missing API is recorded as
   `emulated` and named in the artifact's `limitations`.
 
-The result contract (`benchmarks/competitive/validate_result.py`) enforces the
-same accounting on published artifacts: bucket counts must sum to
+Every published artifact labels its protocol version (`schema_version` plus
+`metrics.decision_safety.suite_version`), and reports planned workload,
+coverage, and quality on completed checks separately, so regenerated results
+are never compared with earlier runs as if the accounting were the same. The
+result contract (`benchmarks/competitive/validate_result.py`) enforces the
+same accounting on published artifacts: a `decision_safety` block without
+`suite_version` is rejected, bucket counts must sum to
 `planned_ops`, `coverage` must equal executed / (planned − unsupported), and
 a `scored` battery must carry a passed negative control with at least three
 controls, all caught, and every `unevaluable` check must be listed under

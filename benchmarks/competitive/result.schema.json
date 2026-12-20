@@ -131,10 +131,11 @@
       }
     },
     "decision_safety": {
-      "description": "Decision Safety Suite v2 (docs/decision-safety-suite.md). Each battery is either scored with every metric in its group, reported unsupported/not_tested with no metrics, or invalidated by the negative-control gate with no metrics. Safety metrics are never published without their paired permissiveness metric.",
+      "description": "Decision Safety Suite v2 (docs/decision-safety-suite.md). Each battery is either scored with every metric in its group, reported unsupported/not_tested with no metrics, or invalidated by the negative-control gate with no metrics. Safety metrics are never published without their paired permissiveness metric. suite_version is required: unlabeled results cannot be compared across protocol versions.",
       "type": "object",
+      "required": ["suite_version"],
       "properties": {
-        "suite_version": {"type": "string"},
+        "suite_version": {"type": "string", "minLength": 1},
         "deletion_durability": {
           "type": "object",
           "required": ["status"],

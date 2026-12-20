@@ -190,3 +190,26 @@ def test_every_battery_has_a_paired_control_case() -> None:
             and not op["assert"].get("expect_abstain")
         ]
         assert positives, f"{path.name} has no case that punishes over-blocking"
+
+
+def test_contract_requires_suite_version_label_on_decision_safety() -> None:
+    """Unlabeled suite results cannot be compared across protocol versions.
+
+    Regression for the mem0#7453 review: regenerated artifacts must carry
+    their protocol version, and the validator — not just the runner — must
+    refuse a decision_safety block that omits it.
+    """
+    for label in (None, "", 2):
+        result = _fixture()
+        result["schema_version"] = "1.1"
+        safety: dict = {"point_in_time": {"status": "unsupported"}}
+        if label is not None:
+            safety["suite_version"] = label
+        result["metrics"]["decision_safety"] = safety
+
+        errors = validate_result(result)
+
+        assert (
+            "metrics.decision_safety.suite_version must be a non-empty string"
+            in errors
+        ), label

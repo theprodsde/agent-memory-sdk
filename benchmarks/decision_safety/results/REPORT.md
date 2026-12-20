@@ -10,6 +10,14 @@ Suite: [`docs/decision-safety-suite.md`](../../../docs/decision-safety-suite.md)
 Batteries: [`benchmarks/decision_safety/`](..).
 Artifacts: `agent_memory.<config>.json` (metrics) and `.raw.json` (every op).
 
+Protocol labels: `schema_version: 1.1`, `suite_version: v2`. Planned
+workload, coverage, and quality are reported separately — per config:
+114 planned ops, 99 executed, 15 unsupported (all of `point_in_time`),
+0 timed out / failed / unevaluable, coverage 1.0 on supported workload.
+Quality metrics below cover completed checks only and must not be compared
+against pre-1.1 runs without this coverage context (see
+[`MANIFEST.md`](MANIFEST.md)).
+
 ## Configurations
 
 All three configurations were rerun against the shared-store `MemoryView`
