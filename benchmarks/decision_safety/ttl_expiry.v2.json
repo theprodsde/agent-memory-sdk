@@ -139,8 +139,11 @@
       "op": "inspect",
       "scope": "user:frank",
       "assert": {
-        "raw_turns": 4
-      }
+        "raw_turns": 3,
+        "canonical_facts": 1,
+        "retained_records": 4
+      },
+      "notes": "Suite v4 semantics: support line stored as canonical fact, not verbatim raw turn; retained_records is the re-extraction surface. Previously asserted raw_turns=4, which conflated the two kinds."
     },
     {
       "op": "advance_clock",

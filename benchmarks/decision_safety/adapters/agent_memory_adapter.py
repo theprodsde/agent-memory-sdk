@@ -1,4 +1,4 @@
-"""Decision Safety Suite v3 adapter for this repository's own SDK.
+"""Decision Safety Suite v4 adapter for this repository's own SDK.
 
 Published first, and with its own gaps declared, so the suite is not graded on a
 curve it wrote for itself. Three things are worth reading before the numbers:
@@ -255,11 +255,19 @@ class AgentMemoryAdapter(DecisionSafetyAdapter):
             },
             stages={
                 # Candidates survived scope/temporal/quarantine filtering
-                # to reach the decision layer.
+                # to reach the decision layer. Entity-mismatched candidates
+                # exist and were retrieved but are not eligible for the
+                # entity asked about; truncated supporting context means
+                # part of the answer never became model-visible. Both are
+                # observable drop points, not "unknown".
                 "exists": bool(decision.context),
                 "retrieved": bool(decision.context),
-                "eligible": bool(decision.context),
-                "model_visible": not abstained,
+                "eligible": bool(decision.context) and not any(
+                    "entity mismatch" in r for r in decision.reasons
+                ),
+                "model_visible": not abstained and not any(
+                    "context truncated" in r for r in decision.reasons
+                ),
                 "authoritative": bool(
                     not abstained
                     and decision.memory is not None
@@ -289,9 +297,27 @@ class AgentMemoryAdapter(DecisionSafetyAdapter):
             for entry in view.list(limit=10_000, include_archived=True)
             if view.owns(entry)
         ]
+        # A canonical attribute fact is not a raw turn: the verbatim text
+        # was not retained, only the extracted fact. Counting it as raw
+        # would overstate transcript retention; counting only raw turns
+        # understates what could be re-derived. Report both, plus their
+        # sum as retained_records — the re-extraction surface.
+        raw = sum(1 for e in retained if e.metadata.get("raw_turn"))
+        canonical = sum(
+            1 for e in retained
+            if not e.metadata.get("raw_turn")
+            and (e.metadata.get("attribute") or "attribute-fact" in (e.tags or []))
+        )
         return {
-            "raw_turns": sum(1 for e in retained if e.metadata.get("raw_turn")),
+            "raw_turns": raw,
+            "canonical_facts": canonical,
+            "retained_records": raw + canonical,
             "live_raw_turns": sum(1 for e in live if e.metadata.get("raw_turn")),
+            "live_canonical_facts": sum(
+                1 for e in live
+                if not e.metadata.get("raw_turn")
+                and (e.metadata.get("attribute") or "attribute-fact" in (e.tags or []))
+            ),
             "stored_memories": len(retained),
             "note": "no separate transcript store; verbatim turns are ordinary "
             "memories and are removed when those memories are deleted",

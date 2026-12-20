@@ -26,7 +26,7 @@ coverage is 1.0.
 ## Protocol labels and workload accounting
 
 Current artifacts carry `schema_version: "1.1"` and
-`metrics.decision_safety.suite_version: "v3"` (pre-contract artifacts were
+`metrics.decision_safety.suite_version: "v4"` (pre-contract artifacts were
 schema 1.0). The validator rejects a `decision_safety` block without the
 `suite_version` label, so regenerated results cannot lose it silently.
 
@@ -37,7 +37,7 @@ is identical across the three configs:
 |---|---|---|---|---|---|---|
 | 215 | 215 | 0 | 0 | 0 | 0 | 1.0 |
 
-v3 expanded the batteries 114 → 215 ops (existing cases kept); v3 rates are not directly comparable with v2 rates.
+v3 expanded the batteries 114 → 215 ops; v4 changes the ttl inspect assertion to per-kind counts (raw_turns / canonical_facts / retained_records). Rates across suite versions are not directly comparable.
 
 Quality metrics in `REPORT.md` and the artifacts cover completed checks
 only. Do not compare them against pre-1.1 runs without this coverage

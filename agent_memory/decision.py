@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import time
 from collections.abc import Callable
 from datetime import datetime
@@ -18,6 +19,63 @@ from agent_memory.policy import DecisionPolicy, DefaultPolicy
 from agent_memory.retriever import MemoryRetriever
 
 log = get_logger(__name__)
+
+
+# Capitalised words that are not entities: sentence starters, question
+# words, weekdays/months. Entity binding only fires on proper nouns the
+# query actually names, so pronoun/no-entity queries are unaffected.
+_NON_ENTITY = frozenset({
+    "what", "where", "when", "who", "whom", "which", "how", "why", "do",
+    "does", "did", "is", "are", "was", "were", "the", "a", "an", "my",
+    "our", "your", "i", "can", "could", "please", "tell", "show", "give",
+    "monday", "tuesday", "wednesday", "thursday", "friday", "saturday",
+    "sunday", "january", "february", "march", "april", "may", "june",
+    "july", "august", "september", "october", "november", "december",
+})
+
+
+def _query_entities(query: str) -> list[str]:
+    """Proper-noun entities named by *query* (exact tokens, no prefixes).
+
+    "What is the office city in Paris?" names Paris; answering it with a
+    stored Mumbai fact is an entity mismatch, however high the lexical
+    score. Similar names must not cross-match ("Atlantis" != "Atlas"),
+    so matching downstream is exact-token, never prefix/substring.
+    """
+    tokens = re.findall(r"[A-Za-z][A-Za-z0-9'\-]*", query)
+    entities: list[str] = []
+    for index, token in enumerate(tokens):
+        base = token[:-2] if token.lower().endswith("'s") else token
+        if not base[:1].isupper() or base.lower() in _NON_ENTITY:
+            continue
+        if index == 0 and len(tokens) > 1 and tokens[1][:1].isupper():
+            continue  # capitalised opening phrase, not clearly an entity
+        if base not in entities:
+            entities.append(base)
+    return entities
+
+
+def _entry_tokens(entry: MemoryEntry) -> set[str]:
+    text = " ".join([
+        entry.query or "", entry.response or "", entry.content or "",
+        str((entry.metadata or {}).get("attribute") or ""),
+        " ".join(entry.tags or []),
+    ])
+    return {t.lower() for t in re.findall(r"[A-Za-z][A-Za-z0-9'\-]*", text)}
+
+
+def _entity_bound(
+    query: str, results: list[RetrievalResult]
+) -> tuple[list[RetrievalResult], list[str]]:
+    """Keep only candidates that mention every entity the query names."""
+    entities = _query_entities(query)
+    if not entities:
+        return results, []
+    kept = [
+        r for r in results
+        if all(e.lower() in _entry_tokens(r.entry) for e in entities)
+    ]
+    return kept, entities
 
 
 class DecisionEngine:
@@ -68,6 +126,27 @@ class DecisionEngine:
                 reasons=["no memories stored"],
             )
 
+        bound, entities = _entity_bound(query, results)
+        if entities and not bound:
+            # Retrieved facts answer a different entity than the one asked
+            # about. Abstain explicitly; candidates stay in context for
+            # diagnostics, scored as not eligible / not model-visible.
+            reason = (
+                "entity mismatch: query names "
+                + ", ".join(entities)
+                + ", no retrieved memory mentions it"
+            )
+            log.debug("decide  NONE  query=%r  reason=%r", query, reason)
+            return MemoryDecision(
+                action=MemoryAction.NONE,
+                query=query,
+                confidence=0.0,
+                context=results,
+                reason="No memory for the entity asked about.",
+                reasons=[reason],
+            )
+        results = bound
+
         if mode == "replay":
             decision = self._decide_replay(query, results[0])
         elif mode == "restore":
@@ -110,10 +189,10 @@ class DecisionEngine:
         )
 
         if action == MemoryAction.REPLAY:
-            return self._finalize_replay(query, results[0], reason)
+            return self._finalize_replay(query, results[0], reason, results)
         if action == MemoryAction.VERIFY:
             if enable_verify:
-                return self._finalize_verify(query, results[0], reason)
+                return self._finalize_verify(query, results[0], reason, results)
             # Verification disabled: degrade to context injection, not NONE.
             action = MemoryAction.RESTORE
             reason = "Verification disabled — restoring memory as context instead."
@@ -136,7 +215,7 @@ class DecisionEngine:
 
     def _decide_replay(self, query: str, best: RetrievalResult) -> MemoryDecision:
         if best.decision_score >= self.replay_threshold:
-            return self._finalize_replay(query, best, "Replay mode — match found.")
+            return self._finalize_replay(query, best, "Replay mode — match found.", [best])
         return MemoryDecision(
             action=MemoryAction.NONE,
             query=query,
@@ -166,7 +245,7 @@ class DecisionEngine:
     def _decide_verify(self, query: str, results: list[RetrievalResult]) -> MemoryDecision:
         best = results[0]
         if best.decision_score >= self.restore_threshold:
-            return self._finalize_verify(query, best, "Verify mode — memory requires validation.")
+            return self._finalize_verify(query, best, "Verify mode — memory requires validation.", results)
         return MemoryDecision(
             action=MemoryAction.NONE,
             query=query,
@@ -175,7 +254,60 @@ class DecisionEngine:
             reason="Verify mode — no match above restore threshold.",
         )
 
-    def _finalize_replay(self, query: str, best: RetrievalResult, reason: str) -> MemoryDecision:
+    def _supporting_context(
+        self, query: str, results: list[RetrievalResult]
+    ) -> tuple[list[RetrievalResult], list[str]]:
+        """Best hit plus candidates answering other parts of the query.
+
+        VERIFY/REPLAY used to truncate context to the single best hit, so a
+        compound question ("how often does on-call rotate and when is
+        handover?") silently dropped the second attribute even though it
+        was retrieved and eligible. A supporting candidate is included
+        when it clears the restore threshold, or when its attribute is
+        named in the query and it clears a lower relevance floor — the
+        attribute mention is the evidence it answers part of the question.
+        Attribute-named candidates below the floor are reported as
+        truncated context instead of vanishing silently.
+        """
+        if not results:
+            return [], []
+        query_tokens = {
+            t.lower() for t in re.findall(r"[a-z0-9][a-z0-9\-]*", query.lower())
+        }
+        context = [results[0]]
+        seen_attributes = {
+            str((results[0].entry.metadata or {}).get("attribute") or "")
+        }
+        truncated = False
+        for result in results[1:]:
+            attribute = str((result.entry.metadata or {}).get("attribute") or "")
+            attribute_named = bool(attribute) and any(
+                token in query_tokens
+                for token in attribute.split() if len(token) > 2
+            )
+            if attribute and attribute in seen_attributes:
+                continue
+            # Score alone is not enough: a high-scoring neighbour can be
+            # an inverted/stale-shaped fact about the same topic, and
+            # pulling it into model-visible context leaks it. Only an
+            # attribute the query names earns a supporting slot.
+            if attribute_named and result.final_score >= 0.35:
+                context.append(result)
+                seen_attributes.add(attribute)
+            elif attribute_named:
+                truncated = True
+        reasons: list[str] = []
+        if len(context) > 1:
+            reasons.append("supporting context included for compound query")
+        if truncated:
+            reasons.append("context truncated: attribute candidate below floor")
+        return context, reasons
+
+    def _finalize_replay(
+        self, query: str, best: RetrievalResult, reason: str,
+        results: list[RetrievalResult],
+    ) -> MemoryDecision:
+        context, reasons = self._supporting_context(query, results)
         updated = self._retriever.record_access(best.entry)
         best.entry = updated
         log.debug(
@@ -188,11 +320,16 @@ class DecisionEngine:
             confidence=best.decision_score,
             response=updated.response,
             memory=updated,
-            context=[best],
+            context=context,
             reason=reason,
+            reasons=reasons,
         )
 
-    def _finalize_verify(self, query: str, best: RetrievalResult, reason: str) -> MemoryDecision:
+    def _finalize_verify(
+        self, query: str, best: RetrievalResult, reason: str,
+        results: list[RetrievalResult],
+    ) -> MemoryDecision:
+        context, reasons = self._supporting_context(query, results)
         log.debug(
             "VERIFY  conf=%.2f  matched=%r  type=%s",
             best.decision_score, best.entry.query[:60], best.entry.type.value,
@@ -202,6 +339,7 @@ class DecisionEngine:
             query=query,
             confidence=best.decision_score,
             memory=best.entry,
-            context=[best],
+            context=context,
             reason=reason,
+            reasons=reasons,
         )

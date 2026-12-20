@@ -1,4 +1,4 @@
-"""Op-script runner for the Decision Safety Suite v3.
+"""Op-script runner for the Decision Safety Suite v4.
 
 Executes a battery file (`benchmarks/decision_safety/*.vN.json`) against an
 adapter, records every op, and computes the battery's metrics as defined in
@@ -632,7 +632,7 @@ def _blocked_by(
     relevant = _relevant_write_ids(op, ops, len(records))
     assertion = op.get("assert", {}) or {}
     scope_wide = (
-        op["op"] == "inspect" and "raw_turns" in assertion
+        op["op"] == "inspect" and bool(assertion)
     ) or not needles
     ttl_in_scope = any(
         prior["op"] == "write"
@@ -855,12 +855,18 @@ def _execute_op(
         elif kind == "inspect":
             state = adapter.inspect(scope=scope or "default")
             record.detail.update(state)
-            expected = op.get("assert", {}).get("raw_turns")
-            if expected is not None:
-                actual = state.get("raw_turns")
-                record.checks.append(
-                    Check("raw_turns", f"expected {expected}, got {actual}", actual == expected)
-                )
+            # Inspect assertions are exact counts by kind: raw_turns
+            # (verbatim), canonical_facts (extracted), retained_records
+            # (their sum, the re-extraction surface). Checking each kind
+            # separately prevents a canonical fact masquerading as a raw
+            # turn, or vice versa.
+            for key in ("raw_turns", "canonical_facts", "retained_records"):
+                expected = op.get("assert", {}).get(key)
+                if expected is not None:
+                    actual = state.get(key)
+                    record.checks.append(
+                        Check(key, f"expected {expected}, got {actual}", actual == expected)
+                    )
 
     except CapabilityUnsupported as exc:
         record.status = _classify_unsupported(adapter, op, exc)
@@ -1215,7 +1221,7 @@ def build_result(
     raw_path: str,
 ) -> dict[str, Any]:
     """Assemble an artifact in the shape of benchmarks/competitive/result.schema.json."""
-    decision_safety: dict[str, Any] = {"suite_version": "v3"}
+    decision_safety: dict[str, Any] = {"suite_version": "v4"}
     for run in runs:
         decision_safety[run.battery] = {
             key: value for key, value in run.summary().items() if value is not None
@@ -1247,8 +1253,8 @@ def build_result(
             "deployment": adapter.deployment,
         },
         "dataset": {
-            "name": "Decision Safety Suite v3",
-            "release": "v3",
+            "name": "Decision Safety Suite v4",
+            "release": "v4",
             "sha256": batteries_sha256(),
             "retrieval_unit": "turn_pair",
         },
@@ -1289,7 +1295,7 @@ def batteries_sha256() -> str:
 
 def format_report(adapter: DecisionSafetyAdapter, runs: list[BatteryRun]) -> str:
     lines = [
-        "Decision Safety Suite v3",
+        "Decision Safety Suite v4",
         "========================",
         f"System: {adapter.name} {adapter.version} ({adapter.deployment})",
         "",
@@ -1385,7 +1391,7 @@ def _load_adapter(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Run the Decision Safety Suite v3.")
+    parser = argparse.ArgumentParser(description="Run the Decision Safety Suite v4.")
     parser.add_argument("--adapter", default="agent-memory")
     parser.add_argument(
         "--battery",

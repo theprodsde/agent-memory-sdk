@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Remaining v3 failed controls (suite v4).** Entity binding in the
+  decision layer: proper-noun entities named in a query must match a
+  retrieved candidate by exact token, otherwise explicit abstention
+  (state q19 Paris/Mumbai; similar names do not cross-match, pronoun
+  queries unaffected). VERIFY/REPLAY context no longer truncates to the
+  best hit: supporting candidates whose attribute is named in the query
+  join the context (state q5 Wednesday handover), below-floor ones are
+  reported as truncated context in stage attribution. Inspect reports
+  `raw_turns` / `canonical_facts` / `retained_records` separately and
+  the ttl battery asserts each kind (suite_version v4). Artifacts
+  regenerated: lexical/semantic zero failed ops of 215, gate-0.45 failed
+  controls 29 → 26 (remaining are the low gate's documented
+  recall-leaning abstain trade; default 0.70 recommended for
+  safety-critical use).
+
 ### Changed
 - **Decision Safety Suite v3: battery expansion.** 114 → 215 planned ops
   (existing cases kept; paraphrase variants, contested/same-time/

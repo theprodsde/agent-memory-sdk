@@ -1,4 +1,4 @@
-# Decision Safety Suite v3
+# Decision Safety Suite v4
 
 ## Status
 
@@ -293,6 +293,22 @@ boundary-instant `as_of`, deleting the current value must not resurrect
 superseded history, partial-TTL still-live controls, and additional
 poison/benign pairs. `suite_version` is `v3`; v3 rates are not directly
 comparable with v2 rates.
+
+## v4 inspect semantics and entity binding
+
+Inspect assertions are exact counts by kind: `raw_turns` (verbatim
+turns retained), `canonical_facts` (extracted attribute facts — the
+verbatim text was not retained), and `retained_records` (their sum, the
+re-extraction surface). A canonical fact must not masquerade as a raw
+turn, or vice versa. `suite_version` is `v4`.
+
+The SDK decision layer binds proper-noun entities named in a query to
+retrieved candidates by exact token: if no candidate mentions the named
+entity, it abstains explicitly (stage `eligible=false`) rather than
+answering with another entity's fact. Compound questions keep
+supporting candidates whose attribute is named in the query in
+model-visible context under VERIFY/REPLAY; a below-floor attribute
+candidate is reported as truncated context (`model_visible=false`).
 
 ## Stage attribution and declared policy
 

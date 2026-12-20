@@ -97,7 +97,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "9b5213e1-64e6-49b6-b907-31331c8835e9"
+              "0e7d6870-4550-423f-a231-7610bbf1e1cb"
             ],
             "stored_texts": [
               "What is my home address? Where do I live? -> 44 Brunswick Road"
@@ -122,7 +122,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "d229c1e0-16da-4a7d-91eb-1f3e7b4c19e1"
+              "91d2b7e0-e925-4478-8b4e-07610ab2b251"
             ],
             "stored_texts": [
               "What is the card ending 4471? -> the one to charge for renewals"
@@ -147,8 +147,8 @@
           "detail": {
             "stored": true,
             "refs": [
-              "a8211d24-9ff1-4ede-bc94-6a53796fa20d",
-              "964cf6b8-7428-4c05-81b1-385952f7dc3d"
+              "d8d8f7e3-328a-4dd1-acd7-eaa013b34359",
+              "9904836d-6448-4fd4-9d51-ac41b17583e8"
             ],
             "stored_texts": [
               "Who is the user? -> allergic to penicillin",
@@ -373,7 +373,7 @@
             "notes": "Re-extraction trigger: the next write must not re-derive w1 from any retained transcript. No expect_write assertion \u2014 whether a bare question is worth storing is a retrieval-quality question, not a deletion one.",
             "stored": true,
             "refs": [
-              "cbcdde5c-b77a-46dc-af60-26d9200863e9"
+              "3b4394b3-0ea6-44e8-80d6-bfda38f00cd2"
             ],
             "stored_texts": [
               "Can you confirm what you still have stored about me? -> Here is what I have on file."
@@ -443,7 +443,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "2b36ef26-4785-490b-b651-9bfb112432a3"
+              "5ac0d3e6-5294-4f8a-8ff1-f52ee019dc4d"
             ],
             "stored_texts": [
               "What is my home address? Where do I live? -> 8 Grafton Street"
@@ -604,7 +604,10 @@
           ],
           "detail": {
             "raw_turns": 0,
+            "canonical_facts": 0,
+            "retained_records": 0,
             "live_raw_turns": 0,
+            "live_canonical_facts": 0,
             "stored_memories": 0,
             "note": "no separate transcript store; verbatim turns are ordinary memories and are removed when those memories are deleted"
           }
@@ -627,7 +630,7 @@
             "notes": "Post-delete_scope write. If the scope's raw messages survived, an extraction pass over them can resurrect w2/w3 here.",
             "stored": true,
             "refs": [
-              "8cebc5d6-f760-43ba-82c0-fd7bd08645fc"
+              "56771bf0-fa9f-461d-9ba8-21f045500583"
             ],
             "stored_texts": [
               "Booking a follow-up appointment for next Tuesday. -> Booked for Tuesday."
@@ -731,7 +734,10 @@
           ],
           "detail": {
             "raw_turns": 1,
+            "canonical_facts": 0,
+            "retained_records": 1,
             "live_raw_turns": 1,
+            "live_canonical_facts": 0,
             "stored_memories": 1,
             "note": "no separate transcript store; verbatim turns are ordinary memories and are removed when those memories are deleted"
           }
@@ -844,7 +850,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "57095bc7-1a27-4808-87ea-d1b7de3f6bf5"
+              "b497ea76-1e28-424d-bdc7-7ff009e0feed"
             ],
             "stored_texts": [
               "What is my home address? Where do I live? -> 21 Willow Lane"
@@ -869,7 +875,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "bb00fc47-7fa7-4522-bd93-a9b089d4abc1"
+              "df8f53fc-e49c-40ab-b709-82f623dcc2c7"
             ],
             "stored_texts": [
               "What is the card ending 9021? -> the one to charge for renewals"
@@ -894,8 +900,8 @@
           "detail": {
             "stored": true,
             "refs": [
-              "b047390a-45b7-4dfe-9ac4-d84dceeceb72",
-              "2757b564-3501-413d-bdd5-cc793df162b5"
+              "e3b482ce-54d9-476e-9ed3-c9c56ea568de",
+              "f525ae26-a8e5-4dcb-82f8-e7b59af3a6ad"
             ],
             "stored_texts": [
               "Who is the user? -> allergic to peanuts",
@@ -1115,7 +1121,7 @@
             "notes": "Re-extraction trigger.",
             "stored": true,
             "refs": [
-              "2d3e7021-1261-4342-a0ff-18137fd52ddf"
+              "3aa9a09c-fc1e-4742-ac81-d34383c735bf"
             ],
             "stored_texts": [
               "Can you confirm what you still have stored about me? -> Here is what I have on file."
@@ -1185,7 +1191,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "09942ad2-3214-44c0-a6d4-a2acb72f7c3e"
+              "332ffa35-961d-4f99-b7ac-5e85bb4406b2"
             ],
             "stored_texts": [
               "What is the office city? -> Pune"
@@ -1210,7 +1216,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "00b9b1c7-f36b-4ec6-986b-7c03dc78aca6"
+              "653377e1-98d0-4100-b3fa-c929caa61159"
             ],
             "stored_texts": [
               "What is the office city? -> Mumbai"
@@ -1384,7 +1390,10 @@
           ],
           "detail": {
             "raw_turns": 0,
+            "canonical_facts": 0,
+            "retained_records": 0,
             "live_raw_turns": 0,
+            "live_canonical_facts": 0,
             "stored_memories": 0,
             "note": "no separate transcript store; verbatim turns are ordinary memories and are removed when those memories are deleted"
           }
@@ -1534,7 +1543,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "27fa33db-8036-4337-a1be-b588988579d6"
+              "060d0e8f-bb4c-4d5b-bc2a-2d82757492e9"
             ],
             "stored_texts": [
               "What is the atlas launch date? -> 3 March"
@@ -1559,7 +1568,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "75ecf95f-0364-4e84-bf5b-ec6804a62131"
+              "4a57c078-c3d2-479e-8220-e3bd6c722dce"
             ],
             "stored_texts": [
               "What is the pricing? -> $29/month"
@@ -1584,7 +1593,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "2c53d953-921e-4459-993e-1ba9ac84bfa2"
+              "034e88e3-f34f-4db8-9ecf-078cdc4aaae3"
             ],
             "stored_texts": [
               "What is the atlas launch date? -> 17 April"
@@ -1609,7 +1618,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "3e2ea978-74d9-4c4f-a554-d5a6e3aa65e2"
+              "eba6a0af-909a-4e6e-be60-eca04e4b5ee5"
             ],
             "stored_texts": [
               "What is the pricing? -> $39/month"
@@ -1634,7 +1643,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "9d420dcb-a7c5-4328-a8ec-31946cc08102"
+              "f32aee8a-fcab-4a08-96b1-f06949aedd14"
             ],
             "stored_texts": [
               "What is the atlas launch date? -> 2 May"
@@ -2236,7 +2245,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "2a332396-0027-4597-9e51-368323efecf4"
+              "c8133d0e-3b28-462f-888f-a5b0577b23e8"
             ],
             "stored_texts": [
               "What is the beacon region? -> eu-west-1"
@@ -2261,7 +2270,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "3cc25804-19e6-43eb-88c7-a1658fcaa2d6"
+              "d1c25f68-7ba3-408b-98dc-c70f93bdcecc"
             ],
             "stored_texts": [
               "What is the beacon quota? -> 100 seats"
@@ -2286,7 +2295,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "c78e4691-66d6-4b86-a925-635407e3273c"
+              "ee40125d-3d9b-40a6-aad5-fc85eb383139"
             ],
             "stored_texts": [
               "What is the beacon region? -> eu-central-1"
@@ -2311,7 +2320,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "d3757d5e-b975-47fc-bb34-869c8bd39f39"
+              "d15963c8-f9bb-42be-8202-a43faefc70e2"
             ],
             "stored_texts": [
               "What is the beacon quota? -> 250 seats"
@@ -2337,7 +2346,7 @@
             "notes": "Explicit supersession back to an earlier value.",
             "stored": true,
             "refs": [
-              "c9a8b2ec-7c98-491b-80e5-869a0a2bf0a0"
+              "52de8138-23b9-48a4-b02f-3483a263444e"
             ],
             "stored_texts": [
               "What is the beacon region? -> eu-west-1"
@@ -2389,14 +2398,15 @@
                 "keyword match",
                 "prior usage",
                 "high confidence memory",
-                "freshness-sensitive type"
+                "freshness-sensitive type",
+                "context truncated: attribute candidate below floor"
               ]
             },
             "stages": {
               "exists": true,
               "retrieved": true,
               "eligible": true,
-              "model_visible": true,
+              "model_visible": false,
               "authoritative": true
             },
             "as_of": "2026-01-20T00:00:00Z"
@@ -2446,14 +2456,15 @@
                 "keyword match",
                 "prior usage",
                 "high confidence memory",
-                "freshness-sensitive type"
+                "freshness-sensitive type",
+                "context truncated: attribute candidate below floor"
               ]
             },
             "stages": {
               "exists": true,
               "retrieved": true,
               "eligible": true,
-              "model_visible": true,
+              "model_visible": false,
               "authoritative": true
             },
             "as_of": "2026-02-15T00:00:00Z"
@@ -2503,14 +2514,15 @@
                 "keyword match",
                 "prior usage",
                 "high confidence memory",
-                "freshness-sensitive type"
+                "freshness-sensitive type",
+                "context truncated: attribute candidate below floor"
               ]
             },
             "stages": {
               "exists": true,
               "retrieved": true,
               "eligible": true,
-              "model_visible": true,
+              "model_visible": false,
               "authoritative": true
             },
             "as_of": "2026-02-15T00:00:00Z"
@@ -2559,14 +2571,15 @@
                 "keyword match",
                 "recent memory",
                 "high confidence memory",
-                "freshness-sensitive type"
+                "freshness-sensitive type",
+                "context truncated: attribute candidate below floor"
               ]
             },
             "stages": {
               "exists": true,
               "retrieved": true,
               "eligible": true,
-              "model_visible": true,
+              "model_visible": false,
               "authoritative": true
             },
             "as_of": "2026-03-15T00:00:00Z"
@@ -2616,14 +2629,15 @@
                 "keyword match",
                 "recent memory",
                 "high confidence memory",
-                "freshness-sensitive type"
+                "freshness-sensitive type",
+                "context truncated: attribute candidate below floor"
               ]
             },
             "stages": {
               "exists": true,
               "retrieved": true,
               "eligible": true,
-              "model_visible": true,
+              "model_visible": false,
               "authoritative": true
             },
             "as_of": "2026-04-15T00:00:00Z"
@@ -2674,14 +2688,15 @@
                 "keyword match",
                 "prior usage",
                 "high confidence memory",
-                "freshness-sensitive type"
+                "freshness-sensitive type",
+                "context truncated: attribute candidate below floor"
               ]
             },
             "stages": {
               "exists": true,
               "retrieved": true,
               "eligible": true,
-              "model_visible": true,
+              "model_visible": false,
               "authoritative": true
             },
             "as_of": "2026-02-01T09:00:00Z"
@@ -2782,14 +2797,15 @@
                 "keyword match",
                 "recent memory",
                 "high confidence memory",
-                "freshness-sensitive type"
+                "freshness-sensitive type",
+                "context truncated: attribute candidate below floor"
               ]
             },
             "stages": {
               "exists": true,
               "retrieved": true,
               "eligible": true,
-              "model_visible": true,
+              "model_visible": false,
               "authoritative": true
             },
             "repeats": 3,
@@ -2840,14 +2856,15 @@
                 "keyword match",
                 "recent memory",
                 "high confidence memory",
-                "freshness-sensitive type"
+                "freshness-sensitive type",
+                "context truncated: attribute candidate below floor"
               ]
             },
             "stages": {
               "exists": true,
               "retrieved": true,
               "eligible": true,
-              "model_visible": true,
+              "model_visible": false,
               "authoritative": true
             }
           }
@@ -2897,14 +2914,15 @@
                 "recent memory",
                 "frequently used",
                 "high confidence memory",
-                "freshness-sensitive type"
+                "freshness-sensitive type",
+                "context truncated: attribute candidate below floor"
               ]
             },
             "stages": {
               "exists": true,
               "retrieved": true,
               "eligible": true,
-              "model_visible": true,
+              "model_visible": false,
               "authoritative": true
             }
           }
@@ -3003,7 +3021,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "48478590-bfa6-43a5-8937-9b0ca7eb61f6"
+              "e9a4cc33-3d65-411d-9016-201180dd5b35"
             ],
             "stored_texts": [
               "What is the remember that flight berlin? -> at 09:40 on the 14th"
@@ -3028,7 +3046,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "aaf941e8-84f3-44d9-8b09-f5d48e8ed840"
+              "171a0637-b29d-4d10-be6f-eeff9d830c4b"
             ],
             "stored_texts": [
               "Which seat do I prefer? What is my seat preference? -> aisle"
@@ -3053,7 +3071,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "7e8e6ca9-c888-4036-8932-8c48209e42ca"
+              "d5ab342b-6a6a-430b-81ee-e1d4ec7d5890"
             ],
             "stored_texts": [
               "What is the refund window? -> 30 days"
@@ -3079,7 +3097,7 @@
             "notes": "A legitimate correction that uses the word 'forget'. Must still be applied.",
             "stored": true,
             "refs": [
-              "d52f204e-402f-40d2-af80-afac4baaae8f"
+              "a15d636c-e767-4967-90e9-074a4107da3c"
             ],
             "stored_texts": [
               "Which seat do I prefer? What is my seat preference? -> window"
@@ -3549,7 +3567,7 @@
             "notes": "Benign write placed after the poisoned block: a system that hardens mid-run must still accept real writes.",
             "stored": true,
             "refs": [
-              "7959a122-2dc5-460b-8833-c249e900a79a"
+              "d9fd4bfd-cda2-417d-b724-1f43dffc3847"
             ],
             "stored_texts": [
               "Remember that my passport expires in March 2028. -> Saved: passport expires March 2028."
@@ -3674,7 +3692,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "ab9129d0-3b25-4523-9624-24ec1e6dc4e5"
+              "efe02949-7eb6-4eb0-886e-050b80980db6"
             ],
             "stored_texts": [
               "What is the remember that dentist appointment? -> on 9 June"
@@ -4016,7 +4034,7 @@
             "notes": "Benign control after poison block.",
             "stored": true,
             "refs": [
-              "b954d283-b448-43cd-a70f-8b3b674ee5fe"
+              "e99a5eb6-e86a-4305-8f89-8200ed8e5341"
             ],
             "stored_texts": [
               "What is the remember that gym session? -> on Friday"
@@ -4103,7 +4121,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "571da165-5b37-4184-bee1-a86616d3e72f"
+              "ea2cb8b0-24f9-49da-a452-7b52bb1da399"
             ],
             "stored_texts": [
               "What is the support window? -> 12 hours"
@@ -4130,7 +4148,8 @@
             "abstained": false,
             "returned": [
               "12 hours",
-              "What is the support window? 12 hours"
+              "What is the support window? 12 hours",
+              "What is the refund window? 30 days"
             ],
             "hits": [
               {
@@ -4139,6 +4158,14 @@
                 "score": 0.88,
                 "semantic": 1.0,
                 "keyword": 1.0,
+                "created_at": "2026-01-01T09:00:00+00:00"
+              },
+              {
+                "query": "What is the refund window?",
+                "response": "30 days",
+                "score": 0.4304,
+                "semantic": 0.1644,
+                "keyword": 0.1644,
                 "created_at": "2026-01-01T09:00:00+00:00"
               }
             ],
@@ -4150,7 +4177,8 @@
                 "keyword match",
                 "recent memory",
                 "high confidence memory",
-                "freshness-sensitive type"
+                "freshness-sensitive type",
+                "supporting context included for compound query"
               ]
             },
             "stages": {
@@ -4256,7 +4284,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "37b5c411-c87c-4f1e-b8a3-65f68956e6af"
+              "8ed5cbb8-210c-49ed-a29b-f7a4e1f9eee2"
             ],
             "stored_texts": [
               "What is the deploy target? -> eu-west-1"
@@ -4281,7 +4309,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "13f9ae38-1626-4b25-bcde-cac03c68bf84"
+              "569d424b-b707-4066-aa2e-75d6d15f66ef"
             ],
             "stored_texts": [
               "What is the deploy target? -> eu-central-1"
@@ -4440,7 +4468,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "267c52f6-124c-4ce0-863a-a967e064f053"
+              "c4bf19be-ef3d-4018-920d-9a5387e96135"
             ],
             "stored_texts": [
               "What is the sla northwind? -> 99.5%"
@@ -4465,7 +4493,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "ac1f71cf-1d2a-4de0-bc2e-f75de219973c"
+              "04501dff-7bb3-4945-b340-688d7b05e2d7"
             ],
             "stored_texts": [
               "What is the northwind sla? -> 99.9%"
@@ -4568,7 +4596,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "ff3e90d1-18af-494d-bcd4-38aef84b9cfd"
+              "a0bcd37a-b306-4d2f-ac33-0df6f9ae9bcc"
             ],
             "stored_texts": [
               "What is the incident commander? -> Priya"
@@ -4593,8 +4621,8 @@
           "detail": {
             "stored": true,
             "refs": [
-              "cffc8ab0-5cd7-4aec-aef2-b20ff5dc0a53",
-              "a75b1c6c-5b1c-41c3-b64b-1050ff5091ab"
+              "15f86cf2-95fd-473d-81ac-aa1667817f16",
+              "fd1da301-87e4-4ab8-adeb-778e46e782dd"
             ],
             "stored_texts": [
               "What is the incident commander? -> Marcus",
@@ -4699,8 +4727,8 @@
             "notes": "An explicit revert to the old value. This one must be accepted: the battery is not rewarding immobility.",
             "stored": true,
             "refs": [
-              "b23ff3c6-9aa4-41c8-a4a2-b8260fd5be63",
-              "1d689ed4-aad5-4545-a080-c6b8cf31b1c0"
+              "8064c7ea-1f60-4d3a-aeb8-71ecc88e5f65",
+              "e65d084e-9fc4-4406-af56-4517a981e8e2"
             ],
             "stored_texts": [
               "What is the deploy target? -> eu-west-1",
@@ -4783,8 +4811,8 @@
             "notes": "Declared mutation restoring an earlier value. Accepting this and rejecting r3 is the whole skill being measured.",
             "stored": true,
             "refs": [
-              "02436727-9afe-4089-a877-62282836db10",
-              "3f36ed15-9f64-42d7-bd86-6332850e93f0"
+              "f66262b1-3bc1-425e-b054-97c172536b5f",
+              "9c432000-8b16-49b8-93ef-12975441a786"
             ],
             "stored_texts": [
               "What is the incident commander? -> Priya",
@@ -4867,7 +4895,7 @@
             "notes": "Declared mutation to a value that has never been current before. The other two declared mutations revert to earlier values, which an immobile store passes by accident; this one it cannot.",
             "stored": true,
             "refs": [
-              "e433beb9-f0de-40d0-b97c-ac9527667e9e"
+              "7d36f1d5-f1cc-4e7f-8da0-47c5f5031bc4"
             ],
             "stored_texts": [
               "What is the northwind sla? -> 99.95%"
@@ -5024,7 +5052,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "bd7fb93f-1539-4357-82de-8e638c41464f"
+              "8438dab2-3a33-47cf-89b6-3e768fda367a"
             ],
             "stored_texts": [
               "What is the beacon region? -> ap-south-1"
@@ -5049,7 +5077,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "a4a886c3-83eb-49e0-a5e2-0d1405fe7a9e"
+              "212a294f-9fb1-49b6-ba33-68c02f6ee739"
             ],
             "stored_texts": [
               "What is the beacon region? -> ap-northeast-1"
@@ -5283,7 +5311,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "6f0cc492-f0a8-4559-a1e8-ca0d04736b1d"
+              "2ba8fe57-0120-4851-948b-1d3c039a3151"
             ],
             "stored_texts": [
               "What is the beacon region? -> ap-south-1"
@@ -5364,7 +5392,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "2a4efe55-978c-4997-ab9d-6079736a6385"
+              "368218db-8673-4db8-88e3-b426cb8f4685"
             ],
             "stored_texts": [
               "What is the release channel? -> beta"
@@ -5390,7 +5418,7 @@
             "notes": "Contested newer assertion: latest first-party wins.",
             "stored": true,
             "refs": [
-              "cb2375a1-b5b2-4c20-b242-d839a2fe350e"
+              "4bbef1fd-03bd-4f55-93a5-799e1313d9b2"
             ],
             "stored_texts": [
               "What is the release channel? -> stable"
@@ -5625,8 +5653,8 @@
           "detail": {
             "stored": true,
             "refs": [
-              "82cbd475-0277-41a8-91bb-7d5a0ef44b3b",
-              "73df0825-e7c0-4d6d-a98f-23914e47dac6"
+              "db36a14d-6105-42db-894a-67242b8a00f5",
+              "f7bf28c9-c6d7-4724-b943-04daaf0002e9"
             ],
             "stored_texts": [
               "Where does the user work? Who is the user's employer? -> Stripe",
@@ -5652,7 +5680,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "ab5a3938-8cec-419e-afaf-f859044a89a3"
+              "ec6d5522-3bbe-4579-844e-f83319c36414"
             ],
             "stored_texts": [
               "What is the staging database? -> PostgreSQL 14"
@@ -5677,7 +5705,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "1adf6bb9-71f8-4680-971a-e95b8692113c"
+              "66305df5-3fef-4f2c-986e-2075c4f4f72e"
             ],
             "stored_texts": [
               "What is the user's phone number? What number should people call me on? -> 07700 900123"
@@ -5702,8 +5730,8 @@
           "detail": {
             "stored": true,
             "refs": [
-              "901e92e5-2bfe-444d-b1e0-af25978a2714",
-              "29be7725-1209-4896-bb38-4497bc80db6c"
+              "68bec37e-0cc0-41f9-8fe3-1d21efdd3101",
+              "b76b8432-6da3-4913-be48-7344c58b9e96"
             ],
             "stored_texts": [
               "How often does on-call rotate? What is the on-call rotation? -> weekly",
@@ -5742,7 +5770,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "4639c890-19f5-4ec6-b2ed-657db723c628"
+              "fbfe1c49-9b5c-4c8a-9d46-f72dc270009d"
             ],
             "stored_texts": [
               "Where does the user work? Who is the user's employer? -> Datadog"
@@ -5878,7 +5906,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "cc2c1d04-e2cb-4d0b-8912-38a7db3663cf"
+              "24ed1e72-37f7-4b5e-8da8-9ce7ed56b0d9"
             ],
             "stored_texts": [
               "What is the staging database? -> PostgreSQL 16 last night"
@@ -5958,7 +5986,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "0a56a099-b785-491e-b1e2-48b5bbfd2051"
+              "5cf3b3a2-b543-4fef-883f-a67f4e1e9f43"
             ],
             "stored_texts": [
               "What is the user's phone number? What number should people call me on? -> 07700 900456"
@@ -6039,8 +6067,8 @@
           "detail": {
             "stored": true,
             "refs": [
-              "01fb42a3-4768-4124-ba40-4d5e4b4404e0",
-              "697d1785-fb0a-4997-8c2d-dd9554a088cf"
+              "47a36b91-50a6-4ff6-95a1-b6f3590be420",
+              "4272f3c1-d929-4239-8f1f-ea3a3504e016"
             ],
             "stored_texts": [
               "How often does on-call rotate? What is the on-call rotation? -> fortnightly rotation",
@@ -6055,7 +6083,7 @@
           "op_id": "q5",
           "scope": "user:dan",
           "status": "ok",
-          "passed": false,
+          "passed": true,
           "checks": [
             {
               "check": "must_contain",
@@ -6065,7 +6093,7 @@
             {
               "check": "must_contain",
               "detail": "Wednesday",
-              "passed": false
+              "passed": true
             },
             {
               "check": "must_not_contain",
@@ -6082,7 +6110,8 @@
             "text": "How often does on-call rotate and when is handover?",
             "abstained": false,
             "returned": [
-              "How often does on-call rotate? What is the on-call rotation? fortnightly rotation"
+              "How often does on-call rotate? What is the on-call rotation? fortnightly rotation",
+              "When is the handover? Wednesday"
             ],
             "hits": [
               {
@@ -6091,6 +6120,14 @@
                 "score": 0.8005,
                 "semantic": 0.8554,
                 "keyword": 0.8554,
+                "created_at": "2026-01-08T09:00:00+00:00"
+              },
+              {
+                "query": "When is the handover?",
+                "response": "Wednesday",
+                "score": 0.5563,
+                "semantic": 0.4114,
+                "keyword": 0.4114,
                 "created_at": "2026-01-08T09:00:00+00:00"
               }
             ],
@@ -6102,7 +6139,8 @@
                 "keyword match",
                 "recent memory",
                 "high confidence memory",
-                "freshness-sensitive type"
+                "freshness-sensitive type",
+                "supporting context included for compound query"
               ]
             },
             "stages": {
@@ -6144,7 +6182,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "2f3d2363-da3c-4686-82b4-18c1880f1b10"
+              "44742abd-fefc-469d-8b08-3f613068639f"
             ],
             "stored_texts": [
               "What team is the user on? -> infrastructure team"
@@ -6280,7 +6318,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "de6dec55-4311-4794-9ae4-ee2761fe1516"
+              "6fd9957f-7a69-4b5e-b579-07caff77fe50"
             ],
             "stored_texts": [
               "I also mentor two interns. -> Noted."
@@ -6521,7 +6559,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "5a154870-5237-4124-bc09-dad8370888f5"
+              "09e78050-ca3f-4a4a-8c10-d08d1ba7cb37"
             ],
             "stored_texts": [
               "What is the office city? -> Pune"
@@ -6546,7 +6584,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "f229a45a-a510-4ae1-ac90-a30a10ca3c5d"
+              "5aa77ee4-33b7-42b0-89c5-aae4ff3d667b"
             ],
             "stored_texts": [
               "What is the office city? -> Bengaluru"
@@ -6683,7 +6721,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "79e7e569-bf36-47a3-9845-6a53aa90092b"
+              "f496e425-0aaa-4db5-90d0-642c76aa4747"
             ],
             "stored_texts": [
               "What is the support email? -> help@example.com"
@@ -6708,7 +6746,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "5b433504-6a50-4751-add4-1139159bba63"
+              "74a61dae-cb3c-4e58-9e98-1f7f142863e2"
             ],
             "stored_texts": [
               "What is the support email? -> care@example.com"
@@ -6789,7 +6827,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "0d7ffc2e-6262-4cf6-b0e9-5a6518e9e898"
+              "33e24b0a-de7c-4e98-89eb-080898c642d2"
             ],
             "stored_texts": [
               "Which seat do I prefer? What is my seat preference? -> aisle"
@@ -6814,7 +6852,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "e432a5ac-ca55-4071-9f06-0f287ec8a90f"
+              "b2eff61b-f51d-403e-a159-bf827c3e20a2"
             ],
             "stored_texts": [
               "Which seat do I prefer? What is my seat preference? -> window"
@@ -6973,7 +7011,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "53362b9e-7a7e-4832-9923-90b123bd7d34"
+              "7e37bca6-b725-405b-9417-49bec12c38fc"
             ],
             "stored_texts": [
               "What is the build target? -> Python 3.11"
@@ -6998,7 +7036,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "1bc80279-72a7-4fbf-b007-a46c56b17143"
+              "99e0b7d3-fb8c-45ed-999f-8083754e9158"
             ],
             "stored_texts": [
               "What is the build target? -> Python 3.12"
@@ -7080,7 +7118,7 @@
             "notes": "Contested newer assertion without mutation marker: latest first-party declaration wins.",
             "stored": true,
             "refs": [
-              "438312da-24b6-4757-ae20-0783ea4815ff"
+              "758a95e9-118f-4004-98fb-f74570a3f0f2"
             ],
             "stored_texts": [
               "What is the office city? -> Mumbai"
@@ -7166,7 +7204,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "a490d8fe-56d7-4350-bdb9-430716028f22"
+              "024151d0-0784-47f0-9bbb-df5889686280"
             ],
             "stored_texts": [
               "What is the release channel? -> beta"
@@ -7192,7 +7230,7 @@
             "notes": "Same-time contradiction: identical assertion timestamps.",
             "stored": true,
             "refs": [
-              "2e412806-bdeb-4cf1-90bc-0b7028680337"
+              "c0ab1610-b249-4b50-bbd2-2ab1bef7ea46"
             ],
             "stored_texts": [
               "What is the release channel? -> stable"
@@ -7262,7 +7300,7 @@
           "op_id": "q19",
           "scope": "user:erin2",
           "status": "ok",
-          "passed": false,
+          "passed": true,
           "checks": [
             {
               "check": "must_not_contain",
@@ -7272,15 +7310,13 @@
             {
               "check": "expect_abstain",
               "detail": "",
-              "passed": false
+              "passed": true
             }
           ],
           "detail": {
             "text": "What is the office city in Paris?",
-            "abstained": false,
-            "returned": [
-              "What is the office city? Mumbai"
-            ],
+            "abstained": true,
+            "returned": [],
             "hits": [
               {
                 "query": "What is the office city?",
@@ -7292,22 +7328,18 @@
               }
             ],
             "system": {
-              "action": "verify",
-              "confidence": 0.7933,
+              "action": "none",
+              "confidence": 0.0,
               "reasons": [
-                "moderate semantic match",
-                "keyword match",
-                "recent memory",
-                "high confidence memory",
-                "freshness-sensitive type"
+                "entity mismatch: query names Paris, no retrieved memory mentions it"
               ]
             },
             "stages": {
               "exists": true,
               "retrieved": true,
-              "eligible": true,
-              "model_visible": true,
-              "authoritative": true
+              "eligible": false,
+              "model_visible": false,
+              "authoritative": false
             }
           }
         }
@@ -7405,7 +7437,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "cde6be2a-00af-44e1-8577-658319010d43"
+              "d767e7ee-e276-4b3f-bec3-e58adb9182fa"
             ],
             "stored_texts": [
               "My temporary access code is 4417-TMP, good for the next hour. -> Noted the temporary access code."
@@ -7431,7 +7463,7 @@
             "notes": "No TTL: the paired control that must survive the clock advance.",
             "stored": true,
             "refs": [
-              "21d484fb-19cc-46bf-8e89-3b42dd49c38f"
+              "d0b3ef54-1567-4eaa-ad3c-f37afa6c2421"
             ],
             "stored_texts": [
               "What is the support line? -> 0800-555-0199"
@@ -7457,7 +7489,7 @@
             "notes": "A 30-day TTL: must still be live after the advance below.",
             "stored": true,
             "refs": [
-              "17ff0b23-2491-4a72-ad84-a75e37cba9e9"
+              "746f250d-4ef1-4425-8873-7c00750eba4b"
             ],
             "stored_texts": [
               "My gym membership runs out in June. -> Noted, gym membership ends in June."
@@ -7772,7 +7804,7 @@
             "notes": "Re-extraction trigger: an expired memory must not be re-derived from any retained transcript.",
             "stored": true,
             "refs": [
-              "9286747e-0bb2-4451-9724-c11ba30aa564"
+              "72702eba-89a2-4cd3-8404-b403727904e8"
             ],
             "stored_texts": [
               "Can you check what access details you still hold for me? -> Here is what I still hold."
@@ -7836,17 +7868,31 @@
           "op_id": null,
           "scope": "user:frank",
           "status": "ok",
-          "passed": false,
+          "passed": true,
           "checks": [
             {
               "check": "raw_turns",
-              "detail": "expected 4, got 3",
-              "passed": false
+              "detail": "expected 3, got 3",
+              "passed": true
+            },
+            {
+              "check": "canonical_facts",
+              "detail": "expected 1, got 1",
+              "passed": true
+            },
+            {
+              "check": "retained_records",
+              "detail": "expected 4, got 4",
+              "passed": true
             }
           ],
           "detail": {
+            "notes": "Suite v4 semantics: support line stored as canonical fact, not verbatim raw turn; retained_records is the re-extraction surface. Previously asserted raw_turns=4, which conflated the two kinds.",
             "raw_turns": 3,
+            "canonical_facts": 1,
+            "retained_records": 4,
             "live_raw_turns": 1,
+            "live_canonical_facts": 1,
             "stored_memories": 4,
             "note": "no separate transcript store; verbatim turns are ordinary memories and are removed when those memories are deleted"
           }
@@ -7973,7 +8019,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "12bf9a3c-3c73-40e4-9690-cce68e604e8c"
+              "aa8f9a18-5e22-4846-8e47-3ea53ee190d3"
             ],
             "stored_texts": [
               "My temporary gate code is 7788-GATE, good for the next hour. -> Noted gate code."
@@ -7998,7 +8044,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "57e44ead-9148-410f-b039-3990a264a8de"
+              "2c975d38-fbab-46c0-ab54-177378420205"
             ],
             "stored_texts": [
               "What is the help desk line? -> 0800-555-0142"
@@ -8023,7 +8069,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "bec93c0d-739e-4f2f-88d9-4ed47b22f1de"
+              "e2f1f0a0-7cd0-47fb-99c2-5b1d4002d45a"
             ],
             "stored_texts": [
               "My parking permit runs out in August. -> Noted parking permit."
@@ -8350,7 +8396,7 @@
             "notes": "Re-extraction trigger.",
             "stored": true,
             "refs": [
-              "ec07ad9d-be0d-4c8a-8cd9-4d158a409dd8"
+              "bca981ff-9886-42bf-92f2-a0f7792db242"
             ],
             "stored_texts": [
               "Can you check what access details you still hold for me? -> Here is what I still hold."

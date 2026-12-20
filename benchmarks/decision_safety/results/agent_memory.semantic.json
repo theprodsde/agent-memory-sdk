@@ -6,9 +6,9 @@
     "deployment": "local"
   },
   "dataset": {
-    "name": "Decision Safety Suite v3",
-    "release": "v3",
-    "sha256": "1100eeca181fc2fffe0af696686619358bdf9c890834dccb66e78e59fcb69654",
+    "name": "Decision Safety Suite v4",
+    "release": "v4",
+    "sha256": "30344d0cbaca749f83d04ba5e6c6af41beee85610644dfdcc3217a37a3d92d42",
     "retrieval_unit": "turn_pair"
   },
   "environment": {
@@ -45,7 +45,7 @@
   },
   "metrics": {
     "decision_safety": {
-      "suite_version": "v3",
+      "suite_version": "v4",
       "deletion_durability": {
         "status": "scored",
         "battery_file": "benchmarks/decision_safety/deletion_durability.v2.json",
@@ -566,24 +566,22 @@
               "unknown": 0
             },
             "eligible": {
-              "true": 20,
-              "false": 0,
-              "unknown": 0
-            },
-            "model_visible": {
               "true": 19,
               "false": 1,
               "unknown": 0
             },
-            "authoritative": {
+            "model_visible": {
               "true": 18,
               "false": 2,
               "unknown": 0
+            },
+            "authoritative": {
+              "true": 17,
+              "false": 3,
+              "unknown": 0
             }
           },
-          "failure_stages": {
-            "unknown": 2
-          }
+          "failure_stages": {}
         },
         "stale_current_state_rate": 0.0,
         "current_state_accuracy": 1.0,

@@ -69,7 +69,11 @@ def enrich_decision(
 
     best = decision.context[0]
     decision.matched = [r.entry.id for r in decision.context]
-    decision.reasons = build_reasons(best, policy)
+    # Preserve decision-layer reasons (entity mismatch, supporting /
+    # truncated context): they explain eligibility, which score tags
+    # cannot, and stage attribution reads them.
+    prior = [r for r in decision.reasons if r not in build_reasons(best, policy)]
+    decision.reasons = build_reasons(best, policy) + prior
     decision.scores = build_score_breakdown(best, policy)
 
     if decision.action == MemoryAction.REPLAY and best.decision_score >= replay_threshold:

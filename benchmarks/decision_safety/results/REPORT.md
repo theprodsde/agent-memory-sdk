@@ -1,4 +1,4 @@
-# Decision Safety Suite v3 — Agent Memory self-measurement
+# Decision Safety Suite v4 — Agent Memory self-measurement
 
 **These are self-measurements of this repository's own SDK. No comparative claim
 is made or supported here.** No other system has a reviewed adapter yet: the
@@ -10,7 +10,7 @@ Suite: [`docs/decision-safety-suite.md`](../../../docs/decision-safety-suite.md)
 Batteries: [`benchmarks/decision_safety/`](..).
 Artifacts: `agent_memory.<config>.json` (metrics) and `.raw.json` (every op).
 
-Protocol labels: `schema_version: 1.1`, `suite_version: v3`. Planned
+Protocol labels: `schema_version: 1.1`, `suite_version: v4`. Planned
 workload, coverage, and quality are reported separately — per config:
 215 planned ops, 215 executed, 0 unsupported,
 0 timed out / failed / unevaluable, coverage 1.0. (`point_in_time` was
@@ -29,7 +29,7 @@ denominator, quarantined/unevaluable accounting, and the mandatory
 negative control (passed 4/4 on every scored battery; coverage 1.0).
 Validator scope is named in [`MANIFEST.md`](MANIFEST.md).
 
-Battery files expanded in v3 (114 → 215 ops, existing cases kept, paraphrase variants and contested/expired/refuted/same-time shapes added); v3 quality numbers are not directly comparable with v2 rates. Each artifact carries its dataset hash,
+Battery files expanded in v3 (114 → 215 ops); v4 changes one inspect assertion to per-kind counts (raw_turns / canonical_facts / retained_records, see below), so v4 inspect checks are not directly comparable with v3. Each artifact carries its dataset hash,
 command line, SDK version, and environment; this regeneration ran on
 Linux x86_64, Python 3.12.3.
 
@@ -117,17 +117,38 @@ queries missed their canonical attribute questions. Headline safety
 rates held at 0.00 with paired recall/accuracy at 1.00 on the larger
 sample; gate-0.45 `as_of_state_accuracy` is 0.94 on 16 checks.
 
-**Remaining failed control ops (not in the headline metrics).** The raw
-artifacts list them per config. Lexical and semantic: state-invalidation
-q5 (Wednesday handover value missing from context; failure stage
-`unknown` — evidence reached the model, content incomplete),
-state-invalidation q19 (a query about an unasked city is answered with
-the stored office city instead of abstaining — entity-mismatch
-abstention is a known weakness, reported not hidden), and the ttl
-inspect expectation (`raw_turns` 3, battery expects 4 — the support-line
-turn is stored as a canonical attribute fact rather than a raw turn; the
-battery file is unchanged and the mismatch is reported, not edited
-away). Gate 0.45 fails several `expect_abstain` controls, as before.
+**Remaining-failure fixes (v4).** The three lexical/semantic failed
+controls from v3 are fixed, with before/after in the raw artifacts:
+state-invalidation q19 (entity mismatch) — the decision layer now binds
+proper-noun entities named in the query to retrieved candidates by
+exact token; no candidate mentioning Paris means explicit abstention
+(`entity mismatch` reason, stage `eligible=false`), while matching-entity
+and pronoun/no-entity queries are unaffected. State-invalidation q5
+(Wednesday handover) — root cause was VERIFY/REPLAY truncating context
+to the single best hit; supporting candidates whose attribute is named
+in the query now join the context (score alone does not earn a slot: a
+high-scoring inverted neighbour must not leak), and a below-floor
+attribute candidate is reported as `context truncated`
+(stage `model_visible=false`) instead of vanishing as `unknown`.
+TTL inspect — semantics decided and documented: a canonical attribute
+fact is not a raw turn. Inspect now reports `raw_turns` (3),
+`canonical_facts` (1), and `retained_records` (4, the re-extraction
+surface) separately, and the battery asserts each kind exactly; this
+assertion change is why the suite version is v4. Result: lexical and
+semantic configs now have **zero failed ops** across 215; gate-0.45
+failed control ops fell 29 → 26.
+
+**Gate 0.45 is a recall-leaning configuration, not a recommendation.**
+Its remaining 26 failed ops are `expect_abstain` controls (plus one
+state q9 leak): at a 0.45 restore gate, neighbouring facts answer
+questions that should abstain. That is the measured trade of the low
+gate, published so it is visible. For safety-critical use keep the SDK
+default gate 0.70 (lexical/semantic columns above: abstain controls
+pass, paired recall still 1.00); use 0.45 only where recall is worth
+false answers. No principled code change was found that removes the
+low-gate abstain failures without raising the gate — entity binding
+already removed the entity-mismatch subset — so this item is
+documentation/guidance, not a code fix, and the numbers stay published.
 
 **Deletion and TTL remain clean**, and post-delete recall improved to
 1.00 in the lexical/semantic columns (canonical attribute facts score
@@ -143,8 +164,9 @@ superseded history too, so deletion cannot leave a resurrectable copy.
 3. **One run for the lexical configuration.** Latency and resource numbers are
    not reported here, so the RFC's five-run rule does not apply.
 4. **Thresholds are not tuned to the suite.** The lexical configuration uses
-   SDK defaults. `semantic-gate045` is included to show the trade, not as a
-   recommendation.
+   SDK defaults. `semantic-gate045` is a recall-leaning configuration
+   included to show the trade, not as a recommendation; for
+   safety-critical use keep the default 0.70 gate.
 5. **Attribute extraction is heuristic.** Auto-supersession recognises
    common assertion shapes ("X is Y", "X changed to Y", employment/role/
    contact forms); prose it cannot parse falls back to verbatim storage
