@@ -88,3 +88,12 @@ To run against a live Smriti service instance:
 export SMRITI_API_URL="https://smriti-kaal.vercel.app/api"
 export SMRITI_API_KEY="your-api-key"
 ```
+python -m benchmarks.decision_safety.runner --adapter smriti \
+  --out benchmarks/decision_safety/results/smriti.hosted.json \
+  --raw benchmarks/decision_safety/results/smriti.hosted.raw.json
+```
+
+> **Endpoint to confirm:** the adapter code defaults `SMRITI_API_URL` to
+> `https://api.smriti.ai`, while this README documents
+> `https://smriti-kaal.vercel.app/api`. One is stale — set `SMRITI_API_URL`
+> explicitly until the maintainer confirms the live base URL.

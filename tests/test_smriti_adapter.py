@@ -158,3 +158,13 @@ def test_smriti_adapter_delete_and_inspect():
     info = adapter.inspect(scope="user:alice")
     assert info["raw_turns"] == 0
     assert info["stored_memories"] == 5
+
+
+def test_runner_loads_smriti_adapter():
+    # Regression: SmritiAdapter merged in PR #46 but was never wired into
+    # the runner, so `--adapter smriti` failed as unknown.
+    from benchmarks.decision_safety.runner import _load_adapter
+
+    adapter = _load_adapter("smriti")
+    assert isinstance(adapter, SmritiAdapter)
+    assert adapter.validate_declaration() == []

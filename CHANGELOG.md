@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **Smriti adapter wired into the runner.** `SmritiAdapter` merged in
+  PR #46 but `_load_adapter` never learned the `smriti` name, so
+  `--adapter smriti` failed as unknown. Loader branch + regression test
+  added; adapters README now shows the run command and flags that the
+  adapter's default `SMRITI_API_URL` (`api.smriti.ai`) disagrees with the
+  documented endpoint (`smriti-kaal.vercel.app/api`) pending maintainer
+  confirmation.
 - **Bloom NONE fast-path false negatives.** Bloom tokens came from the
   regex tokenizer (`max_retry_count` whole, `café` accented, single
   characters dropped) while FTS5 unicode61 splits on underscores, folds

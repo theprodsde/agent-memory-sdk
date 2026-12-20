@@ -1387,7 +1387,17 @@ def _load_adapter(
         except PendingMaintainerReview as exc:
             # Not a crash: refusing to run is the adapter's designed behaviour.
             raise SystemExit(f"mem0 adapter unavailable: {exc}") from None
-    raise SystemExit(f"unknown adapter {name!r} (choices: agent-memory, mem0)")
+    if name == "smriti":
+        from benchmarks.decision_safety.adapters.smriti_adapter import (
+            SmritiAdapter,
+        )
+
+        # Hosted service: endpoint/key come from SMRITI_API_URL /
+        # SMRITI_API_KEY env vars, set by whoever runs it.
+        return SmritiAdapter()
+    raise SystemExit(
+        f"unknown adapter {name!r} (choices: agent-memory, mem0, smriti)"
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
