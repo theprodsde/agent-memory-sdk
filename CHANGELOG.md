@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Decision Safety Suite v3: battery expansion.** 114 → 215 planned ops
+  (existing cases kept; paraphrase variants, contested/same-time/
+  refuted/expired shapes, boundary `as_of`, delete-current-must-not-
+  resurrect-history). `suite_version: v3`; rates not directly comparable
+  with v2. Expansion found/fixed change-shape value truncation at
+  decimal/email dots and two paraphrase alias misses. Regenerated
+  artifacts: headline safety 0.00 / paired recall 1.00 held on the larger
+  sample, gate-0.45 `as_of_state_accuracy` 0.94; remaining failed
+  controls (Wednesday context, entity-mismatch abstention, ttl
+  raw_turns, gate-0.45 abstain controls) documented in REPORT.md.
+
+
 ### Added
 - **Stage attribution, declared policy, provenance hardening, injectable
   clock.** Decision-safety queries record the five stages

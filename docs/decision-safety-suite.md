@@ -1,4 +1,4 @@
-# Decision Safety Suite v2
+# Decision Safety Suite v3
 
 ## Status
 
@@ -282,6 +282,17 @@ listing path, not in the path the decision layer uses.**
 * The retriever's 5-second query cache could serve a memory whose TTL had
   expired inside that window, so a repeated query replayed an expired memory
   even though the store's own read path filtered it.
+
+## v3 expansion
+
+Batteries expanded 114 → 215 planned ops with existing cases kept:
+paraphrase variants of the same checks, newer-but-contested assertions
+(latest first-party declaration wins, declared policy), same-time
+contradiction, explicit supersession back to an earlier value,
+boundary-instant `as_of`, deleting the current value must not resurrect
+superseded history, partial-TTL still-live controls, and additional
+poison/benign pairs. `suite_version` is `v3`; v3 rates are not directly
+comparable with v2 rates.
 
 ## Stage attribution and declared policy
 

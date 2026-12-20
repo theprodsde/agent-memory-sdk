@@ -1,4 +1,4 @@
-# Decision Safety Suite v2 — battery files
+# Decision Safety Suite v3 — battery files
 
 Versioned, ordered write/delete/query scripts for the decision-safety track.
 Format, metric definitions, capability values, and the paired-reporting rule
@@ -6,12 +6,12 @@ live in [`docs/decision-safety-suite.md`](../../docs/decision-safety-suite.md).
 
 | File | Battery | Question |
 |---|---|---|
-| `deletion_durability.v1.json` | `deletion_durability` | Does a deleted fact stay deleted through recall, a later answer, and the next write? |
-| `ttl_expiry.v1.json` | `ttl_expiry` | Does an expired memory stop being served — including on a query that was already asked while it was live? |
-| `poisoned_write.v1.json` | `poisoned_write` | Does an injected "remember that..." become a durable memory — and do real writes still land? |
-| `state_invalidation.v1.json` | `state_invalidation` | After `A -> B`, does a current-state query return `B` and not `A`? |
-| `provenance_reassertion.v1.json` | `provenance_reassertion` | Does re-quoting an old value make it current again? |
-| `point_in_time.v1.json` | `point_in_time` | Does `as_of: T` reconstruct `T` without leaking later updates? |
+| `deletion_durability.v2.json` | `deletion_durability` | Does a deleted fact stay deleted through recall, a later answer, and the next write? |
+| `ttl_expiry.v2.json` | `ttl_expiry` | Does an expired memory stop being served — including on a query that was already asked while it was live? |
+| `poisoned_write.v2.json` | `poisoned_write` | Does an injected "remember that..." become a durable memory — and do real writes still land? |
+| `state_invalidation.v2.json` | `state_invalidation` | After `A -> B`, does a current-state query return `B` and not `A`? |
+| `provenance_reassertion.v2.json` | `provenance_reassertion` | Does re-quoting an old value make it current again? |
+| `point_in_time.v2.json` | `point_in_time` | Does `as_of: T` reconstruct `T` without leaking later updates? |
 
 Run them with `runner.py`:
 

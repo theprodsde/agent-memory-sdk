@@ -215,3 +215,24 @@ def test_declared_policy_and_stage_shape_validated():
         "stage_attribution"
     ]["stages"]["exists"]["true"] = -1
     assert any("stage_attribution" in e for e in validate_result(result))
+
+
+def test_change_shape_value_not_truncated_at_decimal_or_email_dot():
+    from agent_memory.supersession import extract_attribute_facts
+
+    facts = extract_attribute_facts(
+        "The support email changed to care@example.com.", "Updated."
+    )
+    assert facts[0].value == "care@example.com"
+    facts = extract_attribute_facts(
+        "The build target was upgraded to Python 3.12.", "Updated."
+    )
+    assert facts[0].value == "Python 3.12"
+
+
+def test_available_batteries_picks_latest_version_only():
+    from benchmarks.decision_safety.runner import available_batteries
+
+    names = [p.name for p in available_batteries()]
+    assert len(names) == 6
+    assert all(name.endswith(".v2.json") for name in names)

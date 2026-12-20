@@ -44,7 +44,8 @@ def _attribute_question(attribute: str) -> str:
     aliases = {
         "employer": "Where does the user work? Who is the user's employer?",
         "team": "What team is the user on?",
-        "phone number": "What is the user's phone number?",
+        "phone number": "What is the user's phone number? What number should people call me on?",
+        "home address": "What is my home address? Where do I live?",
         "handover": "When is the handover?",
         "seat preference": "Which seat do I prefer? What is my seat preference?",
         "on-call rotation": "How often does on-call rotate? "

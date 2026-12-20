@@ -195,12 +195,12 @@ _PATTERNS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(
         r"^(?:the |our |my )?(?P<attribute>[\w][\w\s\-]*?) "
         r"(?:changed|moved|slipped|was upgraded|upgraded|switched) to "
-        r"(?:an? )?(?P<value>.+?)(?:\.|,|$)", re.I),
+        r"(?:an? )?(?P<value>.+?)(?:\.(?:\s|$)|,|$)", re.I),
      "generic"),
     # "Launch moved again, 2 May"
     (re.compile(
         r"^(?:the )?(?P<attribute>[\w][\w\s\-]*?) moved again,?\s+"
-        r"(?P<value>.+?)(?:\.|$)", re.I),
+        r"(?P<value>.+?)(?:\.(?:\s|$)|$)", re.I),
      "generic"),
     # Revert: "Revert the deploy target back to eu-west-1"
     (re.compile(

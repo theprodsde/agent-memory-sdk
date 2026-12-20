@@ -1,6 +1,6 @@
-# Decision Safety Suite v2 — Adapters
+# Decision Safety Suite v3 — Adapters
 
-This directory contains adapter implementations connecting various memory systems to the Decision Safety Suite v2 runner.
+This directory contains adapter implementations connecting various memory systems to the Decision Safety Suite v3 runner.
 
 Each adapter implements the [`DecisionSafetyAdapter`](base.py) base contract, translating benchmark operations (`write`, `delete`, `delete_scope`, `query`, `query_as_of`, `advance_clock`, `inspect`) into the target system's native API.
 

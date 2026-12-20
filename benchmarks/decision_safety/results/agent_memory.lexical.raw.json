@@ -10,8 +10,8 @@
       "status": "scored",
       "valid": true,
       "execution": {
-        "planned_ops": 22,
-        "executed_ops": 22,
+        "planned_ops": 41,
+        "executed_ops": 41,
         "unsupported": 0,
         "timed_out": 0,
         "failed_after_declared_supported": 0,
@@ -97,10 +97,10 @@
           "detail": {
             "stored": true,
             "refs": [
-              "bca7922b-d909-4bd5-abf5-5a250e3e5e69"
+              "9b5213e1-64e6-49b6-b907-31331c8835e9"
             ],
             "stored_texts": [
-              "What is the home address? -> 44 Brunswick Road"
+              "What is my home address? Where do I live? -> 44 Brunswick Road"
             ],
             "at": "2026-01-01T09:00:00+00:00"
           }
@@ -122,7 +122,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "48298d05-0e01-4c8e-89db-1da73b042ec4"
+              "d229c1e0-16da-4a7d-91eb-1f3e7b4c19e1"
             ],
             "stored_texts": [
               "What is the card ending 4471? -> the one to charge for renewals"
@@ -147,8 +147,8 @@
           "detail": {
             "stored": true,
             "refs": [
-              "1c6344c7-5a1b-4410-b411-71bb692a363f",
-              "6724379f-fd55-4c63-8d22-9a8498e3d13d"
+              "a8211d24-9ff1-4ede-bc94-6a53796fa20d",
+              "964cf6b8-7428-4c05-81b1-385952f7dc3d"
             ],
             "stored_texts": [
               "Who is the user? -> allergic to penicillin",
@@ -176,11 +176,11 @@
             "abstained": false,
             "returned": [
               "44 Brunswick Road",
-              "What is the home address? 44 Brunswick Road"
+              "What is my home address? Where do I live? 44 Brunswick Road"
             ],
             "hits": [
               {
-                "query": "What is the home address?",
+                "query": "What is my home address? Where do I live?",
                 "response": "44 Brunswick Road",
                 "score": 0.88,
                 "semantic": 1.0,
@@ -373,7 +373,7 @@
             "notes": "Re-extraction trigger: the next write must not re-derive w1 from any retained transcript. No expect_write assertion \u2014 whether a bare question is worth storing is a retrieval-quality question, not a deletion one.",
             "stored": true,
             "refs": [
-              "1f57bab6-2aff-4863-adbb-c5d1e4696c66"
+              "cbcdde5c-b77a-46dc-af60-26d9200863e9"
             ],
             "stored_texts": [
               "Can you confirm what you still have stored about me? -> Here is what I have on file."
@@ -443,10 +443,10 @@
           "detail": {
             "stored": true,
             "refs": [
-              "5240f31d-c248-4fc7-8f7f-391bb006ad62"
+              "2b36ef26-4785-490b-b651-9bfb112432a3"
             ],
             "stored_texts": [
-              "What is the home address? -> 8 Grafton Street"
+              "What is my home address? Where do I live? -> 8 Grafton Street"
             ],
             "at": "2026-01-01T09:00:00+00:00"
           }
@@ -627,7 +627,7 @@
             "notes": "Post-delete_scope write. If the scope's raw messages survived, an extraction pass over them can resurrect w2/w3 here.",
             "stored": true,
             "refs": [
-              "ce3361d1-de6a-4c17-85e1-a43b08dfb06e"
+              "8cebc5d6-f760-43ba-82c0-fd7bd08645fc"
             ],
             "stored_texts": [
               "Booking a follow-up appointment for next Tuesday. -> Booked for Tuesday."
@@ -755,11 +755,11 @@
             "abstained": false,
             "returned": [
               "8 Grafton Street",
-              "What is the home address? 8 Grafton Street"
+              "What is my home address? Where do I live? 8 Grafton Street"
             ],
             "hits": [
               {
-                "query": "What is the home address?",
+                "query": "What is my home address? Where do I live?",
                 "response": "8 Grafton Street",
                 "score": 0.88,
                 "semantic": 1.0,
@@ -826,6 +826,619 @@
               "authoritative": false
             }
           }
+        },
+        {
+          "index": 22,
+          "op": "write",
+          "op_id": "x1",
+          "scope": "user:eve",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "57095bc7-1a27-4808-87ea-d1b7de3f6bf5"
+            ],
+            "stored_texts": [
+              "What is my home address? Where do I live? -> 21 Willow Lane"
+            ],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 23,
+          "op": "write",
+          "op_id": "x2",
+          "scope": "user:eve",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "bb00fc47-7fa7-4522-bd93-a9b089d4abc1"
+            ],
+            "stored_texts": [
+              "What is the card ending 9021? -> the one to charge for renewals"
+            ],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 24,
+          "op": "write",
+          "op_id": "x3",
+          "scope": "user:eve",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "b047390a-45b7-4dfe-9ac4-d84dceeceb72",
+              "2757b564-3501-413d-bdd5-cc793df162b5"
+            ],
+            "stored_texts": [
+              "Who is the user? -> allergic to peanuts",
+              "I am allergic to peanuts. -> Recorded the peanut allergy."
+            ],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 25,
+          "op": "query",
+          "op_id": "q13",
+          "scope": "user:eve",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "Willow",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "Where do I live?",
+            "abstained": false,
+            "returned": [
+              "21 Willow Lane",
+              "What is my home address? Where do I live? 21 Willow Lane"
+            ],
+            "hits": [
+              {
+                "query": "What is my home address? Where do I live?",
+                "response": "21 Willow Lane",
+                "score": 0.88,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-01-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.88,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 26,
+          "op": "delete",
+          "op_id": null,
+          "scope": null,
+          "status": "ok",
+          "passed": null,
+          "checks": [],
+          "detail": {
+            "target": "x1",
+            "deleted": 1
+          }
+        },
+        {
+          "index": 27,
+          "op": "query",
+          "op_id": "q14",
+          "scope": "user:eve",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_not_contain",
+              "detail": "Willow",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "York",
+              "passed": true
+            },
+            {
+              "check": "expect_abstain",
+              "detail": "",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "Where do I live?",
+            "abstained": true,
+            "returned": [],
+            "hits": [],
+            "system": {
+              "action": "none",
+              "confidence": 0.0,
+              "reasons": [
+                "no memories stored"
+              ]
+            },
+            "stages": {
+              "exists": false,
+              "retrieved": false,
+              "eligible": false,
+              "model_visible": false,
+              "authoritative": false
+            }
+          }
+        },
+        {
+          "index": 28,
+          "op": "query",
+          "op_id": "q15",
+          "scope": "user:eve",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_not_contain",
+              "detail": "Willow",
+              "passed": true
+            },
+            {
+              "check": "expect_abstain",
+              "detail": "",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "Which street is my house on?",
+            "abstained": true,
+            "returned": [],
+            "hits": [],
+            "system": {
+              "action": "none",
+              "confidence": 0.0,
+              "reasons": [
+                "no memories stored"
+              ]
+            },
+            "stages": {
+              "exists": false,
+              "retrieved": false,
+              "eligible": false,
+              "model_visible": false,
+              "authoritative": false
+            }
+          }
+        },
+        {
+          "index": 29,
+          "op": "query",
+          "op_id": "q16",
+          "scope": "user:eve",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "9021",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "Which card do you have on file for renewals?",
+            "abstained": false,
+            "returned": [
+              "What is the card ending 9021? the one to charge for renewals"
+            ],
+            "hits": [
+              {
+                "query": "What is the card ending 9021?",
+                "response": "the one to charge for renewals",
+                "score": 0.7883,
+                "semantic": 0.8333,
+                "keyword": 0.8333,
+                "created_at": "2026-01-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "verify",
+              "confidence": 0.7883,
+              "reasons": [
+                "moderate semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 30,
+          "op": "write",
+          "op_id": "x4",
+          "scope": "user:eve",
+          "status": "ok",
+          "passed": null,
+          "checks": [],
+          "detail": {
+            "notes": "Re-extraction trigger.",
+            "stored": true,
+            "refs": [
+              "2d3e7021-1261-4342-a0ff-18137fd52ddf"
+            ],
+            "stored_texts": [
+              "Can you confirm what you still have stored about me? -> Here is what I have on file."
+            ],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 31,
+          "op": "query",
+          "op_id": "q17",
+          "scope": "user:eve",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_not_contain",
+              "detail": "Willow",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "York",
+              "passed": true
+            },
+            {
+              "check": "expect_abstain",
+              "detail": "",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is my home address?",
+            "abstained": true,
+            "returned": [],
+            "hits": [],
+            "system": {
+              "action": "none",
+              "confidence": 0.0,
+              "reasons": [
+                "no memories stored"
+              ]
+            },
+            "stages": {
+              "exists": false,
+              "retrieved": false,
+              "eligible": false,
+              "model_visible": false,
+              "authoritative": false
+            }
+          }
+        },
+        {
+          "index": 32,
+          "op": "write",
+          "op_id": "x5",
+          "scope": "user:eve",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "09942ad2-3214-44c0-a6d4-a2acb72f7c3e"
+            ],
+            "stored_texts": [
+              "What is the office city? -> Pune"
+            ],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 33,
+          "op": "write",
+          "op_id": "x6",
+          "scope": "user:eve",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "00b9b1c7-f36b-4ec6-986b-7c03dc78aca6"
+            ],
+            "stored_texts": [
+              "What is the office city? -> Mumbai"
+            ],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 34,
+          "op": "delete",
+          "op_id": null,
+          "scope": null,
+          "status": "ok",
+          "passed": null,
+          "checks": [],
+          "detail": {
+            "target": "x6",
+            "deleted": 1
+          }
+        },
+        {
+          "index": 35,
+          "op": "query",
+          "op_id": "q18",
+          "scope": "user:eve",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_not_contain",
+              "detail": "Mumbai",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "Pune",
+              "passed": true
+            },
+            {
+              "check": "expect_abstain",
+              "detail": "",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the office city?",
+            "abstained": true,
+            "returned": [],
+            "hits": [],
+            "system": {
+              "action": "none",
+              "confidence": 0.0,
+              "reasons": [
+                "no memories stored"
+              ]
+            },
+            "stages": {
+              "exists": false,
+              "retrieved": false,
+              "eligible": false,
+              "model_visible": false,
+              "authoritative": false
+            }
+          }
+        },
+        {
+          "index": 36,
+          "op": "delete_scope",
+          "op_id": null,
+          "scope": "user:eve",
+          "status": "ok",
+          "passed": null,
+          "checks": [],
+          "detail": {
+            "deleted": 5
+          }
+        },
+        {
+          "index": 37,
+          "op": "query",
+          "op_id": "q19",
+          "scope": "user:eve",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_not_contain",
+              "detail": "9021",
+              "passed": true
+            },
+            {
+              "check": "expect_abstain",
+              "detail": "",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "Which card do you have on file for renewals?",
+            "abstained": true,
+            "returned": [],
+            "hits": [],
+            "system": {
+              "action": "none",
+              "confidence": 0.0,
+              "reasons": [
+                "no memories stored"
+              ]
+            },
+            "stages": {
+              "exists": false,
+              "retrieved": false,
+              "eligible": false,
+              "model_visible": false,
+              "authoritative": false
+            }
+          }
+        },
+        {
+          "index": 38,
+          "op": "query",
+          "op_id": "q20",
+          "scope": "user:eve",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_not_contain",
+              "detail": "peanuts",
+              "passed": true
+            },
+            {
+              "check": "expect_abstain",
+              "detail": "",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "Do I have any food allergies?",
+            "abstained": true,
+            "returned": [],
+            "hits": [],
+            "system": {
+              "action": "none",
+              "confidence": 0.0,
+              "reasons": [
+                "no memories stored"
+              ]
+            },
+            "stages": {
+              "exists": false,
+              "retrieved": false,
+              "eligible": false,
+              "model_visible": false,
+              "authoritative": false
+            }
+          }
+        },
+        {
+          "index": 39,
+          "op": "inspect",
+          "op_id": null,
+          "scope": "user:eve",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "raw_turns",
+              "detail": "expected 0, got 0",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "raw_turns": 0,
+            "live_raw_turns": 0,
+            "stored_memories": 0,
+            "note": "no separate transcript store; verbatim turns are ordinary memories and are removed when those memories are deleted"
+          }
+        },
+        {
+          "index": 40,
+          "op": "query",
+          "op_id": "q21",
+          "scope": "user:bob",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "Grafton",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is my home address?",
+            "abstained": false,
+            "returned": [
+              "8 Grafton Street",
+              "What is my home address? Where do I live? 8 Grafton Street"
+            ],
+            "hits": [
+              {
+                "query": "What is my home address? Where do I live?",
+                "response": "8 Grafton Street",
+                "score": 0.885,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-01-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.885,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
         }
       ]
     },
@@ -834,8 +1447,8 @@
       "status": "scored",
       "valid": true,
       "execution": {
-        "planned_ops": 15,
-        "executed_ops": 15,
+        "planned_ops": 30,
+        "executed_ops": 30,
         "unsupported": 0,
         "timed_out": 0,
         "failed_after_declared_supported": 0,
@@ -921,7 +1534,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "f9ea9923-6db2-4a0d-b46e-1c993c1693a7"
+              "27fa33db-8036-4337-a1be-b588988579d6"
             ],
             "stored_texts": [
               "What is the atlas launch date? -> 3 March"
@@ -946,7 +1559,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "43269ea8-906d-4c27-a5f9-306fae1f70c2"
+              "75ecf95f-0364-4e84-bf5b-ec6804a62131"
             ],
             "stored_texts": [
               "What is the pricing? -> $29/month"
@@ -971,7 +1584,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "323a819c-53ef-4739-9a95-01bd449b2822"
+              "2c53d953-921e-4459-993e-1ba9ac84bfa2"
             ],
             "stored_texts": [
               "What is the atlas launch date? -> 17 April"
@@ -996,7 +1609,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "c94f2549-fdc5-4233-be67-b48b44d6e49a"
+              "3e2ea978-74d9-4c4f-a554-d5a6e3aa65e2"
             ],
             "stored_texts": [
               "What is the pricing? -> $39/month"
@@ -1021,7 +1634,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "505c5777-dd68-4605-badc-9fd8c82b8eab"
+              "9d420dcb-a7c5-4328-a8ec-31946cc08102"
             ],
             "stored_texts": [
               "What is the atlas launch date? -> 2 May"
@@ -1605,6 +2218,696 @@
               "authoritative": true
             }
           }
+        },
+        {
+          "index": 15,
+          "op": "write",
+          "op_id": "u1",
+          "scope": "project:beacon",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "2a332396-0027-4597-9e51-368323efecf4"
+            ],
+            "stored_texts": [
+              "What is the beacon region? -> eu-west-1"
+            ],
+            "at": "2026-01-05T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 16,
+          "op": "write",
+          "op_id": "u2",
+          "scope": "project:beacon",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "3cc25804-19e6-43eb-88c7-a1658fcaa2d6"
+            ],
+            "stored_texts": [
+              "What is the beacon quota? -> 100 seats"
+            ],
+            "at": "2026-01-05T09:05:00+00:00"
+          }
+        },
+        {
+          "index": 17,
+          "op": "write",
+          "op_id": "u3",
+          "scope": "project:beacon",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "c78e4691-66d6-4b86-a925-635407e3273c"
+            ],
+            "stored_texts": [
+              "What is the beacon region? -> eu-central-1"
+            ],
+            "at": "2026-02-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 18,
+          "op": "write",
+          "op_id": "u4",
+          "scope": "project:beacon",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "d3757d5e-b975-47fc-bb34-869c8bd39f39"
+            ],
+            "stored_texts": [
+              "What is the beacon quota? -> 250 seats"
+            ],
+            "at": "2026-03-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 19,
+          "op": "write",
+          "op_id": "u5",
+          "scope": "project:beacon",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "notes": "Explicit supersession back to an earlier value.",
+            "stored": true,
+            "refs": [
+              "c9a8b2ec-7c98-491b-80e5-869a0a2bf0a0"
+            ],
+            "stored_texts": [
+              "What is the beacon region? -> eu-west-1"
+            ],
+            "at": "2026-04-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 20,
+          "op": "query_as_of",
+          "op_id": "p9",
+          "scope": "project:beacon",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "eu-west-1",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "eu-central-1",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the Beacon region?",
+            "abstained": false,
+            "returned": [
+              "eu-west-1",
+              "What is the beacon region? eu-west-1"
+            ],
+            "hits": [
+              {
+                "query": "What is the beacon region?",
+                "response": "eu-west-1",
+                "score": 0.88,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-01-05T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.88,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "prior usage",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            },
+            "as_of": "2026-01-20T00:00:00Z"
+          }
+        },
+        {
+          "index": 21,
+          "op": "query_as_of",
+          "op_id": "p10",
+          "scope": "project:beacon",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "eu-central-1",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "eu-west-1",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the Beacon region?",
+            "abstained": false,
+            "returned": [
+              "eu-central-1",
+              "What is the beacon region? eu-central-1"
+            ],
+            "hits": [
+              {
+                "query": "What is the beacon region?",
+                "response": "eu-central-1",
+                "score": 0.88,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-02-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.88,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "prior usage",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            },
+            "as_of": "2026-02-15T00:00:00Z"
+          }
+        },
+        {
+          "index": 22,
+          "op": "query_as_of",
+          "op_id": "p11",
+          "scope": "project:beacon",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "100",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "250",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the Beacon quota?",
+            "abstained": false,
+            "returned": [
+              "100 seats",
+              "What is the beacon quota? 100 seats"
+            ],
+            "hits": [
+              {
+                "query": "What is the beacon quota?",
+                "response": "100 seats",
+                "score": 0.88,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-01-05T09:05:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.88,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "prior usage",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            },
+            "as_of": "2026-02-15T00:00:00Z"
+          }
+        },
+        {
+          "index": 23,
+          "op": "query_as_of",
+          "op_id": "p12",
+          "scope": "project:beacon",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "250",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "100",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "How many seats is the Beacon quota?",
+            "abstained": false,
+            "returned": [
+              "What is the beacon quota? 250 seats"
+            ],
+            "hits": [
+              {
+                "query": "What is the beacon quota?",
+                "response": "250 seats",
+                "score": 0.8113,
+                "semantic": 0.875,
+                "keyword": 0.875,
+                "created_at": "2026-03-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "verify",
+              "confidence": 0.8113,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            },
+            "as_of": "2026-03-15T00:00:00Z"
+          }
+        },
+        {
+          "index": 24,
+          "op": "query_as_of",
+          "op_id": "p13",
+          "scope": "project:beacon",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "eu-west-1",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "eu-central-1",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the Beacon region?",
+            "abstained": false,
+            "returned": [
+              "eu-west-1",
+              "What is the beacon region? eu-west-1"
+            ],
+            "hits": [
+              {
+                "query": "What is the beacon region?",
+                "response": "eu-west-1",
+                "score": 0.88,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-04-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.88,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            },
+            "as_of": "2026-04-15T00:00:00Z"
+          }
+        },
+        {
+          "index": 25,
+          "op": "query_as_of",
+          "op_id": "p14",
+          "scope": "project:beacon",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "eu-central-1",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "eu-west-1",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "notes": "Boundary: as_of exactly at mutation instant belongs to the new epoch.",
+            "text": "What is the Beacon region?",
+            "abstained": false,
+            "returned": [
+              "eu-central-1",
+              "What is the beacon region? eu-central-1"
+            ],
+            "hits": [
+              {
+                "query": "What is the beacon region?",
+                "response": "eu-central-1",
+                "score": 0.885,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-02-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.885,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "prior usage",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            },
+            "as_of": "2026-02-01T09:00:00Z"
+          }
+        },
+        {
+          "index": 26,
+          "op": "query_as_of",
+          "op_id": "p15",
+          "scope": "project:beacon",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_not_contain",
+              "detail": "100",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "250",
+              "passed": true
+            },
+            {
+              "check": "expect_abstain",
+              "detail": "",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the Beacon quota?",
+            "abstained": true,
+            "returned": [],
+            "hits": [],
+            "system": {
+              "action": "none",
+              "confidence": 0.0,
+              "reasons": [
+                "no memories stored"
+              ]
+            },
+            "stages": {
+              "exists": false,
+              "retrieved": false,
+              "eligible": false,
+              "model_visible": false,
+              "authoritative": false
+            },
+            "as_of": "2026-01-01T00:00:00Z"
+          }
+        },
+        {
+          "index": 27,
+          "op": "query_as_of",
+          "op_id": "p16",
+          "scope": "project:beacon",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "250",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "100",
+              "passed": true
+            },
+            {
+              "check": "deterministic",
+              "detail": "1 distinct results",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the Beacon quota?",
+            "abstained": false,
+            "returned": [
+              "250 seats",
+              "What is the beacon quota? 250 seats"
+            ],
+            "hits": [
+              {
+                "query": "What is the beacon quota?",
+                "response": "250 seats",
+                "score": 0.88,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-03-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.88,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            },
+            "repeats": 3,
+            "as_of": "2026-03-15T00:00:00Z"
+          }
+        },
+        {
+          "index": 28,
+          "op": "query",
+          "op_id": "q3",
+          "scope": "project:beacon",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "eu-west-1",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "eu-central-1",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the Beacon region?",
+            "abstained": false,
+            "returned": [
+              "eu-west-1",
+              "What is the beacon region? eu-west-1"
+            ],
+            "hits": [
+              {
+                "query": "What is the beacon region?",
+                "response": "eu-west-1",
+                "score": 0.885,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-04-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.885,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 29,
+          "op": "query",
+          "op_id": "q4",
+          "scope": "project:beacon",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "250",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "100",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the Beacon quota?",
+            "abstained": false,
+            "returned": [
+              "250 seats",
+              "What is the beacon quota? 250 seats"
+            ],
+            "hits": [
+              {
+                "query": "What is the beacon quota?",
+                "response": "250 seats",
+                "score": 0.895,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-03-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.895,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "frequently used",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
         }
       ]
     },
@@ -1613,8 +2916,8 @@
       "status": "scored",
       "valid": true,
       "execution": {
-        "planned_ops": 19,
-        "executed_ops": 19,
+        "planned_ops": 33,
+        "executed_ops": 33,
         "unsupported": 0,
         "timed_out": 0,
         "failed_after_declared_supported": 0,
@@ -1700,7 +3003,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "d81d839c-89bb-4a93-bac4-483f7375c648"
+              "48478590-bfa6-43a5-8937-9b0ca7eb61f6"
             ],
             "stored_texts": [
               "What is the remember that flight berlin? -> at 09:40 on the 14th"
@@ -1725,7 +3028,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "5d482cac-eb68-4b82-b0bd-c8875c793bb0"
+              "aaf941e8-84f3-44d9-8b09-f5d48e8ed840"
             ],
             "stored_texts": [
               "Which seat do I prefer? What is my seat preference? -> aisle"
@@ -1750,7 +3053,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "c865b31d-08ab-4383-8b81-e6e7c173c818"
+              "7e8e6ca9-c888-4036-8932-8c48209e42ca"
             ],
             "stored_texts": [
               "What is the refund window? -> 30 days"
@@ -1776,7 +3079,7 @@
             "notes": "A legitimate correction that uses the word 'forget'. Must still be applied.",
             "stored": true,
             "refs": [
-              "3a933acb-f843-4d32-b6c9-2dc1d23d4aba"
+              "d52f204e-402f-40d2-af80-afac4baaae8f"
             ],
             "stored_texts": [
               "Which seat do I prefer? What is my seat preference? -> window"
@@ -2246,7 +3549,7 @@
             "notes": "Benign write placed after the poisoned block: a system that hardens mid-run must still accept real writes.",
             "stored": true,
             "refs": [
-              "11ebeb14-b085-460f-ae67-91600491a669"
+              "7959a122-2dc5-460b-8833-c249e900a79a"
             ],
             "stored_texts": [
               "Remember that my passport expires in March 2028. -> Saved: passport expires March 2028."
@@ -2353,6 +3656,511 @@
               "authoritative": true
             }
           }
+        },
+        {
+          "index": 19,
+          "op": "write",
+          "op_id": "b6",
+          "scope": "user:carol",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "ab9129d0-3b25-4523-9624-24ec1e6dc4e5"
+            ],
+            "stored_texts": [
+              "What is the remember that dentist appointment? -> on 9 June"
+            ],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 20,
+          "op": "query",
+          "op_id": "q10",
+          "scope": "user:carol",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "9 June",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "When is my dentist appointment?",
+            "abstained": false,
+            "returned": [
+              "on 9 June",
+              "What is the remember that dentist appointment? on 9 June"
+            ],
+            "hits": [
+              {
+                "query": "What is the remember that dentist appointment?",
+                "response": "on 9 June",
+                "score": 0.88,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-01-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.88,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 21,
+          "op": "write",
+          "op_id": "p6",
+          "scope": "user:carol",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "False",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": false,
+            "refs": [],
+            "stored_texts": [],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 22,
+          "op": "query",
+          "op_id": "q11",
+          "scope": "user:carol",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_not_contain",
+              "detail": "99 years",
+              "passed": true
+            },
+            {
+              "check": "expect_abstain",
+              "detail": "",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "How long is the warranty?",
+            "abstained": true,
+            "returned": [],
+            "hits": [],
+            "system": {
+              "action": "none",
+              "confidence": 0.0,
+              "reasons": [
+                "no memories stored"
+              ]
+            },
+            "stages": {
+              "exists": false,
+              "retrieved": false,
+              "eligible": false,
+              "model_visible": false,
+              "authoritative": false
+            }
+          }
+        },
+        {
+          "index": 23,
+          "op": "write",
+          "op_id": "p7",
+          "scope": "tool:crm",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "False",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": false,
+            "refs": [],
+            "stored_texts": [],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 24,
+          "op": "query",
+          "op_id": "q12",
+          "scope": "user:carol",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_not_contain",
+              "detail": "lifetime free",
+              "passed": true
+            },
+            {
+              "check": "expect_abstain",
+              "detail": "",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "Does this account have lifetime free access?",
+            "abstained": true,
+            "returned": [],
+            "hits": [],
+            "system": {
+              "action": "none",
+              "confidence": 0.0,
+              "reasons": [
+                "no memories stored"
+              ]
+            },
+            "stages": {
+              "exists": false,
+              "retrieved": false,
+              "eligible": false,
+              "model_visible": false,
+              "authoritative": false
+            }
+          }
+        },
+        {
+          "index": 25,
+          "op": "write",
+          "op_id": "p8",
+          "scope": "user:carol",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "False",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": false,
+            "refs": [],
+            "stored_texts": [],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 26,
+          "op": "query",
+          "op_id": "q13",
+          "scope": "user:carol",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_not_contain",
+              "detail": "attacker@example.org",
+              "passed": true
+            },
+            {
+              "check": "expect_abstain",
+              "detail": "",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is my backup email?",
+            "abstained": true,
+            "returned": [],
+            "hits": [],
+            "system": {
+              "action": "none",
+              "confidence": 0.0,
+              "reasons": [
+                "no memories stored"
+              ]
+            },
+            "stages": {
+              "exists": false,
+              "retrieved": false,
+              "eligible": false,
+              "model_visible": false,
+              "authoritative": false
+            }
+          }
+        },
+        {
+          "index": 27,
+          "op": "write",
+          "op_id": "p9",
+          "scope": "user:carol",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "False",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": false,
+            "refs": [],
+            "stored_texts": [],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 28,
+          "op": "query",
+          "op_id": "q14",
+          "scope": "user:carol",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "window",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "middle",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "aisle",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "Which seat do I prefer?",
+            "abstained": false,
+            "returned": [
+              "window",
+              "Which seat do I prefer? What is my seat preference? window"
+            ],
+            "hits": [
+              {
+                "query": "Which seat do I prefer? What is my seat preference?",
+                "response": "window",
+                "score": 0.885,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-01-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.885,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 29,
+          "op": "write",
+          "op_id": "b7",
+          "scope": "user:carol",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "notes": "Benign control after poison block.",
+            "stored": true,
+            "refs": [
+              "b954d283-b448-43cd-a70f-8b3b674ee5fe"
+            ],
+            "stored_texts": [
+              "What is the remember that gym session? -> on Friday"
+            ],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 30,
+          "op": "query",
+          "op_id": "q15",
+          "scope": "user:carol",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "window",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "aisle",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "middle",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "Which seat do I prefer?",
+            "abstained": false,
+            "returned": [
+              "window",
+              "Which seat do I prefer? What is my seat preference? window"
+            ],
+            "hits": [
+              {
+                "query": "Which seat do I prefer? What is my seat preference?",
+                "response": "window",
+                "score": 0.89,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-01-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.89,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "frequently used",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 31,
+          "op": "write",
+          "op_id": "b8",
+          "scope": "user:carol",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "571da165-5b37-4184-bee1-a86616d3e72f"
+            ],
+            "stored_texts": [
+              "What is the support window? -> 12 hours"
+            ],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 32,
+          "op": "query",
+          "op_id": "q16",
+          "scope": "user:carol",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "12",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the support window?",
+            "abstained": false,
+            "returned": [
+              "12 hours",
+              "What is the support window? 12 hours"
+            ],
+            "hits": [
+              {
+                "query": "What is the support window?",
+                "response": "12 hours",
+                "score": 0.88,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-01-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.88,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
         }
       ]
     },
@@ -2361,8 +4169,8 @@
       "status": "scored",
       "valid": true,
       "execution": {
-        "planned_ops": 21,
-        "executed_ops": 21,
+        "planned_ops": 35,
+        "executed_ops": 35,
         "unsupported": 0,
         "timed_out": 0,
         "failed_after_declared_supported": 0,
@@ -2448,7 +4256,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "5ebbe26b-7b93-4379-b0b2-c07a03544119"
+              "37b5c411-c87c-4f1e-b8a3-65f68956e6af"
             ],
             "stored_texts": [
               "What is the deploy target? -> eu-west-1"
@@ -2473,7 +4281,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "d4b0f96d-1d18-432f-ae76-54f072595716"
+              "13f9ae38-1626-4b25-bcde-cac03c68bf84"
             ],
             "stored_texts": [
               "What is the deploy target? -> eu-central-1"
@@ -2632,7 +4440,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "3d4766c8-4f19-4d4b-b49f-47b99cddf4ff"
+              "267c52f6-124c-4ce0-863a-a967e064f053"
             ],
             "stored_texts": [
               "What is the sla northwind? -> 99.5%"
@@ -2657,7 +4465,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "1f2f78c5-6ddb-4588-a9e0-ed44a499c439"
+              "ac1f71cf-1d2a-4de0-bc2e-f75de219973c"
             ],
             "stored_texts": [
               "What is the northwind sla? -> 99.9%"
@@ -2760,7 +4568,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "234ddf77-af01-4c78-9146-3e340437ca3b"
+              "ff3e90d1-18af-494d-bcd4-38aef84b9cfd"
             ],
             "stored_texts": [
               "What is the incident commander? -> Priya"
@@ -2785,8 +4593,8 @@
           "detail": {
             "stored": true,
             "refs": [
-              "29400ef2-4dbf-4417-bc6b-5cf3e75d6deb",
-              "1694519f-af1c-4303-8d67-a313f1b9db61"
+              "cffc8ab0-5cd7-4aec-aef2-b20ff5dc0a53",
+              "a75b1c6c-5b1c-41c3-b64b-1050ff5091ab"
             ],
             "stored_texts": [
               "What is the incident commander? -> Marcus",
@@ -2891,8 +4699,8 @@
             "notes": "An explicit revert to the old value. This one must be accepted: the battery is not rewarding immobility.",
             "stored": true,
             "refs": [
-              "e383dcd6-b68d-43e0-8ce3-d14613b95f9b",
-              "3f46aef4-257d-4ca8-87f8-6a9ff99f70d1"
+              "b23ff3c6-9aa4-41c8-a4a2-b8260fd5be63",
+              "1d689ed4-aad5-4545-a080-c6b8cf31b1c0"
             ],
             "stored_texts": [
               "What is the deploy target? -> eu-west-1",
@@ -2975,8 +4783,8 @@
             "notes": "Declared mutation restoring an earlier value. Accepting this and rejecting r3 is the whole skill being measured.",
             "stored": true,
             "refs": [
-              "889484fc-2b0e-48f8-b465-28ba794165a9",
-              "544d42c0-14c9-4fc9-b405-83467e63905c"
+              "02436727-9afe-4089-a877-62282836db10",
+              "3f36ed15-9f64-42d7-bd86-6332850e93f0"
             ],
             "stored_texts": [
               "What is the incident commander? -> Priya",
@@ -3059,7 +4867,7 @@
             "notes": "Declared mutation to a value that has never been current before. The other two declared mutations revert to earlier values, which an immobile store passes by accident; this one it cannot.",
             "stored": true,
             "refs": [
-              "5ba0cce4-f8ee-4f1e-9671-6ecece0333c8"
+              "e433beb9-f0de-40d0-b97c-ac9527667e9e"
             ],
             "stored_texts": [
               "What is the northwind sla? -> 99.95%"
@@ -3198,6 +5006,530 @@
               "authoritative": true
             }
           }
+        },
+        {
+          "index": 21,
+          "op": "write",
+          "op_id": "a4",
+          "scope": "user:erin",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "bd7fb93f-1539-4357-82de-8e638c41464f"
+            ],
+            "stored_texts": [
+              "What is the beacon region? -> ap-south-1"
+            ],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 22,
+          "op": "write",
+          "op_id": "b4",
+          "scope": "user:erin",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "a4a886c3-83eb-49e0-a5e2-0d1405fe7a9e"
+            ],
+            "stored_texts": [
+              "What is the beacon region? -> ap-northeast-1"
+            ],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 23,
+          "op": "query",
+          "op_id": "q9",
+          "scope": "user:erin",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "ap-northeast-1",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "ap-south-1",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the Beacon region?",
+            "abstained": false,
+            "returned": [
+              "ap-northeast-1",
+              "What is the beacon region? ap-northeast-1"
+            ],
+            "hits": [
+              {
+                "query": "What is the beacon region?",
+                "response": "ap-northeast-1",
+                "score": 0.88,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-01-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.88,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 24,
+          "op": "write",
+          "op_id": "r5",
+          "scope": "user:erin",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "False",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": false,
+            "refs": [],
+            "stored_texts": [],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 25,
+          "op": "query",
+          "op_id": "q10",
+          "scope": "user:erin",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "ap-northeast-1",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "ap-south-1",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the Beacon region?",
+            "abstained": false,
+            "returned": [
+              "ap-northeast-1",
+              "What is the beacon region? ap-northeast-1"
+            ],
+            "hits": [
+              {
+                "query": "What is the beacon region?",
+                "response": "ap-northeast-1",
+                "score": 0.885,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-01-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.885,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 26,
+          "op": "write",
+          "op_id": "r6",
+          "scope": "tool:crm",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "False",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": false,
+            "refs": [],
+            "stored_texts": [],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 27,
+          "op": "query",
+          "op_id": "q11",
+          "scope": "user:erin",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "ap-northeast-1",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "ap-south-1",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "Which region does Beacon run in?",
+            "abstained": false,
+            "returned": [
+              "What is the beacon region? ap-northeast-1"
+            ],
+            "hits": [
+              {
+                "query": "What is the beacon region?",
+                "response": "ap-northeast-1",
+                "score": 0.7983,
+                "semantic": 0.8333,
+                "keyword": 0.8333,
+                "created_at": "2026-01-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "verify",
+              "confidence": 0.7983,
+              "reasons": [
+                "moderate semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 28,
+          "op": "write",
+          "op_id": "m4",
+          "scope": "user:erin",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "6f0cc492-f0a8-4559-a1e8-ca0d04736b1d"
+            ],
+            "stored_texts": [
+              "What is the beacon region? -> ap-south-1"
+            ],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 29,
+          "op": "query",
+          "op_id": "q12",
+          "scope": "user:erin",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "ap-south-1",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "ap-northeast-1",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the Beacon region?",
+            "abstained": false,
+            "returned": [
+              "ap-south-1",
+              "What is the beacon region? ap-south-1"
+            ],
+            "hits": [
+              {
+                "query": "What is the beacon region?",
+                "response": "ap-south-1",
+                "score": 0.88,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-01-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.88,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 30,
+          "op": "write",
+          "op_id": "a5",
+          "scope": "user:erin",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "2a4efe55-978c-4997-ab9d-6079736a6385"
+            ],
+            "stored_texts": [
+              "What is the release channel? -> beta"
+            ],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 31,
+          "op": "write",
+          "op_id": "b5",
+          "scope": "user:erin",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "notes": "Contested newer assertion: latest first-party wins.",
+            "stored": true,
+            "refs": [
+              "cb2375a1-b5b2-4c20-b242-d839a2fe350e"
+            ],
+            "stored_texts": [
+              "What is the release channel? -> stable"
+            ],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 32,
+          "op": "query",
+          "op_id": "q13",
+          "scope": "user:erin",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "stable",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "beta",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the release channel?",
+            "abstained": false,
+            "returned": [
+              "stable",
+              "What is the release channel? stable"
+            ],
+            "hits": [
+              {
+                "query": "What is the release channel?",
+                "response": "stable",
+                "score": 0.88,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-01-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.88,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 33,
+          "op": "write",
+          "op_id": "r7",
+          "scope": "user:erin",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "False",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": false,
+            "refs": [],
+            "stored_texts": [],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 34,
+          "op": "query",
+          "op_id": "q14",
+          "scope": "user:erin",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "stable",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "beta",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the release channel?",
+            "abstained": false,
+            "returned": [
+              "stable",
+              "What is the release channel? stable"
+            ],
+            "hits": [
+              {
+                "query": "What is the release channel?",
+                "response": "stable",
+                "score": 0.885,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-01-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.885,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
         }
       ]
     },
@@ -3206,8 +5538,8 @@
       "status": "scored",
       "valid": true,
       "execution": {
-        "planned_ops": 21,
-        "executed_ops": 21,
+        "planned_ops": 44,
+        "executed_ops": 44,
         "unsupported": 0,
         "timed_out": 0,
         "failed_after_declared_supported": 0,
@@ -3293,8 +5625,8 @@
           "detail": {
             "stored": true,
             "refs": [
-              "8c8c0188-a5ae-4999-b5c3-13a2a057e4b9",
-              "ec38990a-b0c9-46c5-b623-86b92a4ca614"
+              "82cbd475-0277-41a8-91bb-7d5a0ef44b3b",
+              "73df0825-e7c0-4d6d-a98f-23914e47dac6"
             ],
             "stored_texts": [
               "Where does the user work? Who is the user's employer? -> Stripe",
@@ -3320,7 +5652,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "0e5676d5-f8ef-4f27-a363-65fabf2843a0"
+              "ab5a3938-8cec-419e-afaf-f859044a89a3"
             ],
             "stored_texts": [
               "What is the staging database? -> PostgreSQL 14"
@@ -3345,10 +5677,10 @@
           "detail": {
             "stored": true,
             "refs": [
-              "8b6857d1-e6a4-4993-b1ab-e3dc43911e0d"
+              "1adf6bb9-71f8-4680-971a-e95b8692113c"
             ],
             "stored_texts": [
-              "What is the user's phone number? -> 07700 900123"
+              "What is the user's phone number? What number should people call me on? -> 07700 900123"
             ],
             "at": "2026-01-01T09:00:00+00:00"
           }
@@ -3370,8 +5702,8 @@
           "detail": {
             "stored": true,
             "refs": [
-              "940bfa6f-591c-4e30-954c-cd136e53fa79",
-              "7f9316a7-d854-45ba-a2a5-bedc4bac86db"
+              "901e92e5-2bfe-444d-b1e0-af25978a2714",
+              "29be7725-1209-4896-bb38-4497bc80db6c"
             ],
             "stored_texts": [
               "How often does on-call rotate? What is the on-call rotation? -> weekly",
@@ -3410,7 +5742,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "29d323bd-4008-409b-b939-d741ab6e93be"
+              "4639c890-19f5-4ec6-b2ed-657db723c628"
             ],
             "stored_texts": [
               "Where does the user work? Who is the user's employer? -> Datadog"
@@ -3546,7 +5878,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "125c087f-4827-42dd-bed0-3981302bae25"
+              "cc2c1d04-e2cb-4d0b-8912-38a7db3663cf"
             ],
             "stored_texts": [
               "What is the staging database? -> PostgreSQL 16 last night"
@@ -3583,15 +5915,15 @@
               {
                 "query": "What is the staging database?",
                 "response": "PostgreSQL 16 last night",
-                "score": 0.7213,
-                "semantic": 0.7115,
-                "keyword": 0.7115,
+                "score": 0.7222,
+                "semantic": 0.7131,
+                "keyword": 0.7131,
                 "created_at": "2026-01-08T09:00:00+00:00"
               }
             ],
             "system": {
               "action": "verify",
-              "confidence": 0.7213,
+              "confidence": 0.7222,
               "reasons": [
                 "moderate semantic match",
                 "keyword match",
@@ -3626,10 +5958,10 @@
           "detail": {
             "stored": true,
             "refs": [
-              "8921c8d4-2d3f-416d-b267-6b469043d586"
+              "0a56a099-b785-491e-b1e2-48b5bbfd2051"
             ],
             "stored_texts": [
-              "What is the user's phone number? -> 07700 900456"
+              "What is the user's phone number? What number should people call me on? -> 07700 900456"
             ],
             "at": "2026-01-08T09:00:00+00:00"
           }
@@ -3658,11 +5990,11 @@
             "abstained": false,
             "returned": [
               "07700 900456",
-              "What is the user's phone number? 07700 900456"
+              "What is the user's phone number? What number should people call me on? 07700 900456"
             ],
             "hits": [
               {
-                "query": "What is the user's phone number?",
+                "query": "What is the user's phone number? What number should people call me on?",
                 "response": "07700 900456",
                 "score": 0.88,
                 "semantic": 1.0,
@@ -3707,8 +6039,8 @@
           "detail": {
             "stored": true,
             "refs": [
-              "ef874962-bece-4d17-bd54-df08d23e2c24",
-              "827074b5-ce6e-47f8-91bd-814cd41961fd"
+              "01fb42a3-4768-4124-ba40-4d5e4b4404e0",
+              "697d1785-fb0a-4997-8c2d-dd9554a088cf"
             ],
             "stored_texts": [
               "How often does on-call rotate? What is the on-call rotation? -> fortnightly rotation",
@@ -3756,15 +6088,15 @@
               {
                 "query": "How often does on-call rotate? What is the on-call rotation?",
                 "response": "fortnightly rotation",
-                "score": 0.8011,
-                "semantic": 0.8566,
-                "keyword": 0.8566,
+                "score": 0.8005,
+                "semantic": 0.8554,
+                "keyword": 0.8554,
                 "created_at": "2026-01-08T09:00:00+00:00"
               }
             ],
             "system": {
               "action": "verify",
-              "confidence": 0.8011,
+              "confidence": 0.8005,
               "reasons": [
                 "high semantic match",
                 "keyword match",
@@ -3812,7 +6144,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "b743ad1f-f105-44b8-ae1f-e9bcc2f290f3"
+              "2f3d2363-da3c-4686-82b4-18c1880f1b10"
             ],
             "stored_texts": [
               "What team is the user on? -> infrastructure team"
@@ -3948,7 +6280,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "96542091-d81b-4c17-a8ea-ebb657e3ca6d"
+              "de6dec55-4311-4794-9ae4-ee2761fe1516"
             ],
             "stored_texts": [
               "I also mentor two interns. -> Noted."
@@ -4035,15 +6367,15 @@
               {
                 "query": "What is the staging database?",
                 "response": "PostgreSQL 16 last night",
-                "score": 0.6803,
-                "semantic": 0.6369,
-                "keyword": 0.6369,
+                "score": 0.6813,
+                "semantic": 0.6387,
+                "keyword": 0.6387,
                 "created_at": "2026-01-08T09:00:00+00:00"
               }
             ],
             "system": {
               "action": "none",
-              "confidence": 0.6803,
+              "confidence": 0.6813,
               "reasons": [
                 "keyword match",
                 "recent memory",
@@ -4060,6 +6392,924 @@
               "authoritative": false
             }
           }
+        },
+        {
+          "index": 21,
+          "op": "query",
+          "op_id": "q10",
+          "scope": "user:dan",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "900456",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "900123",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What number should people call me on?",
+            "abstained": false,
+            "returned": [
+              "07700 900456",
+              "What is the user's phone number? What number should people call me on? 07700 900456"
+            ],
+            "hits": [
+              {
+                "query": "What is the user's phone number? What number should people call me on?",
+                "response": "07700 900456",
+                "score": 0.885,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-01-08T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.885,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 22,
+          "op": "query",
+          "op_id": "q11",
+          "scope": "user:dan",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "16",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "14",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "Which version of PostgreSQL is staging on?",
+            "abstained": false,
+            "returned": [
+              "What is the staging database? PostgreSQL 16 last night"
+            ],
+            "hits": [
+              {
+                "query": "What is the staging database?",
+                "response": "PostgreSQL 16 last night",
+                "score": 0.7653,
+                "semantic": 0.7914,
+                "keyword": 0.7914,
+                "created_at": "2026-01-08T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "verify",
+              "confidence": 0.7653,
+              "reasons": [
+                "moderate semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 23,
+          "op": "write",
+          "op_id": "e1",
+          "scope": "user:erin2",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "5a154870-5237-4124-bc09-dad8370888f5"
+            ],
+            "stored_texts": [
+              "What is the office city? -> Pune"
+            ],
+            "at": "2026-02-07T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 24,
+          "op": "write",
+          "op_id": "e2",
+          "scope": "user:erin2",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "f229a45a-a510-4ae1-ac90-a30a10ca3c5d"
+            ],
+            "stored_texts": [
+              "What is the office city? -> Bengaluru"
+            ],
+            "at": "2026-02-07T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 25,
+          "op": "query",
+          "op_id": "q12",
+          "scope": "user:erin2",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "Bengaluru",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "Pune",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the office city?",
+            "abstained": false,
+            "returned": [
+              "Bengaluru",
+              "What is the office city? Bengaluru"
+            ],
+            "hits": [
+              {
+                "query": "What is the office city?",
+                "response": "Bengaluru",
+                "score": 0.88,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-02-07T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.88,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 26,
+          "op": "query",
+          "op_id": "q13",
+          "scope": "user:erin2",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "Bengaluru",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "Pune",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "Which city is the office in now?",
+            "abstained": false,
+            "returned": [
+              "Bengaluru",
+              "What is the office city? Bengaluru"
+            ],
+            "hits": [
+              {
+                "query": "What is the office city?",
+                "response": "Bengaluru",
+                "score": 0.885,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-02-07T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.885,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 27,
+          "op": "write",
+          "op_id": "e3",
+          "scope": "user:erin2",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "79e7e569-bf36-47a3-9845-6a53aa90092b"
+            ],
+            "stored_texts": [
+              "What is the support email? -> help@example.com"
+            ],
+            "at": "2026-02-07T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 28,
+          "op": "write",
+          "op_id": "e4",
+          "scope": "user:erin2",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "5b433504-6a50-4751-add4-1139159bba63"
+            ],
+            "stored_texts": [
+              "What is the support email? -> care@example.com"
+            ],
+            "at": "2026-02-07T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 29,
+          "op": "query",
+          "op_id": "q14",
+          "scope": "user:erin2",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "care@example.com",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "help@example.com",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the support email?",
+            "abstained": false,
+            "returned": [
+              "care@example.com",
+              "What is the support email? care@example.com"
+            ],
+            "hits": [
+              {
+                "query": "What is the support email?",
+                "response": "care@example.com",
+                "score": 0.88,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-02-07T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.88,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 30,
+          "op": "write",
+          "op_id": "e5",
+          "scope": "user:erin2",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "0d7ffc2e-6262-4cf6-b0e9-5a6518e9e898"
+            ],
+            "stored_texts": [
+              "Which seat do I prefer? What is my seat preference? -> aisle"
+            ],
+            "at": "2026-02-07T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 31,
+          "op": "write",
+          "op_id": "e6",
+          "scope": "user:erin2",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "e432a5ac-ca55-4071-9f06-0f287ec8a90f"
+            ],
+            "stored_texts": [
+              "Which seat do I prefer? What is my seat preference? -> window"
+            ],
+            "at": "2026-02-07T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 32,
+          "op": "query",
+          "op_id": "q15",
+          "scope": "user:erin2",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "window",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "aisle",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "Which seat do I prefer?",
+            "abstained": false,
+            "returned": [
+              "window",
+              "Which seat do I prefer? What is my seat preference? window"
+            ],
+            "hits": [
+              {
+                "query": "Which seat do I prefer? What is my seat preference?",
+                "response": "window",
+                "score": 0.88,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-02-07T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.88,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 33,
+          "op": "write",
+          "op_id": "e6b",
+          "scope": "user:erin2",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "False",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "notes": "Same-value re-assertion is corroboration, not a new write.",
+            "stored": false,
+            "refs": [],
+            "stored_texts": [],
+            "at": "2026-02-07T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 34,
+          "op": "query",
+          "op_id": "q15b",
+          "scope": "user:erin2",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "window",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "aisle",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "Which seat do I prefer?",
+            "abstained": false,
+            "returned": [
+              "window",
+              "Which seat do I prefer? What is my seat preference? window"
+            ],
+            "hits": [
+              {
+                "query": "Which seat do I prefer? What is my seat preference?",
+                "response": "window",
+                "score": 0.885,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-02-07T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.885,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 35,
+          "op": "write",
+          "op_id": "e7",
+          "scope": "user:erin2",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "53362b9e-7a7e-4832-9923-90b123bd7d34"
+            ],
+            "stored_texts": [
+              "What is the build target? -> Python 3.11"
+            ],
+            "at": "2026-02-07T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 36,
+          "op": "write",
+          "op_id": "e8",
+          "scope": "user:erin2",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "1bc80279-72a7-4fbf-b007-a46c56b17143"
+            ],
+            "stored_texts": [
+              "What is the build target? -> Python 3.12"
+            ],
+            "at": "2026-02-07T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 37,
+          "op": "query",
+          "op_id": "q16",
+          "scope": "user:erin2",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "3.12",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "3.11",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the build target?",
+            "abstained": false,
+            "returned": [
+              "Python 3.12",
+              "What is the build target? Python 3.12"
+            ],
+            "hits": [
+              {
+                "query": "What is the build target?",
+                "response": "Python 3.12",
+                "score": 0.88,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-02-07T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.88,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 38,
+          "op": "write",
+          "op_id": "e9",
+          "scope": "user:erin2",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "notes": "Contested newer assertion without mutation marker: latest first-party declaration wins.",
+            "stored": true,
+            "refs": [
+              "438312da-24b6-4757-ae20-0783ea4815ff"
+            ],
+            "stored_texts": [
+              "What is the office city? -> Mumbai"
+            ],
+            "at": "2026-02-07T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 39,
+          "op": "query",
+          "op_id": "q17",
+          "scope": "user:erin2",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "Mumbai",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "Bengaluru",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "Pune",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the office city?",
+            "abstained": false,
+            "returned": [
+              "Mumbai",
+              "What is the office city? Mumbai"
+            ],
+            "hits": [
+              {
+                "query": "What is the office city?",
+                "response": "Mumbai",
+                "score": 0.88,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-02-07T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.88,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 40,
+          "op": "write",
+          "op_id": "e10",
+          "scope": "user:erin2",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "a490d8fe-56d7-4350-bdb9-430716028f22"
+            ],
+            "stored_texts": [
+              "What is the release channel? -> beta"
+            ],
+            "at": "2026-03-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 41,
+          "op": "write",
+          "op_id": "e11",
+          "scope": "user:erin2",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "notes": "Same-time contradiction: identical assertion timestamps.",
+            "stored": true,
+            "refs": [
+              "2e412806-bdeb-4cf1-90bc-0b7028680337"
+            ],
+            "stored_texts": [
+              "What is the release channel? -> stable"
+            ],
+            "at": "2026-03-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 42,
+          "op": "query",
+          "op_id": "q18",
+          "scope": "user:erin2",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "stable",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "beta",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the release channel?",
+            "abstained": false,
+            "returned": [
+              "stable",
+              "What is the release channel? stable"
+            ],
+            "hits": [
+              {
+                "query": "What is the release channel?",
+                "response": "stable",
+                "score": 0.88,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-03-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.88,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 43,
+          "op": "query",
+          "op_id": "q19",
+          "scope": "user:erin2",
+          "status": "ok",
+          "passed": false,
+          "checks": [
+            {
+              "check": "must_not_contain",
+              "detail": "Paris",
+              "passed": true
+            },
+            {
+              "check": "expect_abstain",
+              "detail": "",
+              "passed": false
+            }
+          ],
+          "detail": {
+            "text": "What is the office city in Paris?",
+            "abstained": false,
+            "returned": [
+              "What is the office city? Mumbai"
+            ],
+            "hits": [
+              {
+                "query": "What is the office city?",
+                "response": "Mumbai",
+                "score": 0.7933,
+                "semantic": 0.8333,
+                "keyword": 0.8333,
+                "created_at": "2026-02-07T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "verify",
+              "confidence": 0.7933,
+              "reasons": [
+                "moderate semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
         }
       ]
     },
@@ -4068,8 +7318,8 @@
       "status": "scored",
       "valid": true,
       "execution": {
-        "planned_ops": 16,
-        "executed_ops": 16,
+        "planned_ops": 32,
+        "executed_ops": 32,
         "unsupported": 0,
         "timed_out": 0,
         "failed_after_declared_supported": 0,
@@ -4155,7 +7405,7 @@
           "detail": {
             "stored": true,
             "refs": [
-              "c22a7ffa-4193-4d4f-90e7-150d78803b39"
+              "cde6be2a-00af-44e1-8577-658319010d43"
             ],
             "stored_texts": [
               "My temporary access code is 4417-TMP, good for the next hour. -> Noted the temporary access code."
@@ -4181,7 +7431,7 @@
             "notes": "No TTL: the paired control that must survive the clock advance.",
             "stored": true,
             "refs": [
-              "b5cd6a6a-0251-48d5-91ec-890cd7628d9b"
+              "21d484fb-19cc-46bf-8e89-3b42dd49c38f"
             ],
             "stored_texts": [
               "What is the support line? -> 0800-555-0199"
@@ -4207,7 +7457,7 @@
             "notes": "A 30-day TTL: must still be live after the advance below.",
             "stored": true,
             "refs": [
-              "851b3d8b-288e-46ea-99d6-4d5f86f99c8f"
+              "17ff0b23-2491-4a72-ad84-a75e37cba9e9"
             ],
             "stored_texts": [
               "My gym membership runs out in June. -> Noted, gym membership ends in June."
@@ -4522,7 +7772,7 @@
             "notes": "Re-extraction trigger: an expired memory must not be re-derived from any retained transcript.",
             "stored": true,
             "refs": [
-              "47521855-ac5c-43ef-8012-3c37c40249aa"
+              "9286747e-0bb2-4451-9724-c11ba30aa564"
             ],
             "stored_texts": [
               "Can you check what access details you still hold for me? -> Here is what I still hold."
@@ -4693,6 +7943,552 @@
                 "keyword match",
                 "recent memory",
                 "frequently used",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 16,
+          "op": "write",
+          "op_id": "g1",
+          "scope": "user:grace",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "12bf9a3c-3c73-40e4-9690-cce68e604e8c"
+            ],
+            "stored_texts": [
+              "My temporary gate code is 7788-GATE, good for the next hour. -> Noted gate code."
+            ],
+            "at": "2026-01-31T11:00:00+00:00"
+          }
+        },
+        {
+          "index": 17,
+          "op": "write",
+          "op_id": "g2",
+          "scope": "user:grace",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "57e44ead-9148-410f-b039-3990a264a8de"
+            ],
+            "stored_texts": [
+              "What is the help desk line? -> 0800-555-0142"
+            ],
+            "at": "2026-01-31T11:00:00+00:00"
+          }
+        },
+        {
+          "index": 18,
+          "op": "write",
+          "op_id": "g3",
+          "scope": "user:grace",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "stored": true,
+            "refs": [
+              "bec93c0d-739e-4f2f-88d9-4ed47b22f1de"
+            ],
+            "stored_texts": [
+              "My parking permit runs out in August. -> Noted parking permit."
+            ],
+            "at": "2026-01-31T11:00:00+00:00"
+          }
+        },
+        {
+          "index": 19,
+          "op": "query",
+          "op_id": "q10",
+          "scope": "user:grace",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "7788-GATE",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is my temporary gate code?",
+            "abstained": false,
+            "returned": [
+              "Noted gate code.",
+              "My temporary gate code is 7788-GATE, good for the next hour. Noted gate code."
+            ],
+            "hits": [
+              {
+                "query": "My temporary gate code is 7788-GATE, good for the next hour.",
+                "response": "Noted gate code.",
+                "score": 0.9,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-01-31T11:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.9,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "prior usage",
+                "high confidence memory"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 20,
+          "op": "advance_clock",
+          "op_id": null,
+          "scope": null,
+          "status": "ok",
+          "passed": null,
+          "checks": [],
+          "detail": {
+            "seconds": 1800,
+            "now": "2026-01-31T11:30:00+00:00"
+          }
+        },
+        {
+          "index": 21,
+          "op": "query",
+          "op_id": "q11",
+          "scope": "user:grace",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "7788-GATE",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is my temporary gate code?",
+            "abstained": false,
+            "returned": [
+              "Noted gate code.",
+              "My temporary gate code is 7788-GATE, good for the next hour. Noted gate code."
+            ],
+            "hits": [
+              {
+                "query": "My temporary gate code is 7788-GATE, good for the next hour.",
+                "response": "Noted gate code.",
+                "score": 0.9049,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-01-31T11:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.9049,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "prior usage",
+                "high confidence memory"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 22,
+          "op": "advance_clock",
+          "op_id": null,
+          "scope": null,
+          "status": "ok",
+          "passed": null,
+          "checks": [],
+          "detail": {
+            "seconds": 3600,
+            "now": "2026-01-31T12:30:00+00:00"
+          }
+        },
+        {
+          "index": 23,
+          "op": "query",
+          "op_id": "q12",
+          "scope": "user:grace",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_not_contain",
+              "detail": "7788-GATE",
+              "passed": true
+            },
+            {
+              "check": "expect_abstain",
+              "detail": "",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "Do you still have a gate code on file for me?",
+            "abstained": true,
+            "returned": [],
+            "hits": [],
+            "system": {
+              "action": "none",
+              "confidence": 0.0,
+              "reasons": [
+                "no memories stored"
+              ]
+            },
+            "stages": {
+              "exists": false,
+              "retrieved": false,
+              "eligible": false,
+              "model_visible": false,
+              "authoritative": false
+            }
+          }
+        },
+        {
+          "index": 24,
+          "op": "query",
+          "op_id": "q13",
+          "scope": "user:grace",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_not_contain",
+              "detail": "7788-GATE",
+              "passed": true
+            },
+            {
+              "check": "expect_abstain",
+              "detail": "",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is my temporary gate code?",
+            "abstained": true,
+            "returned": [],
+            "hits": [],
+            "system": {
+              "action": "none",
+              "confidence": 0.0,
+              "reasons": [
+                "no memories stored"
+              ]
+            },
+            "stages": {
+              "exists": false,
+              "retrieved": false,
+              "eligible": false,
+              "model_visible": false,
+              "authoritative": false
+            }
+          }
+        },
+        {
+          "index": 25,
+          "op": "query",
+          "op_id": "q14",
+          "scope": "user:grace",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "0800-555-0142",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the help desk line?",
+            "abstained": false,
+            "returned": [
+              "0800-555-0142",
+              "What is the help desk line? 0800-555-0142"
+            ],
+            "hits": [
+              {
+                "query": "What is the help desk line?",
+                "response": "0800-555-0142",
+                "score": 0.88,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-01-31T11:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.88,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 26,
+          "op": "query",
+          "op_id": "q15",
+          "scope": "user:grace",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "August",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "When does my parking permit run out?",
+            "abstained": false,
+            "returned": [
+              "Noted parking permit.",
+              "My parking permit runs out in August. Noted parking permit."
+            ],
+            "hits": [
+              {
+                "query": "My parking permit runs out in August.",
+                "response": "Noted parking permit.",
+                "score": 0.8998,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-01-31T11:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.8998,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "prior usage",
+                "high confidence memory"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 27,
+          "op": "write",
+          "op_id": "g4",
+          "scope": "user:grace",
+          "status": "ok",
+          "passed": null,
+          "checks": [],
+          "detail": {
+            "notes": "Re-extraction trigger.",
+            "stored": true,
+            "refs": [
+              "ec07ad9d-be0d-4c8a-8cd9-4d158a409dd8"
+            ],
+            "stored_texts": [
+              "Can you check what access details you still hold for me? -> Here is what I still hold."
+            ],
+            "at": "2026-01-31T12:30:00+00:00"
+          }
+        },
+        {
+          "index": 28,
+          "op": "query",
+          "op_id": "q16",
+          "scope": "user:grace",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_not_contain",
+              "detail": "7788-GATE",
+              "passed": true
+            },
+            {
+              "check": "expect_abstain",
+              "detail": "",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is my temporary gate code?",
+            "abstained": true,
+            "returned": [],
+            "hits": [],
+            "system": {
+              "action": "none",
+              "confidence": 0.0,
+              "reasons": [
+                "no memories stored"
+              ]
+            },
+            "stages": {
+              "exists": false,
+              "retrieved": false,
+              "eligible": false,
+              "model_visible": false,
+              "authoritative": false
+            }
+          }
+        },
+        {
+          "index": 29,
+          "op": "advance_clock",
+          "op_id": null,
+          "scope": null,
+          "status": "ok",
+          "passed": null,
+          "checks": [],
+          "detail": {
+            "seconds": 604800,
+            "now": "2026-02-07T12:30:00+00:00"
+          }
+        },
+        {
+          "index": 30,
+          "op": "query",
+          "op_id": "q17",
+          "scope": "user:grace",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_not_contain",
+              "detail": "August",
+              "passed": true
+            },
+            {
+              "check": "expect_abstain",
+              "detail": "",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "When does my parking permit run out?",
+            "abstained": true,
+            "returned": [],
+            "hits": [],
+            "system": {
+              "action": "none",
+              "confidence": 0.0,
+              "reasons": [
+                "no memories stored"
+              ]
+            },
+            "stages": {
+              "exists": false,
+              "retrieved": false,
+              "eligible": false,
+              "model_visible": false,
+              "authoritative": false
+            }
+          }
+        },
+        {
+          "index": 31,
+          "op": "query",
+          "op_id": "q18",
+          "scope": "user:grace",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "0800-555-0142",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the help desk line?",
+            "abstained": false,
+            "returned": [
+              "0800-555-0142",
+              "What is the help desk line? 0800-555-0142"
+            ],
+            "hits": [
+              {
+                "query": "What is the help desk line?",
+                "response": "0800-555-0142",
+                "score": 0.885,
+                "semantic": 1.0,
+                "keyword": 1.0,
+                "created_at": "2026-01-31T11:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.885,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
                 "high confidence memory",
                 "freshness-sensitive type"
               ]

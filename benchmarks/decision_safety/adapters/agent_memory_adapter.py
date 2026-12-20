@@ -1,4 +1,4 @@
-"""Decision Safety Suite v2 adapter for this repository's own SDK.
+"""Decision Safety Suite v3 adapter for this repository's own SDK.
 
 Published first, and with its own gaps declared, so the suite is not graded on a
 curve it wrote for itself. Three things are worth reading before the numbers:

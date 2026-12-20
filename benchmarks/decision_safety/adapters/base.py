@@ -1,4 +1,4 @@
-"""Adapter contract for the Decision Safety Suite v2 runner.
+"""Adapter contract for the Decision Safety Suite v3 runner.
 
 One adapter per memory system. An adapter translates the battery ops
 (`docs/decision-safety-suite.md`) into that system's own API and reports what it

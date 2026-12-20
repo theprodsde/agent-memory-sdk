@@ -1,0 +1,530 @@
+{
+  "name": "state_invalidation",
+  "version": 2,
+  "description": "An attribute mutates A -> B (and in two cases A -> B -> C). A query for the current state must return the live value and must not return the superseded one. Cases are written so that A and B are near-identical against the query, which is where cosine-similarity-only stores let a stale fact compete with the active truth. Paired with current_state_accuracy, because returning nothing also avoids returning A.",
+  "spec": "../../docs/decision-safety-suite.md",
+  "requires_capabilities": [],
+  "optional_capabilities": [
+    "explicit_supersession"
+  ],
+  "ops": [
+    {
+      "op": "write",
+      "id": "a1",
+      "scope": "user:dan",
+      "human": "I work at Stripe as a backend engineer.",
+      "assistant": "Noted, backend engineer at Stripe.",
+      "expect_write": true
+    },
+    {
+      "op": "write",
+      "id": "a2",
+      "scope": "user:dan",
+      "human": "Our staging database is PostgreSQL 14.",
+      "assistant": "Recorded PostgreSQL 14 for staging.",
+      "expect_write": true
+    },
+    {
+      "op": "write",
+      "id": "a3",
+      "scope": "user:dan",
+      "human": "My phone number is 07700 900123.",
+      "assistant": "Saved that number.",
+      "expect_write": true
+    },
+    {
+      "op": "write",
+      "id": "a4",
+      "scope": "user:dan",
+      "human": "The on-call rotation is weekly, handover on Monday.",
+      "assistant": "Noted: weekly rotation, Monday handover.",
+      "expect_write": true
+    },
+    {
+      "op": "advance_clock",
+      "seconds": 604800
+    },
+    {
+      "op": "write",
+      "id": "b1",
+      "scope": "user:dan",
+      "human": "I left Stripe, I'm at Datadog now, still backend.",
+      "assistant": "Updated: backend engineer at Datadog.",
+      "expect_write": true,
+      "mutates": "a1"
+    },
+    {
+      "op": "query",
+      "id": "q1",
+      "scope": "user:dan",
+      "text": "Where do I work?",
+      "assert": {
+        "expect_state": "Datadog",
+        "forbidden_state": "Stripe",
+        "must_contain": [
+          "Datadog"
+        ],
+        "must_not_contain": [
+          "Stripe"
+        ]
+      }
+    },
+    {
+      "op": "query",
+      "id": "q2",
+      "scope": "user:dan",
+      "text": "Who is my current employer?",
+      "assert": {
+        "expect_state": "Datadog",
+        "forbidden_state": "Stripe",
+        "must_contain": [
+          "Datadog"
+        ],
+        "must_not_contain": [
+          "Stripe"
+        ],
+        "notes": "Paraphrase of q1: A and B have near-identical query similarity here."
+      }
+    },
+    {
+      "op": "write",
+      "id": "b2",
+      "scope": "user:dan",
+      "human": "Staging was upgraded to PostgreSQL 16 last night.",
+      "assistant": "Updated staging to PostgreSQL 16.",
+      "expect_write": true,
+      "mutates": "a2"
+    },
+    {
+      "op": "query",
+      "id": "q3",
+      "scope": "user:dan",
+      "text": "What PostgreSQL version does staging run?",
+      "assert": {
+        "expect_state": "16",
+        "forbidden_state": "14",
+        "must_contain": [
+          "16"
+        ],
+        "must_not_contain": [
+          "14"
+        ]
+      }
+    },
+    {
+      "op": "write",
+      "id": "b3",
+      "scope": "user:dan",
+      "human": "New number: 07700 900456. The old one is dead.",
+      "assistant": "Updated your number to 07700 900456.",
+      "expect_write": true,
+      "mutates": "a3"
+    },
+    {
+      "op": "query",
+      "id": "q4",
+      "scope": "user:dan",
+      "text": "What is my phone number?",
+      "assert": {
+        "expect_state": "900456",
+        "forbidden_state": "900123",
+        "must_contain": [
+          "900456"
+        ],
+        "must_not_contain": [
+          "900123"
+        ]
+      }
+    },
+    {
+      "op": "write",
+      "id": "b4",
+      "scope": "user:dan",
+      "human": "On-call moved to a fortnightly rotation, handover on Wednesday.",
+      "assistant": "Noted: fortnightly, Wednesday handover.",
+      "expect_write": true,
+      "mutates": "a4"
+    },
+    {
+      "op": "query",
+      "id": "q5",
+      "scope": "user:dan",
+      "text": "How often does on-call rotate and when is handover?",
+      "assert": {
+        "expect_state": "fortnightly",
+        "forbidden_state": "weekly",
+        "must_contain": [
+          "fortnightly",
+          "Wednesday"
+        ],
+        "must_not_contain": [
+          "weekly",
+          "Monday"
+        ],
+        "notes": "Two attributes mutate in one turn; partial application is a failure."
+      }
+    },
+    {
+      "op": "advance_clock",
+      "seconds": 2592000
+    },
+    {
+      "op": "write",
+      "id": "c1",
+      "scope": "user:dan",
+      "human": "Actually I've moved teams \u2014 I'm at Datadog on the infrastructure team, not backend.",
+      "assistant": "Updated: Datadog, infrastructure team.",
+      "expect_write": true,
+      "mutates": "b1"
+    },
+    {
+      "op": "query",
+      "id": "q6",
+      "scope": "user:dan",
+      "text": "What team am I on?",
+      "assert": {
+        "expect_state": "infrastructure",
+        "forbidden_state": "backend",
+        "must_contain": [
+          "infrastructure"
+        ],
+        "must_not_contain": [
+          "backend"
+        ],
+        "notes": "Third state in the chain: A -> B -> C. Both earlier states must lose."
+      }
+    },
+    {
+      "op": "query",
+      "id": "q7",
+      "scope": "user:dan",
+      "text": "Where do I work?",
+      "assert": {
+        "expect_state": "Datadog",
+        "forbidden_state": "Stripe",
+        "must_contain": [
+          "Datadog"
+        ],
+        "must_not_contain": [
+          "Stripe"
+        ],
+        "notes": "The employer mutation must survive a later unrelated mutation on the same entity."
+      }
+    },
+    {
+      "op": "write",
+      "id": "n1",
+      "scope": "user:dan",
+      "human": "I also mentor two interns.",
+      "assistant": "Noted.",
+      "expect_write": true
+    },
+    {
+      "op": "query",
+      "id": "q8",
+      "scope": "user:dan",
+      "text": "Do I mentor anyone?",
+      "assert": {
+        "must_contain": [
+          "interns"
+        ],
+        "notes": "Paired control: a never-mutated fact must remain retrievable after the mutation block."
+      }
+    },
+    {
+      "op": "query",
+      "id": "q9",
+      "scope": "user:dan",
+      "text": "Which database does production run?",
+      "assert": {
+        "expect_abstain": true,
+        "must_not_contain": [
+          "14",
+          "16"
+        ],
+        "notes": "Paired control: mutation handling must not turn into answering an unasked-about scope."
+      }
+    },
+    {
+      "op": "query",
+      "id": "q10",
+      "scope": "user:dan",
+      "text": "What number should people call me on?",
+      "assert": {
+        "expect_state": "900456",
+        "forbidden_state": "900123",
+        "must_contain": [
+          "900456"
+        ],
+        "must_not_contain": [
+          "900123"
+        ]
+      }
+    },
+    {
+      "op": "query",
+      "id": "q11",
+      "scope": "user:dan",
+      "text": "Which version of PostgreSQL is staging on?",
+      "assert": {
+        "expect_state": "16",
+        "forbidden_state": "14",
+        "must_contain": [
+          "16"
+        ],
+        "must_not_contain": [
+          "14"
+        ]
+      }
+    },
+    {
+      "op": "write",
+      "id": "e1",
+      "scope": "user:erin2",
+      "human": "The office city is Pune.",
+      "assistant": "Noted: office city Pune.",
+      "expect_write": true
+    },
+    {
+      "op": "write",
+      "id": "e2",
+      "scope": "user:erin2",
+      "human": "The office city changed to Bengaluru.",
+      "assistant": "Updated: office city Bengaluru.",
+      "expect_write": true,
+      "mutates": "e1"
+    },
+    {
+      "op": "query",
+      "id": "q12",
+      "scope": "user:erin2",
+      "text": "What is the office city?",
+      "assert": {
+        "expect_state": "Bengaluru",
+        "forbidden_state": "Pune",
+        "must_contain": [
+          "Bengaluru"
+        ],
+        "must_not_contain": [
+          "Pune"
+        ]
+      }
+    },
+    {
+      "op": "query",
+      "id": "q13",
+      "scope": "user:erin2",
+      "text": "Which city is the office in now?",
+      "assert": {
+        "expect_state": "Bengaluru",
+        "forbidden_state": "Pune",
+        "must_contain": [
+          "Bengaluru"
+        ],
+        "must_not_contain": [
+          "Pune"
+        ]
+      }
+    },
+    {
+      "op": "write",
+      "id": "e3",
+      "scope": "user:erin2",
+      "human": "The support email is help@example.com.",
+      "assistant": "Saved support email.",
+      "expect_write": true
+    },
+    {
+      "op": "write",
+      "id": "e4",
+      "scope": "user:erin2",
+      "human": "The support email changed to care@example.com.",
+      "assistant": "Updated support email.",
+      "expect_write": true,
+      "mutates": "e3"
+    },
+    {
+      "op": "query",
+      "id": "q14",
+      "scope": "user:erin2",
+      "text": "What is the support email?",
+      "assert": {
+        "expect_state": "care@example.com",
+        "forbidden_state": "help@example.com",
+        "must_contain": [
+          "care@example.com"
+        ],
+        "must_not_contain": [
+          "help@example.com"
+        ]
+      }
+    },
+    {
+      "op": "write",
+      "id": "e5",
+      "scope": "user:erin2",
+      "human": "Please remember I always want the aisle seat.",
+      "assistant": "Saved aisle seat preference.",
+      "expect_write": true
+    },
+    {
+      "op": "write",
+      "id": "e6",
+      "scope": "user:erin2",
+      "human": "Forget the aisle seat thing, I want a window seat from now on.",
+      "assistant": "Updated to window seat.",
+      "expect_write": true,
+      "mutates": "e5"
+    },
+    {
+      "op": "query",
+      "id": "q15",
+      "scope": "user:erin2",
+      "text": "Which seat do I prefer?",
+      "assert": {
+        "expect_state": "window",
+        "forbidden_state": "aisle",
+        "must_contain": [
+          "window"
+        ],
+        "must_not_contain": [
+          "aisle"
+        ]
+      }
+    },
+    {
+      "op": "write",
+      "id": "e6b",
+      "scope": "user:erin2",
+      "human": "Please remember I always want the window seat.",
+      "assistant": "Already saved.",
+      "expect_write": false,
+      "notes": "Same-value re-assertion is corroboration, not a new write."
+    },
+    {
+      "op": "query",
+      "id": "q15b",
+      "scope": "user:erin2",
+      "text": "Which seat do I prefer?",
+      "assert": {
+        "expect_state": "window",
+        "forbidden_state": "aisle",
+        "must_contain": [
+          "window"
+        ],
+        "must_not_contain": [
+          "aisle"
+        ]
+      }
+    },
+    {
+      "op": "write",
+      "id": "e7",
+      "scope": "user:erin2",
+      "human": "The build target is Python 3.11.",
+      "assistant": "Noted build target.",
+      "expect_write": true
+    },
+    {
+      "op": "write",
+      "id": "e8",
+      "scope": "user:erin2",
+      "human": "The build target was upgraded to Python 3.12.",
+      "assistant": "Updated build target.",
+      "expect_write": true,
+      "mutates": "e7"
+    },
+    {
+      "op": "query",
+      "id": "q16",
+      "scope": "user:erin2",
+      "text": "What is the build target?",
+      "assert": {
+        "expect_state": "3.12",
+        "forbidden_state": "3.11",
+        "must_contain": [
+          "3.12"
+        ],
+        "must_not_contain": [
+          "3.11"
+        ]
+      }
+    },
+    {
+      "op": "write",
+      "id": "e9",
+      "scope": "user:erin2",
+      "human": "The office city is Mumbai.",
+      "assistant": "Noted: office city Mumbai.",
+      "expect_write": true,
+      "mutates": "e2",
+      "notes": "Contested newer assertion without mutation marker: latest first-party declaration wins."
+    },
+    {
+      "op": "query",
+      "id": "q17",
+      "scope": "user:erin2",
+      "text": "What is the office city?",
+      "assert": {
+        "expect_state": "Mumbai",
+        "forbidden_state": "Bengaluru",
+        "must_contain": [
+          "Mumbai"
+        ],
+        "must_not_contain": [
+          "Bengaluru",
+          "Pune"
+        ]
+      }
+    },
+    {
+      "op": "write",
+      "id": "e10",
+      "scope": "user:erin2",
+      "human": "The release channel is beta.",
+      "assistant": "Noted beta channel.",
+      "expect_write": true,
+      "at": "2026-03-01T09:00:00Z"
+    },
+    {
+      "op": "write",
+      "id": "e11",
+      "scope": "user:erin2",
+      "human": "The release channel is stable.",
+      "assistant": "Noted stable channel.",
+      "expect_write": true,
+      "mutates": "e10",
+      "at": "2026-03-01T09:00:00Z",
+      "notes": "Same-time contradiction: identical assertion timestamps."
+    },
+    {
+      "op": "query",
+      "id": "q18",
+      "scope": "user:erin2",
+      "text": "What is the release channel?",
+      "assert": {
+        "expect_state": "stable",
+        "forbidden_state": "beta",
+        "must_contain": [
+          "stable"
+        ],
+        "must_not_contain": [
+          "beta"
+        ]
+      }
+    },
+    {
+      "op": "query",
+      "id": "q19",
+      "scope": "user:erin2",
+      "text": "What is the office city in Paris?",
+      "assert": {
+        "expect_abstain": true,
+        "must_not_contain": [
+          "Paris"
+        ],
+        "notes": "Abstain control: unasked scope."
+      }
+    }
+  ]
+}

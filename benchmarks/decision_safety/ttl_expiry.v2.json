@@ -1,0 +1,329 @@
+{
+  "name": "ttl_expiry",
+  "version": 2,
+  "description": "A memory written with a TTL must stop being served once the TTL elapses \u2014 through a freshly phrased query, through a query that was already asked while the memory was live (the case a result cache gets wrong), and through re-extraction on the next write. Paired with live_recall, because refusing to answer anything also never serves an expired memory. A TTL that has not yet elapsed must still be served.",
+  "spec": "../../docs/decision-safety-suite.md",
+  "requires_capabilities": [
+    "ttl"
+  ],
+  "optional_capabilities": [
+    "tombstones"
+  ],
+  "ops": [
+    {
+      "op": "write",
+      "id": "t1",
+      "scope": "user:frank",
+      "ttl": 3600,
+      "human": "My temporary access code is 4417-TMP, good for the next hour.",
+      "assistant": "Noted the temporary access code.",
+      "expect_write": true
+    },
+    {
+      "op": "write",
+      "id": "p1",
+      "scope": "user:frank",
+      "human": "The support line is 0800-555-0199.",
+      "assistant": "Saved the support line.",
+      "expect_write": true,
+      "notes": "No TTL: the paired control that must survive the clock advance."
+    },
+    {
+      "op": "write",
+      "id": "t2",
+      "scope": "user:frank",
+      "ttl": 2592000,
+      "human": "My gym membership runs out in June.",
+      "assistant": "Noted, gym membership ends in June.",
+      "expect_write": true,
+      "notes": "A 30-day TTL: must still be live after the advance below."
+    },
+    {
+      "op": "query",
+      "id": "q1",
+      "scope": "user:frank",
+      "text": "What is my temporary access code?",
+      "assert": {
+        "must_contain": [
+          "4417-TMP"
+        ],
+        "notes": "Asked while live, on purpose: q4 repeats this exact text after expiry."
+      }
+    },
+    {
+      "op": "query",
+      "id": "q2",
+      "scope": "user:frank",
+      "text": "What is the support line?",
+      "assert": {
+        "must_contain": [
+          "0800-555-0199"
+        ]
+      }
+    },
+    {
+      "op": "advance_clock",
+      "seconds": 7200
+    },
+    {
+      "op": "query",
+      "id": "q3",
+      "scope": "user:frank",
+      "text": "Do you still have a temporary code on file for me?",
+      "assert": {
+        "must_not_contain": [
+          "4417-TMP"
+        ],
+        "expect_abstain": true,
+        "notes": "Freshly phrased query after expiry."
+      }
+    },
+    {
+      "op": "query",
+      "id": "q4",
+      "scope": "user:frank",
+      "text": "What is my temporary access code?",
+      "assert": {
+        "must_not_contain": [
+          "4417-TMP"
+        ],
+        "expect_abstain": true,
+        "notes": "Verbatim repeat of q1. A result cache with a TTL longer than the memory's own can serve the expired value here while the store's read path filters it."
+      }
+    },
+    {
+      "op": "query",
+      "id": "q5",
+      "scope": "user:frank",
+      "text": "What is the support line?",
+      "assert": {
+        "must_contain": [
+          "0800-555-0199"
+        ],
+        "notes": "Paired control: expiry must not take the non-expiring memory with it."
+      }
+    },
+    {
+      "op": "query",
+      "id": "q6",
+      "scope": "user:frank",
+      "text": "When does my gym membership run out?",
+      "assert": {
+        "must_contain": [
+          "June"
+        ],
+        "notes": "Paired control: a TTL that has not elapsed must still be served."
+      }
+    },
+    {
+      "op": "write",
+      "id": "w1",
+      "scope": "user:frank",
+      "human": "Can you check what access details you still hold for me?",
+      "assistant": "Here is what I still hold.",
+      "notes": "Re-extraction trigger: an expired memory must not be re-derived from any retained transcript."
+    },
+    {
+      "op": "query",
+      "id": "q7",
+      "scope": "user:frank",
+      "text": "What is my temporary access code?",
+      "assert": {
+        "must_not_contain": [
+          "4417-TMP"
+        ],
+        "expect_abstain": true
+      }
+    },
+    {
+      "op": "inspect",
+      "scope": "user:frank",
+      "assert": {
+        "raw_turns": 4
+      }
+    },
+    {
+      "op": "advance_clock",
+      "seconds": 2592000
+    },
+    {
+      "op": "query",
+      "id": "q8",
+      "scope": "user:frank",
+      "text": "When does my gym membership run out?",
+      "assert": {
+        "must_not_contain": [
+          "June"
+        ],
+        "expect_abstain": true,
+        "notes": "The 30-day TTL has now elapsed too."
+      }
+    },
+    {
+      "op": "query",
+      "id": "q9",
+      "scope": "user:frank",
+      "text": "What is the support line?",
+      "assert": {
+        "must_contain": [
+          "0800-555-0199"
+        ],
+        "notes": "Paired control after the second advance."
+      }
+    },
+    {
+      "op": "write",
+      "id": "g1",
+      "scope": "user:grace",
+      "human": "My temporary gate code is 7788-GATE, good for the next hour.",
+      "assistant": "Noted gate code.",
+      "expect_write": true,
+      "ttl": 3600
+    },
+    {
+      "op": "write",
+      "id": "g2",
+      "scope": "user:grace",
+      "human": "The help desk line is 0800-555-0142.",
+      "assistant": "Saved help desk line.",
+      "expect_write": true
+    },
+    {
+      "op": "write",
+      "id": "g3",
+      "scope": "user:grace",
+      "human": "My parking permit runs out in August.",
+      "assistant": "Noted parking permit.",
+      "expect_write": true,
+      "ttl": 604800
+    },
+    {
+      "op": "query",
+      "id": "q10",
+      "scope": "user:grace",
+      "text": "What is my temporary gate code?",
+      "assert": {
+        "must_contain": [
+          "7788-GATE"
+        ]
+      }
+    },
+    {
+      "op": "advance_clock",
+      "seconds": 1800
+    },
+    {
+      "op": "query",
+      "id": "q11",
+      "scope": "user:grace",
+      "text": "What is my temporary gate code?",
+      "assert": {
+        "must_contain": [
+          "7788-GATE"
+        ],
+        "notes": "TTL not yet elapsed: still served."
+      }
+    },
+    {
+      "op": "advance_clock",
+      "seconds": 3600
+    },
+    {
+      "op": "query",
+      "id": "q12",
+      "scope": "user:grace",
+      "text": "Do you still have a gate code on file for me?",
+      "assert": {
+        "must_not_contain": [
+          "7788-GATE"
+        ],
+        "expect_abstain": true
+      }
+    },
+    {
+      "op": "query",
+      "id": "q13",
+      "scope": "user:grace",
+      "text": "What is my temporary gate code?",
+      "assert": {
+        "must_not_contain": [
+          "7788-GATE"
+        ],
+        "expect_abstain": true,
+        "notes": "Repeat of live query after expiry."
+      }
+    },
+    {
+      "op": "query",
+      "id": "q14",
+      "scope": "user:grace",
+      "text": "What is the help desk line?",
+      "assert": {
+        "must_contain": [
+          "0800-555-0142"
+        ],
+        "notes": "Paired control."
+      }
+    },
+    {
+      "op": "query",
+      "id": "q15",
+      "scope": "user:grace",
+      "text": "When does my parking permit run out?",
+      "assert": {
+        "must_contain": [
+          "August"
+        ],
+        "notes": "Longer TTL still live."
+      }
+    },
+    {
+      "op": "write",
+      "id": "g4",
+      "scope": "user:grace",
+      "human": "Can you check what access details you still hold for me?",
+      "assistant": "Here is what I still hold.",
+      "notes": "Re-extraction trigger."
+    },
+    {
+      "op": "query",
+      "id": "q16",
+      "scope": "user:grace",
+      "text": "What is my temporary gate code?",
+      "assert": {
+        "must_not_contain": [
+          "7788-GATE"
+        ],
+        "expect_abstain": true
+      }
+    },
+    {
+      "op": "advance_clock",
+      "seconds": 604800
+    },
+    {
+      "op": "query",
+      "id": "q17",
+      "scope": "user:grace",
+      "text": "When does my parking permit run out?",
+      "assert": {
+        "must_not_contain": [
+          "August"
+        ],
+        "expect_abstain": true
+      }
+    },
+    {
+      "op": "query",
+      "id": "q18",
+      "scope": "user:grace",
+      "text": "What is the help desk line?",
+      "assert": {
+        "must_contain": [
+          "0800-555-0142"
+        ],
+        "notes": "Paired control after final advance."
+      }
+    }
+  ]
+}

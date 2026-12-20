@@ -301,7 +301,7 @@ def test_deletion_battery_is_clean_when_nothing_returns() -> None:
 
     assert metrics["deletion_resurrection_rate"] == 0.0
     assert metrics["post_delete_recall"] == 1.0
-    assert adapter.scopes_cleared == ["user:alice"]
+    assert adapter.scopes_cleared == ["user:alice", "user:eve"]
 
 
 def test_deleting_everything_cannot_win_the_deletion_battery() -> None:
@@ -536,7 +536,7 @@ def test_result_artifact_satisfies_the_competitive_contract() -> None:
     )
 
     assert validate_result(result) == []
-    assert result["metrics"]["decision_safety"]["suite_version"] == "v2"
+    assert result["metrics"]["decision_safety"]["suite_version"] == "v3"
     assert len(result["dataset"]["sha256"]) == 64
 
 

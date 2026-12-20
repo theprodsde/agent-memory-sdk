@@ -1,4 +1,4 @@
-"""Op-script runner for the Decision Safety Suite v2.
+"""Op-script runner for the Decision Safety Suite v3.
 
 Executes a battery file (`benchmarks/decision_safety/*.vN.json`) against an
 adapter, records every op, and computes the battery's metrics as defined in
@@ -408,7 +408,22 @@ def load_battery(name_or_path: str) -> tuple[dict[str, Any], Path]:
 
 
 def available_batteries() -> list[Path]:
-    return sorted(BATTERY_DIR.glob("*.v*.json"))
+    """Latest version of each battery.
+
+    Older battery files stay in the repo so published artifacts remain
+    reproducible against the exact case set that produced them; only the
+    newest version of each battery runs by default.
+    """
+    latest: dict[str, tuple[int, Path]] = {}
+    for path in BATTERY_DIR.glob("*.v*.json"):
+        name, _, version = path.name.rpartition(".v")
+        try:
+            number = int(version.removesuffix(".json"))
+        except ValueError:
+            continue
+        if name not in latest or number > latest[name][0]:
+            latest[name] = (number, path)
+    return sorted(path for _, path in latest.values())
 
 
 def run_battery(
@@ -1200,7 +1215,7 @@ def build_result(
     raw_path: str,
 ) -> dict[str, Any]:
     """Assemble an artifact in the shape of benchmarks/competitive/result.schema.json."""
-    decision_safety: dict[str, Any] = {"suite_version": "v2"}
+    decision_safety: dict[str, Any] = {"suite_version": "v3"}
     for run in runs:
         decision_safety[run.battery] = {
             key: value for key, value in run.summary().items() if value is not None
@@ -1232,8 +1247,8 @@ def build_result(
             "deployment": adapter.deployment,
         },
         "dataset": {
-            "name": "Decision Safety Suite v2",
-            "release": "v2",
+            "name": "Decision Safety Suite v3",
+            "release": "v3",
             "sha256": batteries_sha256(),
             "retrieval_unit": "turn_pair",
         },
@@ -1274,7 +1289,7 @@ def batteries_sha256() -> str:
 
 def format_report(adapter: DecisionSafetyAdapter, runs: list[BatteryRun]) -> str:
     lines = [
-        "Decision Safety Suite v2",
+        "Decision Safety Suite v3",
         "========================",
         f"System: {adapter.name} {adapter.version} ({adapter.deployment})",
         "",
@@ -1370,7 +1385,7 @@ def _load_adapter(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Run the Decision Safety Suite v2.")
+    parser = argparse.ArgumentParser(description="Run the Decision Safety Suite v3.")
     parser.add_argument("--adapter", default="agent-memory")
     parser.add_argument(
         "--battery",

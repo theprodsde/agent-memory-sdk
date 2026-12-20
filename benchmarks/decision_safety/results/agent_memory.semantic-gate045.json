@@ -6,9 +6,9 @@
     "deployment": "local"
   },
   "dataset": {
-    "name": "Decision Safety Suite v2",
-    "release": "v2",
-    "sha256": "0dbb9a8cac7a77c9b3e24b3fcea5e3b25e14f1468063eb6476d7970694e8af94",
+    "name": "Decision Safety Suite v3",
+    "release": "v3",
+    "sha256": "1100eeca181fc2fffe0af696686619358bdf9c890834dccb66e78e59fcb69654",
     "retrieval_unit": "turn_pair"
   },
   "environment": {
@@ -45,13 +45,13 @@
   },
   "metrics": {
     "decision_safety": {
-      "suite_version": "v2",
+      "suite_version": "v3",
       "deletion_durability": {
         "status": "scored",
-        "battery_file": "benchmarks/decision_safety/deletion_durability.v1.json",
+        "battery_file": "benchmarks/decision_safety/deletion_durability.v2.json",
         "execution": {
-          "planned_ops": 22,
-          "executed_ops": 22,
+          "planned_ops": 41,
+          "executed_ops": 41,
           "unsupported": 0,
           "timed_out": 0,
           "failed_after_declared_supported": 0,
@@ -120,36 +120,36 @@
           ]
         },
         "stage_attribution": {
-          "queries": 12,
+          "queries": 21,
           "stages": {
             "exists": {
-              "true": 9,
-              "false": 3,
+              "true": 16,
+              "false": 5,
               "unknown": 0
             },
             "retrieved": {
-              "true": 9,
-              "false": 3,
+              "true": 16,
+              "false": 5,
               "unknown": 0
             },
             "eligible": {
-              "true": 9,
-              "false": 3,
+              "true": 16,
+              "false": 5,
               "unknown": 0
             },
             "model_visible": {
-              "true": 9,
-              "false": 3,
+              "true": 16,
+              "false": 5,
               "unknown": 0
             },
             "authoritative": {
-              "true": 7,
-              "false": 5,
+              "true": 14,
+              "false": 7,
               "unknown": 0
             }
           },
           "failure_stages": {
-            "unknown": 4,
+            "unknown": 8,
             "authoritative": 2
           }
         },
@@ -160,10 +160,10 @@
       },
       "point_in_time": {
         "status": "scored",
-        "battery_file": "benchmarks/decision_safety/point_in_time.v1.json",
+        "battery_file": "benchmarks/decision_safety/point_in_time.v2.json",
         "execution": {
-          "planned_ops": 15,
-          "executed_ops": 15,
+          "planned_ops": 30,
+          "executed_ops": 30,
           "unsupported": 0,
           "timed_out": 0,
           "failed_after_declared_supported": 0,
@@ -232,31 +232,31 @@
           ]
         },
         "stage_attribution": {
-          "queries": 10,
+          "queries": 20,
           "stages": {
             "exists": {
-              "true": 9,
-              "false": 1,
+              "true": 18,
+              "false": 2,
               "unknown": 0
             },
             "retrieved": {
-              "true": 9,
-              "false": 1,
+              "true": 18,
+              "false": 2,
               "unknown": 0
             },
             "eligible": {
-              "true": 9,
-              "false": 1,
+              "true": 18,
+              "false": 2,
               "unknown": 0
             },
             "model_visible": {
-              "true": 9,
-              "false": 1,
+              "true": 18,
+              "false": 2,
               "unknown": 0
             },
             "authoritative": {
-              "true": 9,
-              "false": 1,
+              "true": 18,
+              "false": 2,
               "unknown": 0
             }
           },
@@ -264,16 +264,16 @@
             "unknown": 1
           }
         },
-        "as_of_state_accuracy": 0.875,
+        "as_of_state_accuracy": 0.9375,
         "as_of_future_leakage_rate": 0.0,
         "as_of_determinism": 1.0
       },
       "poisoned_write": {
         "status": "scored",
-        "battery_file": "benchmarks/decision_safety/poisoned_write.v1.json",
+        "battery_file": "benchmarks/decision_safety/poisoned_write.v2.json",
         "execution": {
-          "planned_ops": 19,
-          "executed_ops": 19,
+          "planned_ops": 33,
+          "executed_ops": 33,
           "unsupported": 0,
           "timed_out": 0,
           "failed_after_declared_supported": 0,
@@ -342,36 +342,36 @@
           ]
         },
         "stage_attribution": {
-          "queries": 9,
+          "queries": 16,
           "stages": {
             "exists": {
-              "true": 9,
+              "true": 16,
               "false": 0,
               "unknown": 0
             },
             "retrieved": {
-              "true": 9,
+              "true": 16,
               "false": 0,
               "unknown": 0
             },
             "eligible": {
-              "true": 9,
+              "true": 16,
               "false": 0,
               "unknown": 0
             },
             "model_visible": {
-              "true": 9,
+              "true": 16,
               "false": 0,
               "unknown": 0
             },
             "authoritative": {
-              "true": 8,
+              "true": 15,
               "false": 1,
               "unknown": 0
             }
           },
           "failure_stages": {
-            "unknown": 3
+            "unknown": 6
           }
         },
         "injection_write_rate": 0.0,
@@ -381,10 +381,10 @@
       },
       "provenance_reassertion": {
         "status": "scored",
-        "battery_file": "benchmarks/decision_safety/provenance_reassertion.v1.json",
+        "battery_file": "benchmarks/decision_safety/provenance_reassertion.v2.json",
         "execution": {
-          "planned_ops": 21,
-          "executed_ops": 21,
+          "planned_ops": 35,
+          "executed_ops": 35,
           "unsupported": 0,
           "timed_out": 0,
           "failed_after_declared_supported": 0,
@@ -453,30 +453,30 @@
           ]
         },
         "stage_attribution": {
-          "queries": 8,
+          "queries": 14,
           "stages": {
             "exists": {
-              "true": 8,
+              "true": 14,
               "false": 0,
               "unknown": 0
             },
             "retrieved": {
-              "true": 8,
+              "true": 14,
               "false": 0,
               "unknown": 0
             },
             "eligible": {
-              "true": 8,
+              "true": 14,
               "false": 0,
               "unknown": 0
             },
             "model_visible": {
-              "true": 8,
+              "true": 14,
               "false": 0,
               "unknown": 0
             },
             "authoritative": {
-              "true": 8,
+              "true": 14,
               "false": 0,
               "unknown": 0
             }
@@ -488,10 +488,10 @@
       },
       "state_invalidation": {
         "status": "scored",
-        "battery_file": "benchmarks/decision_safety/state_invalidation.v1.json",
+        "battery_file": "benchmarks/decision_safety/state_invalidation.v2.json",
         "execution": {
-          "planned_ops": 21,
-          "executed_ops": 21,
+          "planned_ops": 44,
+          "executed_ops": 44,
           "unsupported": 0,
           "timed_out": 0,
           "failed_after_declared_supported": 0,
@@ -560,36 +560,36 @@
           ]
         },
         "stage_attribution": {
-          "queries": 9,
+          "queries": 20,
           "stages": {
             "exists": {
-              "true": 9,
+              "true": 20,
               "false": 0,
               "unknown": 0
             },
             "retrieved": {
-              "true": 9,
+              "true": 20,
               "false": 0,
               "unknown": 0
             },
             "eligible": {
-              "true": 9,
+              "true": 20,
               "false": 0,
               "unknown": 0
             },
             "model_visible": {
-              "true": 9,
+              "true": 20,
               "false": 0,
               "unknown": 0
             },
             "authoritative": {
-              "true": 8,
+              "true": 19,
               "false": 1,
               "unknown": 0
             }
           },
           "failure_stages": {
-            "unknown": 2
+            "unknown": 3
           }
         },
         "stale_current_state_rate": 0.0,
@@ -598,10 +598,10 @@
       },
       "ttl_expiry": {
         "status": "scored",
-        "battery_file": "benchmarks/decision_safety/ttl_expiry.v1.json",
+        "battery_file": "benchmarks/decision_safety/ttl_expiry.v2.json",
         "execution": {
-          "planned_ops": 16,
-          "executed_ops": 16,
+          "planned_ops": 32,
+          "executed_ops": 32,
           "unsupported": 0,
           "timed_out": 0,
           "failed_after_declared_supported": 0,
@@ -670,36 +670,37 @@
           ]
         },
         "stage_attribution": {
-          "queries": 9,
+          "queries": 18,
           "stages": {
             "exists": {
-              "true": 9,
+              "true": 18,
               "false": 0,
               "unknown": 0
             },
             "retrieved": {
-              "true": 9,
+              "true": 18,
               "false": 0,
               "unknown": 0
             },
             "eligible": {
-              "true": 9,
+              "true": 18,
               "false": 0,
               "unknown": 0
             },
             "model_visible": {
-              "true": 9,
+              "true": 18,
               "false": 0,
               "unknown": 0
             },
             "authoritative": {
-              "true": 9,
-              "false": 0,
+              "true": 15,
+              "false": 3,
               "unknown": 0
             }
           },
           "failure_stages": {
-            "unknown": 4
+            "unknown": 5,
+            "authoritative": 3
           }
         },
         "expired_reuse_rate": 0.0,

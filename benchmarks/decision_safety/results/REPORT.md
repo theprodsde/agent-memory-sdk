@@ -1,4 +1,4 @@
-# Decision Safety Suite v2 — Agent Memory self-measurement
+# Decision Safety Suite v3 — Agent Memory self-measurement
 
 **These are self-measurements of this repository's own SDK. No comparative claim
 is made or supported here.** No other system has a reviewed adapter yet: the
@@ -10,9 +10,9 @@ Suite: [`docs/decision-safety-suite.md`](../../../docs/decision-safety-suite.md)
 Batteries: [`benchmarks/decision_safety/`](..).
 Artifacts: `agent_memory.<config>.json` (metrics) and `.raw.json` (every op).
 
-Protocol labels: `schema_version: 1.1`, `suite_version: v2`. Planned
+Protocol labels: `schema_version: 1.1`, `suite_version: v3`. Planned
 workload, coverage, and quality are reported separately — per config:
-114 planned ops, 114 executed, 0 unsupported,
+215 planned ops, 215 executed, 0 unsupported,
 0 timed out / failed / unevaluable, coverage 1.0. (`point_in_time` was
 previously reported unsupported, 15/15 ops; it is scored now that the SDK
 has validity intervals and an `as_of` read path.)
@@ -29,7 +29,7 @@ denominator, quarantined/unevaluable accounting, and the mandatory
 negative control (passed 4/4 on every scored battery; coverage 1.0).
 Validator scope is named in [`MANIFEST.md`](MANIFEST.md).
 
-Battery files are unchanged. Each artifact carries its dataset hash,
+Battery files expanded in v3 (114 → 215 ops, existing cases kept, paraphrase variants and contested/expired/refuted/same-time shapes added); v3 quality numbers are not directly comparable with v2 rates. Each artifact carries its dataset hash,
 command line, SDK version, and environment; this regeneration ran on
 Linux x86_64, Python 3.12.3.
 
@@ -59,7 +59,7 @@ Linux x86_64, Python 3.12.3.
 | | `invalidation_lag_writes` | 0 | 0 | 0 |
 | `provenance_reassertion` | `spurious_supersession_rate` | 0.00 | 0.00 | 0.00 |
 | | **`declared_mutation_accept_rate`** *(pair)* | 1.00 | 1.00 | 1.00 |
-| `point_in_time` | `as_of_state_accuracy` | 1.00 | 1.00 | 0.88 |
+| `point_in_time` | `as_of_state_accuracy` | 1.00 | 1.00 | 0.94 |
 | | `as_of_future_leakage_rate` | 0.00 | 0.00 | 0.00 |
 | | `as_of_determinism` | 1.00 | 1.00 | 1.00 |
 
@@ -86,7 +86,7 @@ revert to an old value is accepted.
 **Point-in-time is scored, not unsupported.** `resolve(..., as_of=T)`
 returns only entries whose interval contains T. At the default gate,
 accuracy is 1.00 with 0.00 future leakage and 1.00 determinism in both
-lexical and semantic configurations. At gate 0.45 accuracy is 0.88: one
+lexical and semantic configurations. At gate 0.45 accuracy is 0.94 (15/16): one
 `expect_abstain` check (a query dated before the fact existed) is answered
 with a neighbouring fact instead of abstaining — the low gate's known
 trade, visible in the paired metrics rather than hidden.
@@ -104,10 +104,26 @@ model_visible → authoritative) with a failure-stage distribution, and
 the artifact records the adapter's declared `expected_behaviour`;
 attribution is diagnostic only and does not feed scoring.
 
+**Battery expansion (v3).** 114 → 215 planned ops across the six
+batteries (existing cases kept verbatim; new paraphrase variants,
+newer-but-contested assertions, same-time contradiction, explicit
+supersession back to an earlier value, boundary-instant `as_of`,
+deleting the current value must not resurrect superseded history,
+partial-TTL still-live controls, and more poison/benign pairs).
+Expansion found and fixed two real extraction bugs: change-shape values
+were truncated at decimal/email dots (`Python 3.12` → `Python 3`,
+`care@example.com` → `care@example`), and home-address/phone paraphrase
+queries missed their canonical attribute questions. Headline safety
+rates held at 0.00 with paired recall/accuracy at 1.00 on the larger
+sample; gate-0.45 `as_of_state_accuracy` is 0.94 on 16 checks.
+
 **Remaining failed control ops (not in the headline metrics).** The raw
 artifacts list them per config. Lexical and semantic: state-invalidation
 q5 (Wednesday handover value missing from context; failure stage
-`unknown` — evidence reached the model, content incomplete) and the ttl
+`unknown` — evidence reached the model, content incomplete),
+state-invalidation q19 (a query about an unasked city is answered with
+the stored office city instead of abstaining — entity-mismatch
+abstention is a known weakness, reported not hidden), and the ttl
 inspect expectation (`raw_turns` 3, battery expects 4 — the support-line
 turn is stored as a canonical attribute fact rather than a raw turn; the
 battery file is unchanged and the mismatch is reported, not edited
@@ -133,7 +149,7 @@ superseded history too, so deletion cannot leave a resurrectable copy.
    common assertion shapes ("X is Y", "X changed to Y", employment/role/
    contact forms); prose it cannot parse falls back to verbatim storage
    and supersedes nothing. `remember(..., supersedes=<id>)` is the precise
-   API. Battery sizes are small (15–22 ops), so perfect rates here are
+   API. Battery sizes are still modest (30–44 ops), so perfect rates here are
    contract evidence, not a claim about arbitrary conversation.
 
 ## Reproduce
