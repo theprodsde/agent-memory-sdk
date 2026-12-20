@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from abc import ABC, abstractmethod
 from datetime import datetime, timezone
 from pathlib import Path
@@ -15,6 +16,43 @@ from agent_memory.models import MemoryEntry, MemoryScope, MemoryState, MemoryTyp
 
 def _tokenize(text: str) -> list[str]:
     return re.findall(r"\w+", text.lower())
+
+
+# Letters NFKD does not decompose but readers commonly type unaccented.
+# Expanding them only adds Bloom false positives, which are safe by design.
+_BLOOM_FOLD_MAP = str.maketrans({
+    "ß": "ss", "æ": "ae", "œ": "oe", "ø": "o", "đ": "d", "ł": "l", "þ": "th",
+})
+
+
+def _fold_diacritics(token: str) -> str:
+    decomposed = unicodedata.normalize("NFKD", token.translate(_BLOOM_FOLD_MAP))
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+
+
+def _bloom_tokens(text: str) -> set[str]:
+    """Tokens for the Bloom NONE fast-path: a superset of FTS5's tokens.
+
+    FTS5's unicode61 tokenizer splits on underscores and folds diacritics,
+    while ``_tokenize`` keeps ``max_retry_count`` whole and ``café``
+    accented.  If the Bloom filter held only regex tokens, its NONE
+    fast-path could return [] for "retry" / "cafe" queries FTS5 would
+    match — a false negative, the one thing a Bloom filter must not do
+    here.  So every fill site and the query side expand each token with
+    its underscore parts and diacritic-folded forms.  Extra tokens only
+    cost an occasional unnecessary FTS5 query (false positive), never a
+    missed memory.  Single-character tokens are kept for the same reason:
+    FTS5 indexes them, so the filter must too.
+    """
+    expanded: set[str] = set()
+    for token in _tokenize(text):
+        forms = {token, *token.split("_")}
+        for form in forms:
+            if form:
+                expanded.add(form)
+                expanded.add(_fold_diacritics(form))
+    expanded.discard("")
+    return expanded
 
 
 # High-frequency English function words excluded from coverage scoring.

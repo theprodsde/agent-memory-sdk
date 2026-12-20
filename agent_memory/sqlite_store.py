@@ -13,7 +13,13 @@ from agent_memory.exceptions import BackendConnectionError
 from agent_memory.logging_config import get_logger
 from agent_memory.models import MemoryEntry, MemoryScope, MemoryState, MemoryType
 from agent_memory.search_index import BloomFilter, DynamicStopWords
-from agent_memory.store import MemoryStore, _tokenize, bm25_scores, query_coverage
+from agent_memory.store import (
+    MemoryStore,
+    _bloom_tokens,
+    _tokenize,
+    bm25_scores,
+    query_coverage,
+)
 
 log = get_logger(__name__)
 
@@ -152,9 +158,11 @@ class SqliteMemoryStore(MemoryStore):
                         except Exception:
                             tags = []
                         text = f"{query} {content} {' '.join(tags)}"
-                        tokens = {t for t in _tokenize(text) if len(t) > 1}
-                        for t in tokens:
-                            local_bloom.add(t)
+                        # Bloom gets the FTS5-superset expansion; dynamic
+                        # stop words keep plain tokens (their filtering
+                        # semantics are about corpus saturation, not recall).
+                        local_bloom.add_many(_bloom_tokens(text))
+                        for t in {t for t in _tokenize(text) if len(t) > 1}:
                             term_freq[t] += 1
                 read_conn.execute("ROLLBACK")
             finally:
@@ -469,7 +477,7 @@ class SqliteMemoryStore(MemoryStore):
         # Also mirror into _warm_pending when a _warm_indexes() call is in
         # progress so those tokens are not lost when the new filter is swapped in.
         text = f"{entry.query} {entry.content} {' '.join(entry.tags)}"
-        tokens = {t for t in _tokenize(text) if len(t) > 1}
+        tokens = _bloom_tokens(text)
         with self._index_lock:
             self._bloom.add_many(tokens)
             self._dyn_stop.add_entry(entry.query, entry.content, entry.tags)
@@ -679,7 +687,11 @@ class SqliteMemoryStore(MemoryStore):
         if self._indexes_warm and self._bloom.estimated_count > 0:
             raw_tokens = _tokenize(query)
             content_tokens = self._dyn_stop.filter_tokens(raw_tokens) or raw_tokens
-            if content_tokens and not self._bloom.any_of(content_tokens):
+            # Expand query tokens the same way fill sites expand stored
+            # tokens, so "café" / "max_retry_count" queries also pass the
+            # gate when only folded/split forms are stored.
+            bloom_query_tokens = _bloom_tokens(" ".join(content_tokens))
+            if bloom_query_tokens and not self._bloom.any_of(bloom_query_tokens):
                 log.debug("keyword_search bloom_miss  query=%r", query)
                 return []
 
@@ -819,9 +831,10 @@ class SqliteMemoryStore(MemoryStore):
         # Apply dynamic corpus-frequency stop words (extends static STOP_WORDS)
         content = self._dyn_stop.filter_tokens(tokens)
         if not content:
-            content = [t for t in tokens if len(t) > 1]
-        if not content:
-            return "", ""
+            # All tokens were stop words or single characters.  FTS5 indexes
+            # single characters ("5", "x"), so keep them rather than
+            # silently returning no matches for such queries.
+            content = tokens
 
         and_expr = " ".join(f'"{t}"' for t in content)
         or_expr  = " OR ".join(f'"{t}"' for t in content)

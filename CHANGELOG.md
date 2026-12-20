@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **Bloom NONE fast-path false negatives.** Bloom tokens came from the
+  regex tokenizer (`max_retry_count` whole, `café` accented, single
+  characters dropped) while FTS5 unicode61 splits on underscores, folds
+  diacritics, and indexes single characters — so searching "retry",
+  "cafe", or "5" could silently return [] for memories FTS5 would match.
+  Fill and query tokens now go through `_bloom_tokens`, a superset of
+  FTS5's tokens (underscore parts + diacritic-folded forms); FTS5
+  expression fallback also keeps single-character tokens. Reported by
+  Leo (khive AI) with a precise repro.
 - **Remaining v3 failed controls (suite v4).** Entity binding in the
   decision layer: proper-noun entities named in a query must match a
   retrieved candidate by exact token, otherwise explicit abstention

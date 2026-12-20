@@ -5,8 +5,12 @@ Two complementary optimisations that reduce FTS5 work at large scale:
 1. **BloomFilter** — probabilistic set-membership test over all content tokens
    in the store.  Used for the NONE fast-path: if no query token appears in
    the filter, we know there are zero FTS5 matches and can skip the SQL query
-   entirely.  False positives are safe (we just run FTS5 unnecessarily); false
-   negatives are impossible by construction.
+   entirely.  False positives are safe (we just run FTS5 unnecessarily);
+   false negatives are impossible only because fill and query tokens go
+   through ``_bloom_tokens``, a superset of FTS5 unicode61's tokens
+   (underscore parts + diacritic-folded forms).  Filling it with plain
+   regex tokens reintroduces silent recall misses ("retry" inside
+   ``max_retry_count``, "cafe" for "café").
 
    Saves ~5–15ms on the 56% of queries that would return NONE.
 
