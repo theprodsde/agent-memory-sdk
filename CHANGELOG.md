@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Multi-tenant hosted mode (#25).** `TenantRegistry` gives each tenant
+  its own `Memory` instance/store (default collection `tenant_{id}`,
+  per-tenant backend kwargs or a prebuilt `Memory`), its own API key,
+  and its own fixed-window rate limit; `create_app(tenants=registry)`
+  mounts `/tenants/{id}/memories|resolve|stats` routes authenticated
+  per tenant, failing closed (other tenant's key `401`, unknown tenant
+  `404`, over quota `429` + `Retry-After`, quota counted only after
+  authentication). Tenant-only apps register no root surface; root and
+  tenant keys never cross. Tenant ids are validated because they become
+  part of the on-disk collection name. In-process isolation
+  (`scoped()` views, authority bindings) already existed and is
+  unchanged; guarantees vs non-guarantees (in-process limiter, no
+  default limit, programmatic registration) are stated in
+  `docs/multi-tenant.md`.
 - **Streaming resolve (#27).** `Memory.stream_resolve()` /
   `astream_resolve()` (plus scoped-view and multi-agent equivalents)
   yield one provisional `candidates` event when retrieval finishes, then
@@ -56,6 +70,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   by henrygers.
 
 ### Fixed
+- **`MultiAgentMemory` isolation fail-open holes** found by the #25
+  adversarial tests: `resolve(where=...)` replaced the isolation filter
+  instead of ANDing with it, and `remember(metadata={"global": True})`
+  broadcast to all agents without `global_memory=True`. Both now fail
+  closed, matching `MemoryView`.
 - **Smriti adapter wired into the runner.** `SmritiAdapter` merged in
   PR #46 but `_load_adapter` never learned the `smriti` name, so
   `--adapter smriti` failed as unknown. Loader branch + regression test

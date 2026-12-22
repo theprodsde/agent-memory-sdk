@@ -107,6 +107,9 @@ class MultiAgentMemory:
         """
         metadata: dict[str, Any] = dict(kwargs.pop("metadata", None) or {})
         metadata["agent_id"] = self.agent_id
+        # Only the explicit flag may broadcast: caller metadata carrying
+        # global=True must not widen visibility behind the caller's back.
+        metadata.pop("global", None)
         if global_memory:
             metadata["global"] = True
         return self._memory.remember(query, response, metadata=metadata, **kwargs)
@@ -142,9 +145,10 @@ class MultiAgentMemory:
         The isolation filter is applied during retrieval, not after the
         decision: a decision computed over another agent's memories would leak
         it through ``decision.response`` even if the entry were stripped
-        afterwards.
+        afterwards. A caller ``where`` is ANDed with the isolation filter —
+        it can narrow the view, never widen it.
         """
-        kwargs.setdefault("where", self.visible)
+        kwargs["where"] = self._where(kwargs.get("where"))
         return self._memory.resolve(query, **kwargs)
 
     async def aresolve(self, query: str, **kwargs: Any) -> MemoryDecision:

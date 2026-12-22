@@ -57,6 +57,7 @@ from agent_memory.scoped import MemoryView
 from agent_memory.sqlite_store import SqliteMemoryStore
 from agent_memory.streaming import ResolveEventKind, ResolveStreamEvent
 from agent_memory.supersession import AttributeFact, TurnKind, classify_turn
+from agent_memory.tenancy import FixedWindowRateLimiter, Tenant, TenantRegistry
 
 try:
     from agent_memory._version import __version__
@@ -123,7 +124,10 @@ __all__ = [
     "ResolveEventKind",
     "ResolveStreamEvent",
     "RetrievalResult",
+    "FixedWindowRateLimiter",
     "SqliteMemoryStore",
+    "Tenant",
+    "TenantRegistry",
     "AttributeFact",
     "AuthorityBinding",
     "CURRENT_OWNER_ONLY",
