@@ -77,61 +77,128 @@ def _percentile(samples: list[float], percentile: int) -> float | None:
     return sorted(samples)[rank - 1]
 
 
-def _peak_rss_mb() -> float:
-    """Return peak process working-set size in MiB on supported platforms."""
-    if sys.platform == "win32":
-        import ctypes
-        from ctypes import wintypes
+def _bytes_to_mb(byte_count: float, *, source: str) -> float:
+    """Convert a byte count to MiB, refusing non-positive/invalid values.
 
-        class ProcessMemoryCounters(ctypes.Structure):
-            _fields_ = [
-                ("cb", wintypes.DWORD),
-                ("PageFaultCount", wintypes.DWORD),
-                ("PeakWorkingSetSize", ctypes.c_size_t),
-                ("WorkingSetSize", ctypes.c_size_t),
-                ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
-                ("QuotaPagedPoolUsage", ctypes.c_size_t),
-                ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
-                ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
-                ("PagefileUsage", ctypes.c_size_t),
-                ("PeakPagefileUsage", ctypes.c_size_t),
-            ]
+    RSS telemetry backs published benchmark claims, so an invalid reading
+    must fail loudly instead of being recorded as a plausible-looking number.
+    """
+    if not math.isfinite(byte_count) or byte_count <= 0:
+        raise RuntimeError(f"invalid peak RSS from {source}: {byte_count!r}")
+    return round(byte_count / (1024 * 1024), 2)
 
-        counters = ProcessMemoryCounters()
-        counters.cb = ctypes.sizeof(counters)
-        kernel32 = ctypes.WinDLL("Kernel32.dll")
-        psapi = ctypes.WinDLL("Psapi.dll")
-        kernel32.GetCurrentProcess.restype = wintypes.HANDLE
-        psapi.GetProcessMemoryInfo.argtypes = [
-            wintypes.HANDLE,
-            ctypes.POINTER(ProcessMemoryCounters),
-            wintypes.DWORD,
+
+def _windows_peak_rss_mb(win_dll=None) -> float:
+    """Peak working set via Win32 ``GetProcessMemoryInfo`` (bytes -> MiB).
+
+    ``win_dll`` is the ``ctypes.WinDLL`` seam: tests inject a fake loader so
+    this path is exercised without Windows hardware. The POSIX-only
+    ``resource`` module is never imported here.
+    """
+    import ctypes
+    from ctypes import wintypes
+
+    class ProcessMemoryCounters(ctypes.Structure):
+        _fields_ = [
+            ("cb", wintypes.DWORD),
+            ("PageFaultCount", wintypes.DWORD),
+            ("PeakWorkingSetSize", ctypes.c_size_t),
+            ("WorkingSetSize", ctypes.c_size_t),
+            ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+            ("QuotaPagedPoolUsage", ctypes.c_size_t),
+            ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+            ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+            ("PagefileUsage", ctypes.c_size_t),
+            ("PeakPagefileUsage", ctypes.c_size_t),
         ]
-        psapi.GetProcessMemoryInfo.restype = wintypes.BOOL
-        success = psapi.GetProcessMemoryInfo(
-            kernel32.GetCurrentProcess(), ctypes.byref(counters), counters.cb
+
+    if win_dll is None:
+
+        def win_dll(name: str):  # type: ignore[no-redef]
+            # use_last_error so ctypes.get_last_error() reports this call.
+            return ctypes.WinDLL(name, use_last_error=True)
+    counters = ProcessMemoryCounters()
+    counters.cb = ctypes.sizeof(counters)
+    kernel32 = win_dll("Kernel32.dll")
+    psapi = win_dll("Psapi.dll")
+    kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+    psapi.GetProcessMemoryInfo.argtypes = [
+        wintypes.HANDLE,
+        ctypes.POINTER(ProcessMemoryCounters),
+        wintypes.DWORD,
+    ]
+    psapi.GetProcessMemoryInfo.restype = wintypes.BOOL
+    success = psapi.GetProcessMemoryInfo(
+        kernel32.GetCurrentProcess(), ctypes.byref(counters), counters.cb
+    )
+    if not success:
+        get_last_error = getattr(ctypes, "get_last_error", lambda: 0)
+        raise OSError(
+            f"GetProcessMemoryInfo failed (Win32 error {get_last_error()})"
         )
-        if not success:
-            raise ctypes.WinError()
-        return round(counters.PeakWorkingSetSize / (1024 * 1024), 2)
+    return _bytes_to_mb(counters.PeakWorkingSetSize, source="GetProcessMemoryInfo")
 
-    import resource
 
-    usage = resource.getrusage(resource.RUSAGE_SELF)
-    bytes_per_rss_unit = 1 if sys.platform == "darwin" else 1024
-    return round(usage.ru_maxrss * bytes_per_rss_unit / (1024 * 1024), 2)
+def _posix_peak_rss_mb(platform: str, resource_module=None) -> float:
+    """Peak RSS via ``getrusage``; ``ru_maxrss`` units differ by platform.
+
+    Darwin reports bytes; Linux (and the BSDs) report KiB. Mixing these up
+    inflates or deflates the published figure by 1024x, so the conversion is
+    pinned by unit tests with a stubbed ``resource`` module.
+    """
+    if resource_module is None:
+        import resource as resource_module
+
+    usage = resource_module.getrusage(resource_module.RUSAGE_SELF)
+    bytes_per_rss_unit = 1 if platform == "darwin" else 1024
+    return _bytes_to_mb(
+        usage.ru_maxrss * bytes_per_rss_unit, source=f"ru_maxrss ({platform})"
+    )
+
+
+def _peak_rss_mb(
+    platform: str | None = None, *, win_dll=None, resource_module=None
+) -> float:
+    """Return peak process working-set size in MiB on supported platforms."""
+    platform = sys.platform if platform is None else platform
+    if platform == "win32":
+        return _windows_peak_rss_mb(win_dll)
+    return _posix_peak_rss_mb(platform, resource_module)
+
+
+def _execution_telemetry(
+    *,
+    wall_seconds: float,
+    cpu_user_seconds: float,
+    cpu_system_seconds: float,
+    peak_rss_mb: float,
+    resumed_from_questions: int,
+) -> dict:
+    """Build the result artifact's ``execution`` block, validating RSS."""
+    # Reuse the byte conversion's validity rule at MiB scale: a zero,
+    # negative, or non-finite peak RSS is a broken reading, not a result.
+    if not math.isfinite(peak_rss_mb) or peak_rss_mb <= 0:
+        raise RuntimeError(f"invalid peak RSS telemetry: {peak_rss_mb!r}")
+    return {
+        "run_wall_seconds": round(wall_seconds, 2),
+        "run_cpu_user_seconds": round(cpu_user_seconds, 2),
+        "run_cpu_system_seconds": round(cpu_system_seconds, 2),
+        "process_peak_rss_mb": peak_rss_mb,
+        "resumed_from_questions": resumed_from_questions,
+    }
 
 
 def _write_checkpoint(path: Path, rows: list[dict]) -> None:
     """Atomically persist completed rows so an interrupted run can resume."""
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary_path = path.with_suffix(f"{path.suffix}.tmp")
-    temporary_path.write_text(json.dumps({"rows": rows}, indent=2))
+    # Explicit UTF-8: the Windows locale default encoding is not UTF-8.
+    temporary_path.write_text(json.dumps({"rows": rows}, indent=2), encoding="utf-8")
     os.replace(temporary_path, path)
 
 
 def _load_checkpoint(path: Path) -> list[dict]:
-    payload = json.loads(path.read_text())
+    payload = json.loads(path.read_text(encoding="utf-8"))
     rows = payload.get("rows", [])
     if not isinstance(rows, list):
         raise ValueError(f"Checkpoint {path} has invalid rows data")
@@ -215,6 +282,13 @@ def pair_turns(session: list[dict]) -> list[tuple[str, str]]:
     return pairs
 
 
+def _close_store(memory: Memory) -> None:
+    """Close the backing store when it exposes ``close()`` (SQLite does)."""
+    close = getattr(memory.store, "close", None)
+    if callable(close):
+        close()
+
+
 def run_question(q: dict, *, semantic: bool) -> dict:
     evidence = set(q["answer_session_ids"])
     is_abstention = q["question_id"].endswith("_abs")
@@ -224,35 +298,40 @@ def run_question(q: dict, *, semantic: bool) -> dict:
         # afterwards in a single embedder call — ~50x faster than embedding
         # per-entry during remember().
         memory = Memory(persist_dir=tmp, enable_embeddings=False)
-
-        t0 = time.perf_counter()
-        n_entries = 0
-        for sid, session in zip(q["haystack_session_ids"], q["haystack_sessions"]):
-            for user_text, assistant_text in pair_turns(session):
-                memory.remember(
-                    user_text,
-                    assistant_text,
-                    metadata={"session_id": sid},
+        try:
+            t0 = time.perf_counter()
+            n_entries = 0
+            for sid, session in zip(q["haystack_session_ids"], q["haystack_sessions"]):
+                for user_text, assistant_text in pair_turns(session):
+                    memory.remember(
+                        user_text,
+                        assistant_text,
+                        metadata={"session_id": sid},
+                    )
+                    n_entries += 1
+            if semantic:
+                # Re-opening with embeddings enabled triggers the store's
+                # batched vector backfill over every entry missing an
+                # embedding.
+                _close_store(memory)
+                memory = Memory(
+                    persist_dir=tmp,
+                    enable_embeddings=True,
+                    embedder=shared_embedder(),
                 )
-                n_entries += 1
-        if semantic:
-            # Re-opening with embeddings enabled triggers the store's batched
-            # vector backfill over every entry missing an embedding.
-            memory.store.close() if hasattr(memory.store, "close") else None
-            memory = Memory(
-                persist_dir=tmp,
-                enable_embeddings=True,
-                embedder=shared_embedder(),
+            ingest_s = time.perf_counter() - t0
+
+            t1 = time.perf_counter()
+            results = memory.retriever.retrieve(
+                q["question"], top_k=max(TOP_KS), diversify_key="session_id"
             )
-        ingest_s = time.perf_counter() - t0
+            retrieve_ms = (time.perf_counter() - t1) * 1000
 
-        t1 = time.perf_counter()
-        results = memory.retriever.retrieve(
-            q["question"], top_k=max(TOP_KS), diversify_key="session_id"
-        )
-        retrieve_ms = (time.perf_counter() - t1) * 1000
-
-        decision = memory.resolve(q["question"])
+            decision = memory.resolve(q["question"])
+        finally:
+            # Close before TemporaryDirectory cleanup: Windows cannot delete
+            # SQLite files that are still open (Linux silently allows it).
+            _close_store(memory)
 
     retrieved_sids: list[str] = []
     for r in results:
@@ -319,7 +398,7 @@ def summarise(rows: list[dict]) -> dict:
     entries = sum(r["n_entries"] for r in rows)
     ingest = sum(r["ingest_s"] for r in rows)
     summary["latency_ms"] = {
-        "p50": round(statistics.median(lat), 2),
+        "p50": round(statistics.median(lat), 2) if lat else None,
         "p90": round(_percentile(lat, 90), 2) if lat else None,
         "p95": round(_percentile(lat, 95), 2) if lat else None,
         "p99": round(_percentile(lat, 99), 2) if lat else None,
@@ -385,12 +464,13 @@ def main() -> None:
         # Stream one question at a time — the _M variant is 2.5GB and must
         # not be held in memory whole.
         def iter_questions():
-            with data_path.open() as f:
+            with data_path.open(encoding="utf-8") as f:
                 for line in f:
                     if line.strip():
                         yield json.loads(line)
 
-        n_total = sum(1 for line in data_path.open() if line.strip())
+        with data_path.open(encoding="utf-8") as f:
+            n_total = sum(1 for line in f if line.strip())
         if completed > n_total:
             raise ValueError("Checkpoint has more rows than the input dataset")
 
@@ -401,7 +481,7 @@ def main() -> None:
 
         questions = remaining_questions()
     else:
-        loaded = json.loads(data_path.read_text())
+        loaded = json.loads(data_path.read_text(encoding="utf-8"))
         if args.limit:
             loaded = loaded[: args.limit]
         n_total = len(loaded)
@@ -427,13 +507,13 @@ def main() -> None:
 
     summary = summarise(rows)
     cpu_end = os.times()
-    summary["execution"] = {
-        "run_wall_seconds": round(time.time() - t_start, 2),
-        "run_cpu_user_seconds": round(cpu_end.user - cpu_start.user, 2),
-        "run_cpu_system_seconds": round(cpu_end.system - cpu_start.system, 2),
-        "process_peak_rss_mb": _peak_rss_mb(),
-        "resumed_from_questions": completed,
-    }
+    summary["execution"] = _execution_telemetry(
+        wall_seconds=time.time() - t_start,
+        cpu_user_seconds=cpu_end.user - cpu_start.user,
+        cpu_system_seconds=cpu_end.system - cpu_start.system,
+        peak_rss_mb=_peak_rss_mb(),
+        resumed_from_questions=completed,
+    )
     if args.semantic:
         summary["embedding_cache"] = embedding_cache_stats()
     mode = "semantic" if args.semantic else "lexical"
@@ -441,7 +521,10 @@ def main() -> None:
         args.out
         or Path(__file__).parent / f"results_{mode}_{len(rows)}q.json"
     )
-    out_path.write_text(json.dumps({"summary": summary, "rows": rows}, indent=2))
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(
+        json.dumps({"summary": summary, "rows": rows}, indent=2), encoding="utf-8"
+    )
     if checkpoint_path:
         _write_checkpoint(checkpoint_path, rows)
 

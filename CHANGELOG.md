@@ -8,6 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **LongMemEval RSS telemetry tests + Windows/macOS smoke prep (#42, #43).**
+  Unit tests pin Darwin `ru_maxrss` bytes vs Linux KiB conversion and
+  exercise the Windows `GetProcessMemoryInfo` path with a mocked Win32 API
+  (success, failure, zero peak, and no `resource` import on Windows);
+  invalid RSS readings now raise instead of being recorded. A tiny
+  committed smoke fixture plus `check_smoke_result.py` validate the CLI
+  output contract (latency, CPU, positive RSS; no accuracy/wall-time
+  threshold) locally, and the Windows/macOS CI workflow is drafted at
+  `docs/ci/longmemeval-smoke-workflow.yml` pending copy into
+  `.github/workflows/`. Portable fixes in the runner: explicit UTF-8
+  reads/writes (Windows locale default is not UTF-8), store closed before
+  temp-directory cleanup (Windows cannot delete open SQLite files), and
+  output parent directories created.
 - **Temporal authority (Decision Safety Suite v5).** henrygers' paired
   case from mem0ai/mem0#7453, implemented as a separately
   capability-gated seventh battery: after ownership transfers and the

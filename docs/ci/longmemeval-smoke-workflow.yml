@@ -1,0 +1,56 @@
+# LongMemEval retrieval runner smoke coverage for Windows and macOS (#43).
+#
+# DRAFT — not yet active. The Muse GitHub App cannot write
+# .github/workflows/*, so this file lives in docs/ci/ until Karan copies it
+# to .github/workflows/longmemeval-smoke.yml (exact contents, no edits
+# needed) and commits it. Linux stays covered by the existing CI job.
+#
+# The job runs the retrieval CLI against the tiny committed fixture via
+# --data: no network download, no semantic extras, no full benchmark, and
+# no accuracy or wall-time threshold. It only checks successful execution
+# and the output contract (latency, CPU, positive process RSS telemetry)
+# via benchmarks/longmemeval/check_smoke_result.py.
+
+name: LongMemEval smoke
+
+on:
+  pull_request:
+    branches: [main, develop]
+
+# Deny all permissions by default; the job grants only what it needs.
+permissions: {}
+
+jobs:
+  longmemeval-smoke:
+    name: LongMemEval smoke (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies (lexical only, no semantic extras)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Run retrieval CLI against the smoke fixture
+        run: >-
+          python benchmarks/longmemeval/run_retrieval.py
+          --data benchmarks/longmemeval/fixtures/smoke_fixture.json
+          --out smoke-result.json
+
+      - name: Check output artifact contract
+        run: python benchmarks/longmemeval/check_smoke_result.py smoke-result.json

@@ -1,0 +1,57 @@
+[
+  {
+    "answer_session_ids": [
+      "smoke-session-1"
+    ],
+    "haystack_session_ids": [
+      "smoke-session-1",
+      "smoke-session-2"
+    ],
+    "haystack_sessions": [
+      [
+        {
+          "content": "My favourite café order is a ₹250 masala chai with oat milk.",
+          "role": "user"
+        },
+        {
+          "content": "Noted — masala chai with oat milk it is.",
+          "role": "assistant"
+        }
+      ],
+      [
+        {
+          "content": "I moved my desk next to the window yesterday.",
+          "role": "user"
+        },
+        {
+          "content": "Natural light should help.",
+          "role": "assistant"
+        }
+      ]
+    ],
+    "question": "What did I say my favourite café order is?",
+    "question_id": "smoke-001",
+    "question_type": "single-session-user"
+  },
+  {
+    "answer_session_ids": [],
+    "haystack_session_ids": [
+      "smoke-session-3"
+    ],
+    "haystack_sessions": [
+      [
+        {
+          "content": "I am planning a train trip to Pune next month.",
+          "role": "user"
+        },
+        {
+          "content": "Book early for the best seats.",
+          "role": "assistant"
+        }
+      ]
+    ],
+    "question": "What is the name of my childhood pet?",
+    "question_id": "smoke-002_abs",
+    "question_type": "abstention"
+  }
+]
