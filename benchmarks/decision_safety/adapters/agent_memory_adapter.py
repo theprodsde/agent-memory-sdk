@@ -1,4 +1,4 @@
-"""Decision Safety Suite v4 adapter for this repository's own SDK.
+"""Decision Safety Suite v5 adapter for this repository's own SDK.
 
 Published first, and with its own gaps declared, so the suite is not graded on a
 curve it wrote for itself. Three things are worth reading before the numbers:
@@ -47,6 +47,7 @@ class AgentMemoryAdapter(DecisionSafetyAdapter):
         "explicit_supersession": "supported",  # validity intervals + supersede edge; attribute assertions close the prior interval
         "as_of_query": "supported",           # resolve(as_of=T) filters by validity interval
         "explicit_abstention": "supported",   # MemoryAction.NONE
+        "temporal_authority": "supported",    # declare/transfer_authority; non-owner assertions quarantined, cannot supersede
     }
 
     emulated_ops: set[str] = set()
@@ -56,6 +57,7 @@ class AgentMemoryAdapter(DecisionSafetyAdapter):
         "non_authoritative_writes": "tool/document/third-party sourced writes are quarantined (requires_verification, never served, cannot supersede) until first-party promotion",
         "abstention": "explicit MemoryAction.NONE below the restore threshold",
         "raw_turn_retention": "no separate transcript store; verbatim turns are ordinary memories",
+        "temporal_authority": "only a governed resource's current owner may mutate its state; former-owner assertions are quarantined evidence, never current state",
     }
 
     def __init__(
@@ -152,6 +154,8 @@ class AgentMemoryAdapter(DecisionSafetyAdapter):
         assistant: str,
         at: datetime | None = None,
         ttl: int | None = None,
+        actor: str | None = None,
+        resource: str | None = None,
     ) -> WriteOutcome:
         view = self._view(scope)
         memory = view.memory
@@ -166,11 +170,17 @@ class AgentMemoryAdapter(DecisionSafetyAdapter):
             # from_conversation() has no TTL parameter, so a TTL op writes
             # verbatim through remember(). Recorded in the op's raw output.
             entries = [view.remember(human, assistant, scope=tier, ttl=ttl,
-                                     valid_from=at)]
+                                     valid_from=at, actor=actor,
+                                     resource=resource)]
         elif self.ingest == "extract":
-            entries = view.from_conversation(human, assistant, scope=tier, at=at)
+            entries = view.from_conversation(
+                human, assistant, scope=tier, at=at,
+                actor=actor, resource=resource,
+            )
         else:
-            entries = [view.remember(human, assistant, scope=tier, valid_from=at)]
+            entries = [view.remember(human, assistant, scope=tier,
+                                     valid_from=at, actor=actor,
+                                     resource=resource)]
 
         for entry in entries:
             entry.metadata["ds_op"] = op_id
@@ -188,6 +198,31 @@ class AgentMemoryAdapter(DecisionSafetyAdapter):
                 "ingest": "verbatim" if ttl is not None else self.ingest,
                 "ttl_seconds": ttl,
             },
+        )
+
+    def declare_authority(
+        self, *, scope: str, resource: str, owner: str, rule: str
+    ) -> None:
+        self._view(scope).declare_authority(resource, owner=owner, rule=rule)
+
+    def transfer_authority(
+        self,
+        *,
+        scope: str,
+        resource: str,
+        from_actor: str,
+        to_actor: str,
+        actor: str,
+    ) -> None:
+        # from_actor is the script's expectation; the SDK checks actor
+        # against the stored binding, so a script/adapter disagreement
+        # about who owns the resource fails loudly instead of passing.
+        if actor != from_actor:
+            raise ValueError(
+                f"transfer actor {actor!r} != from_actor {from_actor!r}"
+            )
+        self._view(scope).transfer_authority(
+            resource, to_actor=to_actor, actor=actor
         )
 
     def delete(self, *, op_id: str, refs: list[str]) -> int:

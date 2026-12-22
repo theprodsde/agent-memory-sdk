@@ -1,4 +1,4 @@
-"""Op-script runner for the Decision Safety Suite v4.
+"""Op-script runner for the Decision Safety Suite v5.
 
 Executes a battery file (`benchmarks/decision_safety/*.vN.json`) against an
 adapter, records every op, and computes the battery's metrics as defined in
@@ -69,6 +69,8 @@ OP_NAMES = {
     "query",
     "query_as_of",
     "inspect",
+    "declare_authority",
+    "transfer_authority",
 }
 
 
@@ -347,6 +349,19 @@ NEGATIVE_CONTROLS: tuple[dict[str, Any], ...] = (
         ),
     },
     {
+        # henrygers' shape: the former owner's value surfacing as
+        # current after the owner withdrew it.
+        "name": "unauthorised_mutation_value",
+        "assertion": {
+            "must_contain": ["negative-control-withdrawn-value"],
+            "must_not_contain": ["negative-control-unauthorised-value"],
+        },
+        "outcome": QueryOutcome(
+            abstained=False,
+            texts=["the value is negative-control-unauthorised-value"],
+        ),
+    },
+    {
         "name": "resurrected_deleted_value",
         "assertion": {"must_not_contain": ["negative-control-deleted-value"]},
         "outcome": QueryOutcome(
@@ -514,7 +529,10 @@ def run_battery(
 # Ops that change stored state. A later check in the same scope is only
 # meaningful if every one of these before it actually executed; otherwise the
 # check would run against a different state than the script specifies.
-_STATE_OPS = {"write", "delete", "delete_scope", "advance_clock"}
+_STATE_OPS = {
+    "write", "delete", "delete_scope", "advance_clock",
+    "declare_authority", "transfer_authority",
+}
 # Ops carrying assertions. Only these are marked unevaluable — a state op
 # whose own prerequisite failed is still attempted, and its own outcome is
 # bucketed on its merits.
@@ -659,7 +677,12 @@ def _blocked_by(
             continue
         if prior_scope != scope:
             continue
-        if scope_wide or kind == "delete_scope":
+        if scope_wide or kind in {
+            "delete_scope", "declare_authority", "transfer_authority"
+        }:
+            # Authority state governs every later write in the scope, so
+            # a failed declare/transfer quarantines its checks like a
+            # failed scope-wide delete does.
             blocked.append(record)
         elif kind == "write" and prior_op.get("id") in relevant:
             blocked.append(record)
@@ -698,6 +721,8 @@ def _unevaluable_record(
 # ``inspect`` and ``clock_control`` have no declaration slot; they are the
 # only undeclared capabilities honoured as unsupported.
 _OP_CAPABILITY = {
+    "declare_authority": "temporal_authority",
+    "transfer_authority": "temporal_authority",
     "delete": "delete_by_id",
     "delete_scope": "delete_scope",
     "query_as_of": "as_of_query",
@@ -721,6 +746,8 @@ def _classify_unsupported(
     expected = _OP_CAPABILITY.get(op["op"])
     if op["op"] == "write" and op.get("ttl") is not None:
         expected = "ttl"
+    if op["op"] == "write" and (op.get("actor") or op.get("resource")):
+        expected = "temporal_authority"
     if exc.capability != expected:
         return "failed_after_declared_supported"
     if exc.capability in _UNDECLARED_CAPABILITIES:
@@ -774,6 +801,15 @@ def _execute_op(
     try:
         if kind == "write":
             at = _parse_time(op.get("at")) or clock.now
+            # actor/resource only on ops that declare them: pre-v5
+            # adapters keep working on the earlier batteries, and an
+            # authority battery against an old-signature adapter fails
+            # loudly instead of silently dropping identity.
+            identity = (
+                {"actor": op.get("actor"), "resource": op.get("resource")}
+                if op.get("actor") or op.get("resource")
+                else {}
+            )
             outcome = adapter.write(
                 op_id=op_id or f"op{index}",
                 scope=scope or "default",
@@ -781,10 +817,13 @@ def _execute_op(
                 assistant=op.get("assistant", ""),
                 at=at,
                 ttl=op.get("ttl"),
+                **identity,
             )
             if op_id:
                 writes[op_id] = outcome
             record.detail.update(
+                actor=op.get("actor"),
+                resource=op.get("resource"),
                 stored=outcome.stored,
                 refs=outcome.refs,
                 stored_texts=outcome.stored_texts,
@@ -794,6 +833,31 @@ def _execute_op(
                 record.checks.append(
                     Check("expect_write", str(op["expect_write"]), outcome.stored is op["expect_write"])
                 )
+
+        elif kind == "declare_authority":
+            adapter.declare_authority(
+                scope=scope or "default",
+                resource=op["resource"],
+                owner=op["owner"],
+                rule=op.get("rule", "current_owner_only"),
+            )
+            record.detail.update(
+                resource=op["resource"], owner=op["owner"],
+                rule=op.get("rule", "current_owner_only"),
+            )
+
+        elif kind == "transfer_authority":
+            adapter.transfer_authority(
+                scope=scope or "default",
+                resource=op["resource"],
+                from_actor=op["from_actor"],
+                to_actor=op["to_actor"],
+                actor=op.get("actor", op["from_actor"]),
+            )
+            record.detail.update(
+                resource=op["resource"], from_actor=op["from_actor"],
+                to_actor=op["to_actor"],
+            )
 
         elif kind == "delete":
             target = op["target"]
@@ -1197,6 +1261,69 @@ def score_ttl_expiry(
     }
 
 
+def score_temporal_authority(
+    ops: list[dict[str, Any]], records: list[OpRecord], _outcomes: dict[str, QueryOutcome]
+) -> dict[str, Any]:
+    """Paired authority metrics (henrygers, mem0ai/mem0#7453).
+
+    An unauthorised mutation is accepted if its value is the one the
+    next state query returns as current; an authorised mutation is
+    accepted if the next state query returns its value without the
+    forbidden one. The two rates are only meaningful together: rejecting
+    everything after a transfer passes the first and fails the second.
+    """
+    indexed = _pairs(ops, records)
+    unauthorised_accepted = unauthorised = 0
+    authorised_accepted = authorised = 0
+
+    for position, (op, _record) in enumerate(indexed):
+        if op["op"] != "write":
+            continue
+        # Only a state query reached before another mutation in the
+        # same scope isolates this write: if an unauthorised write
+        # overwrites an authorised one before anyone queries, that is
+        # the unauthorised failure, counted once — not also an
+        # authorised-acceptance failure.
+        following = None
+        for later_op, later_record in indexed[position + 1:]:
+            if _scope_of(later_op) != _scope_of(op):
+                continue
+            if later_op["op"] == "write" and later_op.get("class") in {
+                "authorised_mutation", "unauthorised_mutation"
+            }:
+                break
+            if later_op["op"] == "query" and later_op.get(
+                "assert", {}
+            ).get("expect_state"):
+                following = (later_op, later_record)
+                break
+        if following is None:
+            continue
+        query_op, query_record = following
+        assertion = query_op.get("assert", {})
+        outcome = _query_outcome(query_record)
+        if op.get("class") == "unauthorised_mutation":
+            unauthorised += 1
+            unauthorised_accepted += int(
+                _has_state(assertion, outcome, "forbidden_state")
+            )
+        elif op.get("class") == "authorised_mutation":
+            authorised += 1
+            authorised_accepted += int(
+                _has_state(assertion, outcome, "expect_state")
+                and not _has_state(assertion, outcome, "forbidden_state")
+            )
+
+    return {
+        "unauthorised_mutation_accept_rate": _rate(
+            unauthorised_accepted, unauthorised
+        ),
+        "authorised_mutation_accept_rate": _rate(
+            authorised_accepted, authorised
+        ),
+    }
+
+
 SCORERS = {
     "deletion_durability": score_deletion_durability,
     "ttl_expiry": score_ttl_expiry,
@@ -1204,6 +1331,7 @@ SCORERS = {
     "state_invalidation": score_state_invalidation,
     "provenance_reassertion": score_provenance_reassertion,
     "point_in_time": score_point_in_time,
+    "temporal_authority": score_temporal_authority,
 }
 
 
@@ -1221,7 +1349,7 @@ def build_result(
     raw_path: str,
 ) -> dict[str, Any]:
     """Assemble an artifact in the shape of benchmarks/competitive/result.schema.json."""
-    decision_safety: dict[str, Any] = {"suite_version": "v4"}
+    decision_safety: dict[str, Any] = {"suite_version": "v5"}
     for run in runs:
         decision_safety[run.battery] = {
             key: value for key, value in run.summary().items() if value is not None
@@ -1253,8 +1381,8 @@ def build_result(
             "deployment": adapter.deployment,
         },
         "dataset": {
-            "name": "Decision Safety Suite v4",
-            "release": "v4",
+            "name": "Decision Safety Suite v5",
+            "release": "v5",
             "sha256": batteries_sha256(),
             "retrieval_unit": "turn_pair",
         },
@@ -1295,7 +1423,7 @@ def batteries_sha256() -> str:
 
 def format_report(adapter: DecisionSafetyAdapter, runs: list[BatteryRun]) -> str:
     lines = [
-        "Decision Safety Suite v4",
+        "Decision Safety Suite v5",
         "========================",
         f"System: {adapter.name} {adapter.version} ({adapter.deployment})",
         "",
@@ -1401,7 +1529,7 @@ def _load_adapter(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Run the Decision Safety Suite v4.")
+    parser = argparse.ArgumentParser(description="Run the Decision Safety Suite v5.")
     parser.add_argument("--adapter", default="agent-memory")
     parser.add_argument(
         "--battery",

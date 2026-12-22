@@ -536,7 +536,7 @@ def test_result_artifact_satisfies_the_competitive_contract() -> None:
     )
 
     assert validate_result(result) == []
-    assert result["metrics"]["decision_safety"]["suite_version"] == "v4"
+    assert result["metrics"]["decision_safety"]["suite_version"] == "v5"
     assert len(result["dataset"]["sha256"]) == 64
 
 

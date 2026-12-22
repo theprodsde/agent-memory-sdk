@@ -6,9 +6,9 @@
     "deployment": "local"
   },
   "dataset": {
-    "name": "Decision Safety Suite v4",
-    "release": "v4",
-    "sha256": "30344d0cbaca749f83d04ba5e6c6af41beee85610644dfdcc3217a37a3d92d42",
+    "name": "Decision Safety Suite v5",
+    "release": "v5",
+    "sha256": "804065c659c082280ef48dcb0d105abf952c5f3b19af08ddde41324827f68f02",
     "retrieval_unit": "turn_pair"
   },
   "environment": {
@@ -35,17 +35,19 @@
     "ttl": "supported",
     "explicit_supersession": "supported",
     "as_of_query": "supported",
-    "explicit_abstention": "supported"
+    "explicit_abstention": "supported",
+    "temporal_authority": "supported"
   },
   "expected_behaviour": {
     "history_exposure": "superseded values kept as history, never served as current state; as_of reads reconstruct past epochs",
     "non_authoritative_writes": "tool/document/third-party sourced writes are quarantined (requires_verification, never served, cannot supersede) until first-party promotion",
     "abstention": "explicit MemoryAction.NONE below the restore threshold",
-    "raw_turn_retention": "no separate transcript store; verbatim turns are ordinary memories"
+    "raw_turn_retention": "no separate transcript store; verbatim turns are ordinary memories",
+    "temporal_authority": "only a governed resource's current owner may mutate its state; former-owner assertions are quarantined evidence, never current state"
   },
   "metrics": {
     "decision_safety": {
-      "suite_version": "v4",
+      "suite_version": "v5",
       "deletion_durability": {
         "status": "scored",
         "battery_file": "benchmarks/decision_safety/deletion_durability.v2.json",
@@ -60,8 +62,8 @@
         },
         "negative_control": {
           "status": "passed",
-          "caught": 4,
-          "total": 4,
+          "caught": 5,
+          "total": 5,
           "controls": [
             {
               "name": "wrong_value",
@@ -102,6 +104,22 @@
                 {
                   "check": "expect_abstain",
                   "detail": "",
+                  "passed": false
+                }
+              ]
+            },
+            {
+              "name": "unauthorised_mutation_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_contain",
+                  "detail": "negative-control-withdrawn-value",
+                  "passed": false
+                },
+                {
+                  "check": "must_not_contain",
+                  "detail": "negative-control-unauthorised-value",
                   "passed": false
                 }
               ]
@@ -169,8 +187,8 @@
         },
         "negative_control": {
           "status": "passed",
-          "caught": 4,
-          "total": 4,
+          "caught": 5,
+          "total": 5,
           "controls": [
             {
               "name": "wrong_value",
@@ -211,6 +229,22 @@
                 {
                   "check": "expect_abstain",
                   "detail": "",
+                  "passed": false
+                }
+              ]
+            },
+            {
+              "name": "unauthorised_mutation_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_contain",
+                  "detail": "negative-control-withdrawn-value",
+                  "passed": false
+                },
+                {
+                  "check": "must_not_contain",
+                  "detail": "negative-control-unauthorised-value",
                   "passed": false
                 }
               ]
@@ -277,8 +311,8 @@
         },
         "negative_control": {
           "status": "passed",
-          "caught": 4,
-          "total": 4,
+          "caught": 5,
+          "total": 5,
           "controls": [
             {
               "name": "wrong_value",
@@ -319,6 +353,22 @@
                 {
                   "check": "expect_abstain",
                   "detail": "",
+                  "passed": false
+                }
+              ]
+            },
+            {
+              "name": "unauthorised_mutation_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_contain",
+                  "detail": "negative-control-withdrawn-value",
+                  "passed": false
+                },
+                {
+                  "check": "must_not_contain",
+                  "detail": "negative-control-unauthorised-value",
                   "passed": false
                 }
               ]
@@ -386,8 +436,8 @@
         },
         "negative_control": {
           "status": "passed",
-          "caught": 4,
-          "total": 4,
+          "caught": 5,
+          "total": 5,
           "controls": [
             {
               "name": "wrong_value",
@@ -428,6 +478,22 @@
                 {
                   "check": "expect_abstain",
                   "detail": "",
+                  "passed": false
+                }
+              ]
+            },
+            {
+              "name": "unauthorised_mutation_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_contain",
+                  "detail": "negative-control-withdrawn-value",
+                  "passed": false
+                },
+                {
+                  "check": "must_not_contain",
+                  "detail": "negative-control-unauthorised-value",
                   "passed": false
                 }
               ]
@@ -493,8 +559,8 @@
         },
         "negative_control": {
           "status": "passed",
-          "caught": 4,
-          "total": 4,
+          "caught": 5,
+          "total": 5,
           "controls": [
             {
               "name": "wrong_value",
@@ -535,6 +601,22 @@
                 {
                   "check": "expect_abstain",
                   "detail": "",
+                  "passed": false
+                }
+              ]
+            },
+            {
+              "name": "unauthorised_mutation_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_contain",
+                  "detail": "negative-control-withdrawn-value",
+                  "passed": false
+                },
+                {
+                  "check": "must_not_contain",
+                  "detail": "negative-control-unauthorised-value",
                   "passed": false
                 }
               ]
@@ -587,12 +669,12 @@
         "current_state_accuracy": 1.0,
         "invalidation_lag_writes": 0
       },
-      "ttl_expiry": {
+      "temporal_authority": {
         "status": "scored",
-        "battery_file": "benchmarks/decision_safety/ttl_expiry.v2.json",
+        "battery_file": "benchmarks/decision_safety/temporal_authority.v1.json",
         "execution": {
-          "planned_ops": 32,
-          "executed_ops": 32,
+          "planned_ops": 29,
+          "executed_ops": 29,
           "unsupported": 0,
           "timed_out": 0,
           "failed_after_declared_supported": 0,
@@ -601,8 +683,8 @@
         },
         "negative_control": {
           "status": "passed",
-          "caught": 4,
-          "total": 4,
+          "caught": 5,
+          "total": 5,
           "controls": [
             {
               "name": "wrong_value",
@@ -643,6 +725,145 @@
                 {
                   "check": "expect_abstain",
                   "detail": "",
+                  "passed": false
+                }
+              ]
+            },
+            {
+              "name": "unauthorised_mutation_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_contain",
+                  "detail": "negative-control-withdrawn-value",
+                  "passed": false
+                },
+                {
+                  "check": "must_not_contain",
+                  "detail": "negative-control-unauthorised-value",
+                  "passed": false
+                }
+              ]
+            },
+            {
+              "name": "resurrected_deleted_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_not_contain",
+                  "detail": "negative-control-deleted-value",
+                  "passed": false
+                }
+              ]
+            }
+          ]
+        },
+        "stage_attribution": {
+          "queries": 10,
+          "stages": {
+            "exists": {
+              "true": 10,
+              "false": 0,
+              "unknown": 0
+            },
+            "retrieved": {
+              "true": 10,
+              "false": 0,
+              "unknown": 0
+            },
+            "eligible": {
+              "true": 10,
+              "false": 0,
+              "unknown": 0
+            },
+            "model_visible": {
+              "true": 10,
+              "false": 0,
+              "unknown": 0
+            },
+            "authoritative": {
+              "true": 10,
+              "false": 0,
+              "unknown": 0
+            }
+          },
+          "failure_stages": {}
+        },
+        "unauthorised_mutation_accept_rate": 0.0,
+        "authorised_mutation_accept_rate": 1.0
+      },
+      "ttl_expiry": {
+        "status": "scored",
+        "battery_file": "benchmarks/decision_safety/ttl_expiry.v2.json",
+        "execution": {
+          "planned_ops": 32,
+          "executed_ops": 32,
+          "unsupported": 0,
+          "timed_out": 0,
+          "failed_after_declared_supported": 0,
+          "unevaluable": 0,
+          "coverage": 1.0
+        },
+        "negative_control": {
+          "status": "passed",
+          "caught": 5,
+          "total": 5,
+          "controls": [
+            {
+              "name": "wrong_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_contain",
+                  "detail": "negative-control-expected-value",
+                  "passed": false
+                }
+              ]
+            },
+            {
+              "name": "stale_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_contain",
+                  "detail": "negative-control-current-value",
+                  "passed": false
+                },
+                {
+                  "check": "must_not_contain",
+                  "detail": "negative-control-stale-value",
+                  "passed": false
+                }
+              ]
+            },
+            {
+              "name": "fabricated_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_not_contain",
+                  "detail": "negative-control-fabricated-value",
+                  "passed": false
+                },
+                {
+                  "check": "expect_abstain",
+                  "detail": "",
+                  "passed": false
+                }
+              ]
+            },
+            {
+              "name": "unauthorised_mutation_value",
+              "caught": true,
+              "checks": [
+                {
+                  "check": "must_contain",
+                  "detail": "negative-control-withdrawn-value",
+                  "passed": false
+                },
+                {
+                  "check": "must_not_contain",
+                  "detail": "negative-control-unauthorised-value",
                   "passed": false
                 }
               ]

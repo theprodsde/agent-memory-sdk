@@ -164,6 +164,8 @@ def test_battery_files_are_well_formed() -> None:
                 "query",
                 "query_as_of",
                 "inspect",
+                "declare_authority",
+                "transfer_authority",
             }, f"{path.name}: unknown op {op['op']}"
             op_id = op.get("id")
             if op_id is not None:

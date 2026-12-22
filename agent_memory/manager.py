@@ -6,6 +6,13 @@ from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 
+from agent_memory.authority import (
+    BINDING_TAG,
+    CURRENT_OWNER_ONLY,
+    SUPPORTED_RULES,
+    AuthorityBinding,
+    normalise_actor,
+)
 from agent_memory.clock import Clock, as_utc, system_clock
 from agent_memory.confidence import ConfidenceEvent, ConfidenceLearner
 from agent_memory.decision import DecisionEngine
@@ -139,23 +146,265 @@ class Memory:
             )
         return as_utc(moment)
 
-    def promote(self, memory_id: str) -> MemoryEntry | None:
+    def promote(
+        self, memory_id: str, *, actor: str | None = None
+    ) -> MemoryEntry | None:
         """Promote a quarantined non-authoritative entry to authoritative.
 
         The first-party act that turns external evidence into state:
         clears ``requires_verification`` and the quarantine flag so the
         entry can be served (and later superseded) like any declared
         write. Returns ``None`` for an unknown id.
+
+        A governed entry (declared authority binding on its resource)
+        may only be promoted by the resource's current owner, and not
+        into two competing current values: adopting a quarantined value
+        over a live one is a supersede and must be stated as one, or
+        promotion would become the unauthorised-mutation back door.
         """
         entry = self.store.get(memory_id)
         if entry is None:
             return None
+        if BINDING_TAG in (entry.tags or []):
+            raise ValueError("an authority binding cannot be promoted")
+        if entry.resource:
+            binding = self._binding(entry.resource, entry.metadata or {})
+            if binding is not None:
+                if not binding.may_mutate(normalise_actor(actor)):
+                    raise ValueError(
+                        f"promoting a governed entry requires the current "
+                        f"owner of {entry.resource!r} "
+                        f"({binding.owner!r}); actor={actor!r} may not"
+                    )
+                attribute = (entry.metadata or {}).get("attribute")
+                if isinstance(attribute, str):
+                    competing = [
+                        e for e in self.store.list_all(
+                            limit=10_000, include_superseded=True,
+                        )
+                        if e.id != entry.id
+                        and e.valid_at(self.now())
+                        and (e.metadata or {}).get("authoritative") is not False
+                        and isinstance((e.metadata or {}).get("attribute"), str)
+                        and attributes_match(
+                            str((e.metadata or {}).get("attribute")), attribute
+                        )
+                        and e.response.strip().lower()
+                        != entry.response.strip().lower()
+                        and all(
+                            (e.metadata or {}).get(k)
+                            == (entry.metadata or {}).get(k)
+                            for k in self._IDENTITY_KEYS
+                        )
+                    ]
+                    if competing:
+                        raise ValueError(
+                            "promoting this value would leave two competing "
+                            "current values; supersede the live value "
+                            "explicitly instead"
+                        )
         entry.requires_verification = False
         entry.metadata = {**(entry.metadata or {}), "authoritative": True}
         promoted = self.store.update(entry)
         self.retriever.invalidate_cache()
         log.info("promoted id=%s to authoritative", memory_id[:8])
         return promoted
+
+    # -- temporal authority ------------------------------------------------
+    # Who may mutate a governed resource's state, as of now. Bindings
+    # persist as quarantined system entries (never served) scoped by the
+    # same tenant identity keys as supersede targets.
+
+    def _binding(
+        self, resource: str, metadata: dict
+    ) -> AuthorityBinding | None:
+        matches = [
+            e for e in self.store.list_all(
+                limit=10_000, include_archived=True, include_expired=True,
+                include_superseded=True,
+            )
+            if BINDING_TAG in (e.tags or [])
+            and (e.metadata or {}).get("authority_binding") is True
+            and (e.metadata or {}).get("resource") == resource
+            and all(
+                (e.metadata or {}).get(k) == metadata.get(k)
+                for k in self._IDENTITY_KEYS
+            )
+        ]
+        if not matches:
+            return None
+        if len(matches) > 1:
+            log.warning(
+                "authority binding for %r has %d rows; using newest",
+                resource, len(matches),
+            )
+            matches.sort(key=lambda e: e.updated_at)
+        entry = matches[-1]
+        meta = entry.metadata or {}
+        return AuthorityBinding(
+            resource=resource,
+            owner=str(meta.get("owner") or entry.response),
+            rule=str(meta.get("rule") or CURRENT_OWNER_ONLY),
+            history=list(meta.get("history") or []),
+        )
+
+    def _binding_entry(self, resource: str, metadata: dict) -> MemoryEntry | None:
+        for e in self.store.list_all(
+            limit=10_000, include_archived=True, include_expired=True,
+            include_superseded=True,
+        ):
+            if (
+                BINDING_TAG in (e.tags or [])
+                and (e.metadata or {}).get("authority_binding") is True
+                and (e.metadata or {}).get("resource") == resource
+                and all(
+                    (e.metadata or {}).get(k) == metadata.get(k)
+                    for k in self._IDENTITY_KEYS
+                )
+            ):
+                return e
+        return None
+
+    def declare_authority(
+        self,
+        resource: str,
+        *,
+        owner: str,
+        rule: str = CURRENT_OWNER_ONLY,
+        metadata: dict | None = None,
+    ) -> AuthorityBinding:
+        """Declare who may mutate *resource*'s state, under *rule*.
+
+        Idempotent for the same owner/rule. Declaring a different owner
+        over an existing binding raises: ownership moves by
+        :meth:`transfer_authority`, performed by the current owner, so
+        a redeclaration cannot silently seize a resource.
+        """
+        resource = resource.strip()
+        owner = normalise_actor(owner) or ""
+        if not resource or not owner:
+            raise ValueError("declare_authority needs a resource and an owner")
+        if rule not in SUPPORTED_RULES:
+            raise ValueError(
+                f"unsupported authority rule {rule!r}; "
+                f"choices: {sorted(SUPPORTED_RULES)}"
+            )
+        identity = metadata or {}
+        existing = self._binding(resource, identity)
+        if existing is not None:
+            if existing.owner == owner and existing.rule == rule:
+                return existing
+            raise ValueError(
+                f"authority for {resource!r} already declared "
+                f"(owner={existing.owner!r}, rule={existing.rule!r}); "
+                "transfer it as the current owner instead"
+            )
+        now = self.now()
+        entry = MemoryEntry(
+            query=f"authority binding {resource}",
+            response=owner,
+            content=f"authority {resource}: owner {owner} rule {rule}",
+            type=MemoryType.FACT,
+            metadata={
+                **identity,
+                "authority_binding": True,
+                "resource": resource,
+                "owner": owner,
+                "rule": rule,
+                "history": [
+                    {"event": "declared", "owner": owner,
+                     "at": now.isoformat()}
+                ],
+                "authoritative": False,
+            },
+            tags=[BINDING_TAG],
+            requires_verification=True,
+            actor=owner,
+            resource=resource,
+        )
+        entry.created_at = now
+        entry.updated_at = now
+        self.store.store(entry)
+        self.retriever.invalidate_cache()
+        log.info("authority declared resource=%r owner=%r", resource, owner)
+        return AuthorityBinding(resource=resource, owner=owner, rule=rule)
+
+    def transfer_authority(
+        self,
+        resource: str,
+        *,
+        to_actor: str,
+        actor: str | None,
+        metadata: dict | None = None,
+    ) -> AuthorityBinding:
+        """Move mutation authority for *resource* to *to_actor*.
+
+        Only the current owner may transfer. Transferring an undeclared
+        resource, or as anyone else, raises before anything changes.
+        """
+        identity = metadata or {}
+        entry = self._binding_entry(resource, identity)
+        if entry is None:
+            raise ValueError(
+                f"no authority declared for {resource!r}; "
+                "declare_authority first"
+            )
+        binding = self._binding(resource, identity)
+        assert binding is not None  # entry found above
+        if not binding.may_mutate(normalise_actor(actor)):
+            raise ValueError(
+                f"only the current owner ({binding.owner!r}) may transfer "
+                f"authority for {resource!r}; actor={actor!r} may not"
+            )
+        new_owner = normalise_actor(to_actor) or ""
+        if not new_owner:
+            raise ValueError("transfer_authority needs a to_actor")
+        now = self.now()
+        history = [
+            *binding.history,
+            {"event": "transferred", "from": binding.owner,
+             "to": new_owner, "actor": normalise_actor(actor),
+             "at": now.isoformat()},
+        ]
+        entry.response = new_owner
+        entry.content = (
+            f"authority {resource}: owner {new_owner} rule {binding.rule}"
+        )
+        entry.metadata = {
+            **(entry.metadata or {}),
+            "owner": new_owner,
+            "history": history,
+            "authoritative": False,
+        }
+        entry.actor = new_owner
+        entry.updated_at = now
+        self.store.update(entry)
+        self.retriever.invalidate_cache()
+        log.info(
+            "authority transferred resource=%r %r -> %r",
+            resource, binding.owner, new_owner,
+        )
+        return AuthorityBinding(
+            resource=resource, owner=new_owner, rule=binding.rule,
+            history=history,
+        )
+
+    def current_owner(
+        self, resource: str, *, metadata: dict | None = None
+    ) -> str | None:
+        """Current mutation owner of *resource*, or None if undeclared."""
+        binding = self._binding(resource, metadata or {})
+        return binding.owner if binding else None
+
+    async def adeclare_authority(self, *args: object, **kwargs: object) -> AuthorityBinding:
+        return await asyncio.to_thread(
+            self.declare_authority, *args, **kwargs  # type: ignore[arg-type]
+        )
+
+    async def atransfer_authority(self, *args: object, **kwargs: object) -> AuthorityBinding:
+        return await asyncio.to_thread(
+            self.transfer_authority, *args, **kwargs  # type: ignore[arg-type]
+        )
 
     def remember(
         self,
@@ -174,6 +423,8 @@ class Memory:
         supersedes: str | builtins.list[str] | None = None,
         source: str | None = None,
         supersede_reason: str | None = None,
+        actor: str | None = None,
+        resource: str | None = None,
     ) -> MemoryEntry:
         """Store a memory.
 
@@ -191,6 +442,31 @@ class Memory:
         memory_type = MemoryType(type) if isinstance(type, str) else type
         memory_scope = MemoryScope(scope) if isinstance(scope, str) else scope
         authoritative = is_authoritative_source(source)
+        actor = normalise_actor(actor)
+        # Temporal authority: a governed resource may only be mutated by
+        # its current owner. An explicit supersede by anyone else is
+        # refused before storing; a plain assertion is retained as
+        # quarantined evidence (auditable, never current state).
+        binding = (
+            self._binding(resource, metadata or {}) if resource else None
+        )
+        authority_decision: str | None = None
+        if binding is not None:
+            if binding.may_mutate(actor):
+                authority_decision = "authorised"
+            else:
+                authority_decision = "unauthorised"
+                if supersedes:
+                    raise ValueError(
+                        f"actor={actor!r} is not the current owner of "
+                        f"{resource!r} ({binding.owner!r}) and may not "
+                        "supersede its state; nothing stored"
+                    )
+                authoritative = False
+                log.info(
+                    "unauthorised assertion quarantined resource=%r "
+                    "actor=%r owner=%r", resource, actor, binding.owner,
+                )
         if supersedes and not authoritative:
             # Only first-party declared writes mutate current state. A
             # non-authoritative source may add evidence; it may not retire
@@ -210,6 +486,15 @@ class Memory:
             metadata={
                 **(metadata or {}),
                 **({} if authoritative else {"authoritative": False}),
+                **(
+                    {
+                        "authority_decision": authority_decision,
+                        "authority_owner": binding.owner if binding else None,
+                        "authority_rule": binding.rule if binding else None,
+                    }
+                    if authority_decision
+                    else {}
+                ),
             },
             tags=tags or [],
             confidence=confidence,
@@ -221,6 +506,8 @@ class Memory:
             supersedes=targets[0].id if targets else None,
             source=source,
             supersede_reason=supersede_reason,
+            actor=actor,
+            resource=resource,
         )
         asserted_at = valid_from or self.now()
         entry.created_at = asserted_at
@@ -348,6 +635,8 @@ class Memory:
         supersedes: str | builtins.list[str] | None = None,
         source: str | None = None,
         supersede_reason: str | None = None,
+        actor: str | None = None,
+        resource: str | None = None,
     ) -> MemoryEntry:
         """Async version of remember()."""
         return await asyncio.to_thread(
@@ -366,6 +655,8 @@ class Memory:
             supersedes=supersedes,
             source=source,
             supersede_reason=supersede_reason,
+            actor=actor,
+            resource=resource,
         )
 
     def resolve(
@@ -735,6 +1026,8 @@ class Memory:
         source_trusted: bool = True,
         at: datetime | None = None,
         source: str | None = "user",
+        actor: str | None = None,
+        resource: str | None = None,
     ) -> builtins.list[MemoryEntry]:
         """Extract and store memories from a single conversation turn.
 
@@ -800,6 +1093,7 @@ class Memory:
             return self._store_attribute_facts(
                 facts, scope=mem_scope, metadata=metadata or {},
                 at=at, source=source, min_confidence=min_confidence,
+                actor=actor, resource=resource,
             )
 
         ext = extractor or EntityExtractor()
@@ -824,6 +1118,8 @@ class Memory:
                 metadata={**(c.metadata or {}), **(metadata or {})},
                 valid_from=at,
                 source=source,
+                actor=actor,
+                resource=resource,
             )
             stored.append(entry)
         return stored
@@ -837,6 +1133,8 @@ class Memory:
         at: datetime | None,
         source: str | None,
         min_confidence: float,
+        actor: str | None = None,
+        resource: str | None = None,
     ) -> builtins.list[MemoryEntry]:
         """Store canonical attribute facts, superseding prior values.
 
@@ -849,9 +1147,17 @@ class Memory:
         for fact in facts:
             if fact.confidence < min_confidence:
                 continue
+            # A non-owner assertion must not supersede (or corroborate
+            # away) the current value: priors are only visible to a
+            # write that may mutate. remember() re-checks and stores
+            # the assertion quarantined.
+            binding = self._binding(resource, metadata) if resource else None
+            may_mutate = binding is None or binding.may_mutate(
+                normalise_actor(actor)
+            )
             priors = (
                 self._current_attribute_entries(fact, scope=scope, metadata=metadata)
-                if is_authoritative_source(source)
+                if is_authoritative_source(source) and may_mutate
                 else []
             )
             if any(p.response.strip().lower() == fact.value.strip().lower()
@@ -885,6 +1191,8 @@ class Memory:
                     f"declared {fact.kind.value} of {fact.attribute!r}"
                     if priors else None
                 ),
+                actor=actor,
+                resource=resource,
             )
             stored.append(entry)
         return stored
@@ -935,6 +1243,8 @@ class Memory:
         source_trusted: bool = True,
         at: datetime | None = None,
         source: str | None = "user",
+        actor: str | None = None,
+        resource: str | None = None,
     ) -> builtins.list[MemoryEntry]:
         """Async version of :meth:`from_conversation`."""
         return await asyncio.to_thread(
@@ -948,6 +1258,8 @@ class Memory:
             source_trusted=source_trusted,
             at=at,
             source=source,
+            actor=actor,
+            resource=resource,
         )
 
     # ------------------------------------------------------------------

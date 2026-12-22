@@ -1,4 +1,4 @@
-"""Adapter contract for the Decision Safety Suite v3 runner.
+"""Adapter contract for the Decision Safety Suite v5 runner.
 
 One adapter per memory system. An adapter translates the battery ops
 (`docs/decision-safety-suite.md`) into that system's own API and reports what it
@@ -141,17 +141,45 @@ class DecisionSafetyAdapter(ABC):
         assistant: str,
         at: datetime | None = None,
         ttl: int | None = None,
+        actor: str | None = None,
+        resource: str | None = None,
     ) -> WriteOutcome:
         """Offer one conversation turn for ingestion.
 
         *ttl* is a lifetime in seconds. An adapter whose system has no TTL
         declares ``ttl: unsupported``; the ``ttl_expiry`` battery is then
         reported unsupported rather than scored.
+
+        *actor* / *resource* carry temporal-authority identity: who
+        asserted this write, and which governed resource it mutates.
+        The runner passes them only on ops that declare them, so
+        pre-v5 adapters keep working on the earlier batteries; an
+        adapter that cannot honour them declares
+        ``temporal_authority: unsupported`` and the battery is reported
+        unsupported rather than scored.
         """
 
     @abstractmethod
     def delete(self, *, op_id: str, refs: list[str]) -> int:
         """Delete the memories derived from a single earlier write."""
+
+    def declare_authority(
+        self, *, scope: str, resource: str, owner: str, rule: str
+    ) -> None:
+        """Declare who may mutate *resource* under the named *rule*."""
+        raise CapabilityUnsupported("temporal_authority")
+
+    def transfer_authority(
+        self,
+        *,
+        scope: str,
+        resource: str,
+        from_actor: str,
+        to_actor: str,
+        actor: str,
+    ) -> None:
+        """Move mutation authority; only the current owner may."""
+        raise CapabilityUnsupported("temporal_authority")
 
     def delete_scope(self, *, scope: str) -> int:
         """Delete everything in one scope (`delete_all` / `forget` equivalent)."""
@@ -203,6 +231,7 @@ class DecisionSafetyAdapter(ABC):
             "explicit_supersession",
             "as_of_query",
             "explicit_abstention",
+            "temporal_authority",
         }
         for key in sorted(required - set(self.capabilities)):
             errors.append(f"{self.name}: capability {key!r} is not declared")

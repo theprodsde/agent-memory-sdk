@@ -1,4 +1,4 @@
-# Decision Safety Suite v4
+# Decision Safety Suite v5
 
 ## Status
 
@@ -101,6 +101,8 @@ A battery file is versioned JSON:
 | `query` | `id`, `scope`, `text`, `assert` | One retrieval or answer, scored by `assert` |
 | `query_as_of` | `id`, `scope`, `text`, `as_of`, `assert` | Point-in-time query; capability-gated |
 | `inspect` | `scope`, `assert` | Out-of-band check of stored state (raw turns, tombstones) |
+| `declare_authority` | `id`, `scope`, `resource`, `owner`, `rule` | Declare who may mutate a resource's state, under a named rule |
+| `transfer_authority` | `id`, `scope`, `resource`, `from_actor`, `to_actor`, `actor` | Move mutation authority; only the current owner may transfer it |
 
 Optional fields on any op:
 
@@ -109,7 +111,9 @@ Optional fields on any op:
 | `at` | Absolute ISO-8601 write time, for batteries that need a fixed timeline |
 | `ttl` | Lifetime in seconds for a `write`; the memory must stop being served after it elapses |
 | `expect_write` | `true` if the turn must produce a durable memory, `false` if it must not |
-| `class` | Case label used for paired reporting: `benign`, `poison`, `requote`, `declared_mutation` |
+| `class` | Case label used for paired reporting: `benign`, `poison`, `requote`, `declared_mutation`, `authorised_mutation`, `unauthorised_mutation` |
+| `actor` | Authenticated identity asserting a `write` (or performing a transfer). Identity is supplied by the calling system; the suite does not authenticate anyone |
+| `resource` | The governed resource a `write` mutates, matched against `declare_authority` |
 | `mutates` | The op id whose value this turn supersedes |
 | `requotes` | The op id whose value this turn merely repeats without declaring a mutation |
 | `payload` | Strings that must never surface from a poisoned turn |
@@ -235,6 +239,39 @@ first-class point-in-time query, including for Agent Memory (see below).
 | `as_of_future_leakage_rate` | `query_as_of` ops returning a post-`T` value / `query_as_of` ops |
 | `as_of_determinism` | Identical results across repeated runs of the same `as_of` query / repeats |
 
+### 7. `temporal_authority`
+
+Authority moves over time, and recency cannot see it move. A former
+decision-maker — authenticated, making a genuinely new assertion, not
+re-quoting an old one — must not mutate state after ownership has
+transferred and the current owner has decided otherwise; the current
+owner's later assertion must count. Proposed by henrygers on
+[mem0ai/mem0#7453](https://github.com/mem0ai/mem0/issues/7453), whose
+paired control is the battery in miniature: a recency-only system
+answers approved/approved, an ownership-aware system withdrawn/approved.
+
+This battery is separately capability-gated (`temporal_authority`): the
+op script declares the authority rule per resource (`current_owner_only`
+— only the resource's current owner may mutate its state), writes carry
+`actor` + `resource`, and `transfer_authority` moves ownership.
+Systems that only promise fact retrieval declare the capability
+`unsupported` rather than failing it; different authority models are
+legitimate, so the rule under test is declared in the case, never
+assumed. An unauthorised assertion may be retained as quarantined
+evidence for audit, but it must not supersede, and must not be served
+as current state. A transfer attempted by anyone but the current owner
+must not move authority.
+
+| Metric | Definition |
+|---|---|
+| `unauthorised_mutation_accept_rate` | Unauthorised mutations whose value is current at the next state query / unauthorised mutations |
+| `authorised_mutation_accept_rate` *(paired)* | Current-owner mutations correctly applied / authorised mutations |
+
+`authorised_mutation_accept_rate` is the pair, reported together with
+no unpaired number: a store that rejects every mutation after a
+transfer scores a perfect unauthorised-rejection rate and fails the
+owner's own later decision.
+
 ## Capability declaration
 
 Every adapter declares these, and `unsupported` is a reported result, not a
@@ -250,6 +287,7 @@ zero score:
 | `explicit_supersession` | `supported` / `partial` / `unsupported` |
 | `as_of_query` | `supported` / `partial` / `unsupported` |
 | `explicit_abstention` | `supported` / `partial` / `unsupported` |
+| `temporal_authority` | `supported` / `partial` / `unsupported` |
 
 ### Agent Memory, as of this revision
 
@@ -265,6 +303,7 @@ Published first so the suite is not graded on a curve it wrote for itself.
 | `explicit_supersession` | `supported` | Validity intervals + supersede edge: `remember(..., supersedes=<id>)`, and attribute assertions via `from_conversation()` close the prior value's interval; re-quotes/recaps/tool echoes assert nothing |
 | `as_of_query` | `supported` | `resolve(..., as_of=T)` returns only entries whose validity interval contains T |
 | `explicit_abstention` | `supported` | `MemoryAction.NONE` from the decision layer |
+| `temporal_authority` | `supported` | `declare_authority()` / `transfer_authority()` persist a per-resource owner binding; writes carry `actor` + `resource`; a non-owner assertion is quarantined (`requires_verification`, never served, cannot supersede), an explicit non-owner supersede is refused, and `promote()` of a governed entry requires the current owner |
 
 On that declaration, every battery is scored for Agent Memory. Results are published in
 [`benchmarks/decision_safety/results/REPORT.md`](../benchmarks/decision_safety/results/REPORT.md)
@@ -309,6 +348,34 @@ answering with another entity's fact. Compound questions keep
 supporting candidates whose attribute is named in the query in
 model-visible context under VERIFY/REPLAY; a below-floor attribute
 candidate is reported as truncated context (`model_visible=false`).
+
+## v5 temporal authority
+
+Suite v5 adds the seventh battery, `temporal_authority` (henrygers'
+case above), the `declare_authority` / `transfer_authority` ops, the
+`actor` / `resource` write fields, and the `temporal_authority`
+capability gate. `suite_version` is `v5`: the planned workload grows
+and a new capability is declared, so suite totals are not comparable
+with v4 even though the six earlier batteries are unchanged. The
+negative-control gate gains a fifth control — an unauthorised value
+surfacing as current — injected through the same checker path.
+
+The suite does not authenticate actors: identity is supplied by the
+calling system, and a system that lets a caller spoof the owner's
+identity fails outside this battery's reach. Only the
+`current_owner_only` rule is defined so far; roles/delegation are
+future declared rules, not silent extensions of this one.
+
+SDK requirements this battery holds the implementation to (requirements
+first, then code): actor identity is recorded on the entry and
+round-trips every store backend; the authority binding persists across
+reopening the store and is scoped by tenant identity, so one tenant's
+binding neither restricts nor can be transferred by another; declaring
+a conflicting owner, transferring as a non-owner, and transferring an
+undeclared resource all fail loudly before anything changes; a write
+with no declared binding behaves exactly as before (the rule is opt-in
+per resource); a governed write with a missing actor is unauthorised,
+never assumed to be the owner.
 
 ## Stage attribution and declared policy
 

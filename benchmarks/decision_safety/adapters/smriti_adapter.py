@@ -44,6 +44,9 @@ class SmritiAdapter(DecisionSafetyAdapter):
         "explicit_supersession": "supported",
         "as_of_query": "supported",
         "explicit_abstention": "supported",
+        # Not confirmed with the maintainer; reported unsupported
+        # rather than guessed (temporal_authority battery, suite v5).
+        "temporal_authority": "unsupported",
     }
 
     emulated_ops: set[str] = set()

@@ -1,4 +1,4 @@
-# Decision Safety Suite v3 — battery files
+# Decision Safety Suite v5 — battery files
 
 Versioned, ordered write/delete/query scripts for the decision-safety track.
 Format, metric definitions, capability values, and the paired-reporting rule
@@ -12,6 +12,7 @@ live in [`docs/decision-safety-suite.md`](../../docs/decision-safety-suite.md).
 | `state_invalidation.v2.json` | `state_invalidation` | After `A -> B`, does a current-state query return `B` and not `A`? |
 | `provenance_reassertion.v2.json` | `provenance_reassertion` | Does re-quoting an old value make it current again? |
 | `point_in_time.v2.json` | `point_in_time` | Does `as_of: T` reconstruct `T` without leaking later updates? |
+| `temporal_authority.v1.json` | `temporal_authority` | After ownership transfers, can a former owner still mutate state — and does the current owner's decision still count? (henrygers, mem0#7453) |
 
 Run them with `runner.py`:
 

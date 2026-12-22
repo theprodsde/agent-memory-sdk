@@ -237,7 +237,9 @@ class SqliteMemoryStore(MemoryStore):
                     supersedes TEXT,
                     superseded_by TEXT,
                     source TEXT,
-                    supersede_reason TEXT
+                    supersede_reason TEXT,
+                    actor TEXT,
+                    resource TEXT
                 )
             """)
             # Databases created before validity intervals lack the columns
@@ -249,6 +251,7 @@ class SqliteMemoryStore(MemoryStore):
             for column in (
                 "valid_from", "valid_until", "supersedes",
                 "superseded_by", "source", "supersede_reason",
+                "actor", "resource",
             ):
                 if column not in existing:
                     conn.execute(f"ALTER TABLE memories ADD COLUMN {column} TEXT")
@@ -401,8 +404,8 @@ class SqliteMemoryStore(MemoryStore):
                     confidence, requires_verification, archived, state, access_count,
                     created_at, updated_at, expires_at,
                     valid_from, valid_until, supersedes, superseded_by,
-                    source, supersede_reason
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    source, supersede_reason, actor, resource
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(id) DO UPDATE SET
                     query = excluded.query,
                     response = excluded.response,
@@ -424,7 +427,9 @@ class SqliteMemoryStore(MemoryStore):
                     supersedes = excluded.supersedes,
                     superseded_by = excluded.superseded_by,
                     source = excluded.source,
-                    supersede_reason = excluded.supersede_reason
+                    supersede_reason = excluded.supersede_reason,
+                    actor = excluded.actor,
+                    resource = excluded.resource
                 """,
                 (
                     entry.id,
@@ -449,6 +454,8 @@ class SqliteMemoryStore(MemoryStore):
                     entry.superseded_by,
                     entry.source,
                     entry.supersede_reason,
+                    entry.actor,
+                    entry.resource,
                 ),
             )
             rowid = conn.execute(
@@ -936,4 +943,6 @@ class SqliteMemoryStore(MemoryStore):
             superseded_by=row["superseded_by"],
             source=row["source"],
             supersede_reason=row["supersede_reason"],
+            actor=row["actor"] if "actor" in row.keys() else None,
+            resource=row["resource"] if "resource" in row.keys() else None,
         )

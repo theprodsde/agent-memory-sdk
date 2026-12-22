@@ -91,6 +91,8 @@ class PostgresMemoryStore(MemoryStore):
                         superseded_by TEXT,
                         source TEXT,
                         supersede_reason TEXT,
+                        actor TEXT,
+                        resource TEXT,
                         search_vector TSVECTOR
                     )
                 """)
@@ -100,6 +102,7 @@ class PostgresMemoryStore(MemoryStore):
                     ("valid_from", "TIMESTAMPTZ"), ("valid_until", "TIMESTAMPTZ"),
                     ("supersedes", "TEXT"), ("superseded_by", "TEXT"),
                     ("source", "TEXT"), ("supersede_reason", "TEXT"),
+                    ("actor", "TEXT"), ("resource", "TEXT"),
                 ):
                     cur.execute(
                         f"ALTER TABLE {self._table} "
@@ -194,11 +197,11 @@ class PostgresMemoryStore(MemoryStore):
                         confidence, requires_verification, archived, state, access_count,
                         created_at, updated_at, last_accessed_at, expires_at,
                         valid_from, valid_until, supersedes, superseded_by,
-                        source, supersede_reason, search_vector
+                        source, supersede_reason, actor, resource, search_vector
                     ) VALUES (
                         %s, %s, %s, %s, %s, %s, %s::jsonb, %s::jsonb,
                         %s, %s, %s, %s, %s,
-                        %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                        %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
                         to_tsvector('english', %s)
                     )
                     ON CONFLICT (id) DO UPDATE SET
@@ -224,6 +227,8 @@ class PostgresMemoryStore(MemoryStore):
                         superseded_by = EXCLUDED.superseded_by,
                         source = EXCLUDED.source,
                         supersede_reason = EXCLUDED.supersede_reason,
+                        actor = EXCLUDED.actor,
+                        resource = EXCLUDED.resource,
                         search_vector = EXCLUDED.search_vector
                     """,
                     (
@@ -250,6 +255,8 @@ class PostgresMemoryStore(MemoryStore):
                         entry.superseded_by,
                         entry.source,
                         entry.supersede_reason,
+                        entry.actor,
+                        entry.resource,
                         search_text,
                     ),
                 )
@@ -577,4 +584,6 @@ class PostgresMemoryStore(MemoryStore):
             superseded_by=row["superseded_by"],
             source=row["source"],
             supersede_reason=row["supersede_reason"],
+            actor=row.get("actor"),
+            resource=row.get("resource"),
         )

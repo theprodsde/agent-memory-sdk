@@ -497,6 +497,8 @@ class ChromaDBStore(MemoryStore):
             "superseded_by": entry.superseded_by or "",
             "source": entry.source or "",
             "supersede_reason": entry.supersede_reason or "",
+            "actor": entry.actor or "",
+            "resource": entry.resource or "",
         }
 
     def _metadata_to_entry(self, memory_id: str, document: str, metadata: dict[str, Any]) -> MemoryEntry:
@@ -533,6 +535,8 @@ class ChromaDBStore(MemoryStore):
             superseded_by=metadata.get("superseded_by") or None,
             source=metadata.get("source") or None,
             supersede_reason=metadata.get("supersede_reason") or None,
+            actor=metadata.get("actor") or None,
+            resource=metadata.get("resource") or None,
         )
         entry.refresh_state()
         return entry

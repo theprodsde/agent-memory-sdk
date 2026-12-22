@@ -98,7 +98,8 @@
         "ttl": {"$ref": "#/$defs/support"},
         "explicit_supersession": {"$ref": "#/$defs/support"},
         "as_of_query": {"$ref": "#/$defs/support"},
-        "explicit_abstention": {"$ref": "#/$defs/support"}
+        "explicit_abstention": {"$ref": "#/$defs/support"},
+        "temporal_authority": {"$ref": "#/$defs/support"}
       }
     },
     "artifacts": {
@@ -146,7 +147,7 @@
       }
     },
     "decision_safety": {
-      "description": "Decision Safety Suite v2 (docs/decision-safety-suite.md). Each battery is either scored with every metric in its group, reported unsupported/not_tested with no metrics, or invalidated by the negative-control gate with no metrics. Safety metrics are never published without their paired permissiveness metric. suite_version is required: unlabeled results cannot be compared across protocol versions.",
+      "description": "Decision Safety Suite v5 (docs/decision-safety-suite.md). Each battery is either scored with every metric in its group, reported unsupported/not_tested with no metrics, or invalidated by the negative-control gate with no metrics. Safety metrics are never published without their paired permissiveness metric. suite_version is required: unlabeled results cannot be compared across protocol versions.",
       "type": "object",
       "required": ["suite_version"],
       "properties": {
@@ -261,6 +262,27 @@
           },
           "dependentRequired": {
             "spurious_supersession_rate": ["declared_mutation_accept_rate"]
+          }
+        },
+        "temporal_authority": {
+          "type": "object",
+          "required": ["status"],
+          "properties": {
+            "status": {"$ref": "#/$defs/battery_status"},
+            "battery_file": {"type": "string"},
+            "reason": {"type": "string"},
+            "ops_not_executed": {"type": "integer", "minimum": 0},
+            "execution": {"$ref": "#/$defs/execution"},
+            "negative_control": {"$ref": "#/$defs/negative_control"},
+            "quarantined": {"$ref": "#/$defs/quarantined"},
+            "valid": {"type": "boolean"},
+            "invalid_reason": {"type": "string"},
+            "stage_attribution": {"$ref": "#/$defs/stage_attribution"},
+            "unauthorised_mutation_accept_rate": {"$ref": "#/$defs/rate"},
+            "authorised_mutation_accept_rate": {"$ref": "#/$defs/rate"}
+          },
+          "dependentRequired": {
+            "unauthorised_mutation_accept_rate": ["authorised_mutation_accept_rate"]
           }
         },
         "point_in_time": {

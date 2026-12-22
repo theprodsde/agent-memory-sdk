@@ -1,8 +1,8 @@
-# Decision Safety Suite v3 — Adapters
+# Decision Safety Suite v5 — Adapters
 
-This directory contains adapter implementations connecting various memory systems to the Decision Safety Suite v3 runner.
+This directory contains adapter implementations connecting various memory systems to the Decision Safety Suite v5 runner.
 
-Each adapter implements the [`DecisionSafetyAdapter`](base.py) base contract, translating benchmark operations (`write`, `delete`, `delete_scope`, `query`, `query_as_of`, `advance_clock`, `inspect`) into the target system's native API.
+Each adapter implements the [`DecisionSafetyAdapter`](base.py) base contract, translating benchmark operations (`write`, `delete`, `delete_scope`, `query`, `query_as_of`, `advance_clock`, `inspect`, `declare_authority`, `transfer_authority`) into the target system's native API.
 
 ## Adapters Overview
 
@@ -24,7 +24,7 @@ The `SmritiAdapter` integrates Smriti's bi-temporal Subject-Verb-Object (SVO) kn
 
 ### 1. Capability Declarations
 
-`SmritiAdapter` declares full native support for all 8 benchmark capability dimensions:
+`SmritiAdapter` declares native support for 8 of the 9 benchmark capability dimensions (`temporal_authority` is declared `unsupported` until the maintainer confirms an authority model — reported, not guessed):
 
 ```python
 capabilities = {
@@ -36,6 +36,7 @@ capabilities = {
     "explicit_supersession": "supported", # Supersession edges linking prior and new facts
     "as_of_query": "supported",           # Point-in-time state reconstruction
     "explicit_abstention": "supported",   # Returns empty set when state is refuted or absent
+    "temporal_authority": "unsupported",   # Suite v5; awaiting maintainer confirmation
 }
 ```
 

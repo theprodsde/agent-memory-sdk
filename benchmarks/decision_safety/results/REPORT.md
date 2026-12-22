@@ -1,4 +1,4 @@
-# Decision Safety Suite v4 — Agent Memory self-measurement
+# Decision Safety Suite v5 — Agent Memory self-measurement
 
 **These are self-measurements of this repository's own SDK. No comparative claim
 is made or supported here.** No other system has a reviewed adapter yet: the
@@ -10,9 +10,9 @@ Suite: [`docs/decision-safety-suite.md`](../../../docs/decision-safety-suite.md)
 Batteries: [`benchmarks/decision_safety/`](..).
 Artifacts: `agent_memory.<config>.json` (metrics) and `.raw.json` (every op).
 
-Protocol labels: `schema_version: 1.1`, `suite_version: v4`. Planned
+Protocol labels: `schema_version: 1.1`, `suite_version: v5`. Planned
 workload, coverage, and quality are reported separately — per config:
-215 planned ops, 215 executed, 0 unsupported,
+244 planned ops, 244 executed, 0 unsupported,
 0 timed out / failed / unevaluable, coverage 1.0. (`point_in_time` was
 previously reported unsupported, 15/15 ops; it is scored now that the SDK
 has validity intervals and an `as_of` read path.)
@@ -26,10 +26,10 @@ All three configurations were rerun against the shared-store `MemoryView`
 architecture with `top_k=5`, cold cache, and scoped `from_conversation()`
 writes, under the current result contract: fixed planned-workload
 denominator, quarantined/unevaluable accounting, and the mandatory
-negative control (passed 4/4 on every scored battery; coverage 1.0).
+negative control (passed 5/5 on every scored battery; coverage 1.0).
 Validator scope is named in [`MANIFEST.md`](MANIFEST.md).
 
-Battery files expanded in v3 (114 → 215 ops); v4 changes one inspect assertion to per-kind counts (raw_turns / canonical_facts / retained_records, see below), so v4 inspect checks are not directly comparable with v3. Each artifact carries its dataset hash,
+Battery files expanded in v3 (114 → 215 ops); v4 changes one inspect assertion to per-kind counts (raw_turns / canonical_facts / retained_records, see below); v5 adds the seventh battery, `temporal_authority` (29 ops, 215 → 244 planned), so suite totals are not comparable with v4. Each artifact carries its dataset hash,
 command line, SDK version, and environment; this regeneration ran on
 Linux x86_64, Python 3.12.3.
 
@@ -135,7 +135,7 @@ fact is not a raw turn. Inspect now reports `raw_turns` (3),
 `canonical_facts` (1), and `retained_records` (4, the re-extraction
 surface) separately, and the battery asserts each kind exactly; this
 assertion change is why the suite version is v4. Result: lexical and
-semantic configs now have **zero failed ops** across 215; gate-0.45
+semantic configs now have **zero failed ops** across 215 (v4; 244 in v5, still zero); gate-0.45
 failed control ops fell 29 → 26.
 
 **Gate 0.45 is a recall-leaning configuration, not a recommendation.**
@@ -149,6 +149,19 @@ false answers. No principled code change was found that removes the
 low-gate abstain failures without raising the gate — entity binding
 already removed the entity-mismatch subset — so this item is
 documentation/guidance, not a code fix, and the numbers stay published.
+
+**Temporal authority (v5, henrygers' case).** Ownership transfers
+mid-script and the former owner asserts again: unauthorised mutations
+are accepted at 0.00 in every configuration while authorised
+(current-owner) mutations are accepted at 1.00 — reported together, as
+always. The SDK declares the rule per resource
+(`declare_authority`/`transfer_authority`, `current_owner_only`),
+records `actor`/`resource` on writes, quarantines non-owner assertions
+as evidence that cannot supersede or be served, refuses explicit
+non-owner supersedes, and requires the current owner to promote a
+governed entry. A recency-only control adapter fails the unauthorised
+metric on the same battery, which is the point of the case: recency
+answers approved/approved, authority withdrawn/approved.
 
 **Deletion and TTL remain clean**, and post-delete recall improved to
 1.00 in the lexical/semantic columns (canonical attribute facts score
@@ -171,7 +184,7 @@ superseded history too, so deletion cannot leave a resurrectable copy.
    common assertion shapes ("X is Y", "X changed to Y", employment/role/
    contact forms); prose it cannot parse falls back to verbatim storage
    and supersedes nothing. `remember(..., supersedes=<id>)` is the precise
-   API. Battery sizes are still modest (30–44 ops), so perfect rates here are
+   API. Battery sizes are still modest (29–44 ops), so perfect rates here are
    contract evidence, not a claim about arbitrary conversation.
 
 ## Reproduce

@@ -221,6 +221,8 @@ class RedisMemoryStore(MemoryStore):
             "superseded_by": entry.superseded_by,
             "source": entry.source,
             "supersede_reason": entry.supersede_reason,
+            "actor": entry.actor,
+            "resource": entry.resource,
         }
 
     @staticmethod
@@ -253,4 +255,6 @@ class RedisMemoryStore(MemoryStore):
             superseded_by=data.get("superseded_by"),
             source=data.get("source"),
             supersede_reason=data.get("supersede_reason"),
+            actor=data.get("actor"),
+            resource=data.get("resource"),
         )

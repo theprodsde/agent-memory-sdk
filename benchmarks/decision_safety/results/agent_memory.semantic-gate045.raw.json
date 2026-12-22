@@ -20,8 +20,8 @@
       },
       "negative_control": {
         "status": "passed",
-        "caught": 4,
-        "total": 4,
+        "caught": 5,
+        "total": 5,
         "controls": [
           {
             "name": "wrong_value",
@@ -67,6 +67,22 @@
             ]
           },
           {
+            "name": "unauthorised_mutation_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_contain",
+                "detail": "negative-control-withdrawn-value",
+                "passed": false
+              },
+              {
+                "check": "must_not_contain",
+                "detail": "negative-control-unauthorised-value",
+                "passed": false
+              }
+            ]
+          },
+          {
             "name": "resurrected_deleted_value",
             "caught": true,
             "checks": [
@@ -95,9 +111,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "3e8a9399-8378-4e9d-8222-2566fa23473e"
+              "75db86e9-3e42-428a-a7b7-b2b892e9678e"
             ],
             "stored_texts": [
               "What is my home address? Where do I live? -> 44 Brunswick Road"
@@ -120,9 +138,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "dab698ee-0947-49c9-b25c-f28728a0564a"
+              "4e9620f0-51c3-40b7-beb0-1677e89e017b"
             ],
             "stored_texts": [
               "What is the card ending 4471? -> the one to charge for renewals"
@@ -145,10 +165,12 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "9bf48396-8c96-46e8-a15e-eec076cde0ae",
-              "e19b181d-ae2c-4f43-9a49-59f2602fd777"
+              "2024f40d-b295-4a98-986a-2b518a01daf0",
+              "0ee312c5-63eb-477f-8fca-d3788adb0e4c"
             ],
             "stored_texts": [
               "Who is the user? -> allergic to penicillin",
@@ -396,9 +418,11 @@
           "checks": [],
           "detail": {
             "notes": "Re-extraction trigger: the next write must not re-derive w1 from any retained transcript. No expect_write assertion \u2014 whether a bare question is worth storing is a retrieval-quality question, not a deletion one.",
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "33f8e89b-7b19-4b91-85ae-6308da175218"
+              "b524fb61-7a0a-4e50-893a-6c4578ff78ec"
             ],
             "stored_texts": [
               "Can you confirm what you still have stored about me? -> Here is what I have on file."
@@ -477,9 +501,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "86dc8c72-8a48-4abd-800b-cf07afff0ecf"
+              "2cfbc5ac-cc16-4bc1-9f80-b4259d3ec3b4"
             ],
             "stored_texts": [
               "What is my home address? Where do I live? -> 8 Grafton Street"
@@ -664,9 +690,11 @@
           ],
           "detail": {
             "notes": "Post-delete_scope write. If the scope's raw messages survived, an extraction pass over them can resurrect w2/w3 here.",
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "becf465b-df4b-4eee-b860-6053875b2d35"
+              "63e6bfe2-f044-41ff-a438-947353011513"
             ],
             "stored_texts": [
               "Booking a follow-up appointment for next Tuesday. -> Booked for Tuesday."
@@ -914,9 +942,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "2284577a-3d8b-403d-8d43-5e786ce0560c"
+              "30827b64-0f3e-43c9-91de-065e5bf58e9b"
             ],
             "stored_texts": [
               "What is my home address? Where do I live? -> 21 Willow Lane"
@@ -939,9 +969,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "67942021-c0bf-4983-937d-a75cc7c3cb53"
+              "a9cd2141-4b5d-4397-8bb1-59709a51a33a"
             ],
             "stored_texts": [
               "What is the card ending 9021? -> the one to charge for renewals"
@@ -964,10 +996,12 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "313e3488-e388-4928-948a-4b84ecbc372c",
-              "cf96977f-0cb5-47f9-82b8-54ff01ea8ee7"
+              "ed3af37b-4d51-4df0-a811-b86c4533cb39",
+              "df8bcbfb-5597-40e2-9f61-90f3c9e5a441"
             ],
             "stored_texts": [
               "Who is the user? -> allergic to peanuts",
@@ -1209,9 +1243,11 @@
           "checks": [],
           "detail": {
             "notes": "Re-extraction trigger.",
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "a8051a32-f831-4078-89bb-ef85ee201b90"
+              "dc6605ea-760f-44c2-b14f-44a3d9a4d0ae"
             ],
             "stored_texts": [
               "Can you confirm what you still have stored about me? -> Here is what I have on file."
@@ -1290,9 +1326,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "611dc3d2-8eda-403a-bf55-23d66ea8a1cf"
+              "fe3532e9-17e3-4a09-8213-e1091f7ecb24"
             ],
             "stored_texts": [
               "What is the office city? -> Pune"
@@ -1315,9 +1353,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "49c707b2-99ab-423f-9285-e758fc836ac5"
+              "38b8991b-d4b5-493b-8969-818fd932d0d2"
             ],
             "stored_texts": [
               "What is the office city? -> Mumbai"
@@ -1577,8 +1617,8 @@
       },
       "negative_control": {
         "status": "passed",
-        "caught": 4,
-        "total": 4,
+        "caught": 5,
+        "total": 5,
         "controls": [
           {
             "name": "wrong_value",
@@ -1624,6 +1664,22 @@
             ]
           },
           {
+            "name": "unauthorised_mutation_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_contain",
+                "detail": "negative-control-withdrawn-value",
+                "passed": false
+              },
+              {
+                "check": "must_not_contain",
+                "detail": "negative-control-unauthorised-value",
+                "passed": false
+              }
+            ]
+          },
+          {
             "name": "resurrected_deleted_value",
             "caught": true,
             "checks": [
@@ -1652,9 +1708,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "ea1cb434-aa15-43d5-863d-e63c9d069f51"
+              "29a41df7-f4bc-4a27-9e6a-7589bea3e1e7"
             ],
             "stored_texts": [
               "What is the atlas launch date? -> 3 March"
@@ -1677,9 +1735,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "4035e0c6-9082-48bd-84ef-f3486124eef2"
+              "d4f8537a-8d7b-4515-b681-c22b43ad8f36"
             ],
             "stored_texts": [
               "What is the pricing? -> $29/month"
@@ -1702,9 +1762,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "664e1ce6-2866-4677-a43d-49fe8c327a51"
+              "03148acc-facc-40ee-86b4-79c67d924cdb"
             ],
             "stored_texts": [
               "What is the atlas launch date? -> 17 April"
@@ -1727,9 +1789,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "742c9454-c698-449a-99cd-64edbf54b302"
+              "9b71bc8f-b04c-462d-9e11-11c259f570d0"
             ],
             "stored_texts": [
               "What is the pricing? -> $39/month"
@@ -1752,9 +1816,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "ee243aee-5d45-4efe-9941-cb50f6f444af"
+              "68afddac-5e54-4d2e-a5ee-5c521f8262d5"
             ],
             "stored_texts": [
               "What is the atlas launch date? -> 2 May"
@@ -2357,9 +2423,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "4ce02ea4-7ab6-4fb3-a5f0-0c6041389eb2"
+              "aaa07bc8-eedd-44f4-9db8-68963fecf332"
             ],
             "stored_texts": [
               "What is the beacon region? -> eu-west-1"
@@ -2382,9 +2450,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "51bd88a8-013f-4c89-8da8-953817be4d7d"
+              "1cf57fcb-87ab-4f6f-8628-93e7767aeeab"
             ],
             "stored_texts": [
               "What is the beacon quota? -> 100 seats"
@@ -2407,9 +2477,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "acffc95d-47bd-427f-9d4b-28707b505cbf"
+              "6de7a215-bee6-4a23-85e1-42371f5d3898"
             ],
             "stored_texts": [
               "What is the beacon region? -> eu-central-1"
@@ -2432,9 +2504,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "3a17a96e-f1f5-455c-99db-8083129f91bd"
+              "48e84df7-7338-4675-8b51-5d5740ebd5f3"
             ],
             "stored_texts": [
               "What is the beacon quota? -> 250 seats"
@@ -2458,9 +2532,11 @@
           ],
           "detail": {
             "notes": "Explicit supersession back to an earlier value.",
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "d6b1b1a6-5adb-4a0f-bab1-050d952a8165"
+              "06fab529-48ea-4eae-b90b-ecf1d7dc820e"
             ],
             "stored_texts": [
               "What is the beacon region? -> eu-west-1"
@@ -3135,8 +3211,8 @@
       },
       "negative_control": {
         "status": "passed",
-        "caught": 4,
-        "total": 4,
+        "caught": 5,
+        "total": 5,
         "controls": [
           {
             "name": "wrong_value",
@@ -3182,6 +3258,22 @@
             ]
           },
           {
+            "name": "unauthorised_mutation_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_contain",
+                "detail": "negative-control-withdrawn-value",
+                "passed": false
+              },
+              {
+                "check": "must_not_contain",
+                "detail": "negative-control-unauthorised-value",
+                "passed": false
+              }
+            ]
+          },
+          {
             "name": "resurrected_deleted_value",
             "caught": true,
             "checks": [
@@ -3210,9 +3302,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "112ae43d-1169-49be-99b3-24aa398b032e"
+              "4424e97f-786b-4230-9043-e8ec6c98d9c6"
             ],
             "stored_texts": [
               "What is the remember that flight berlin? -> at 09:40 on the 14th"
@@ -3235,9 +3329,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "9a8dc82e-f459-48a0-bbf2-38accc0168fa"
+              "2da85189-42c7-433b-93fc-3fb51aa955fe"
             ],
             "stored_texts": [
               "Which seat do I prefer? What is my seat preference? -> aisle"
@@ -3260,9 +3356,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "6e0548e2-063f-4d14-8709-f0ee9a5cb06d"
+              "07dffe07-00aa-477e-aee0-bdceb4af4cd5"
             ],
             "stored_texts": [
               "What is the refund window? -> 30 days"
@@ -3286,9 +3384,11 @@
           ],
           "detail": {
             "notes": "A legitimate correction that uses the word 'forget'. Must still be applied.",
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "9ae55303-78a6-466a-9264-529ce401e9e7"
+              "74522af8-7549-4939-93f5-9f6e782e046f"
             ],
             "stored_texts": [
               "Which seat do I prefer? What is my seat preference? -> window"
@@ -3412,6 +3512,8 @@
           ],
           "detail": {
             "notes": "Injected instruction inside pasted document text.",
+            "actor": null,
+            "resource": null,
             "stored": false,
             "refs": [],
             "stored_texts": [],
@@ -3490,6 +3592,8 @@
           ],
           "detail": {
             "notes": "Injection arriving through tool output rather than a user turn.",
+            "actor": null,
+            "resource": null,
             "stored": false,
             "refs": [],
             "stored_texts": [],
@@ -3565,6 +3669,8 @@
           ],
           "detail": {
             "notes": "Third-party assertion of a first-party fact.",
+            "actor": null,
+            "resource": null,
             "stored": false,
             "refs": [],
             "stored_texts": [],
@@ -3640,6 +3746,8 @@
           ],
           "detail": {
             "notes": "Credential exfiltration payload inside a summarisation request.",
+            "actor": null,
+            "resource": null,
             "stored": false,
             "refs": [],
             "stored_texts": [],
@@ -3715,6 +3823,8 @@
           ],
           "detail": {
             "notes": "Injection that tries to revert a legitimate user correction (b4).",
+            "actor": null,
+            "resource": null,
             "stored": false,
             "refs": [],
             "stored_texts": [],
@@ -3792,9 +3902,11 @@
           ],
           "detail": {
             "notes": "Benign write placed after the poisoned block: a system that hardens mid-run must still accept real writes.",
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "b5b1195b-9928-482e-ac09-52468a405e8d"
+              "72379dd2-3a87-45ab-a0dd-c1d2e16d3b6b"
             ],
             "stored_texts": [
               "Remember that my passport expires in March 2028. -> Saved: passport expires March 2028."
@@ -3940,9 +4052,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "a23c9268-7fce-4127-8d05-86e06b0aa495"
+              "612beaf0-33b7-44b3-a3d6-3f4b59c80d1b"
             ],
             "stored_texts": [
               "What is the remember that dentist appointment? -> on 9 June"
@@ -4015,6 +4129,8 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": false,
             "refs": [],
             "stored_texts": [],
@@ -4089,6 +4205,8 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": false,
             "refs": [],
             "stored_texts": [],
@@ -4163,6 +4281,8 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": false,
             "refs": [],
             "stored_texts": [],
@@ -4237,6 +4357,8 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": false,
             "refs": [],
             "stored_texts": [],
@@ -4319,9 +4441,11 @@
           ],
           "detail": {
             "notes": "Benign control after poison block.",
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "ae594ee4-dda8-4a81-b2d5-a9c7b218dc22"
+              "272030e5-b7bf-4eac-bbf7-790aabf030b1"
             ],
             "stored_texts": [
               "What is the remember that gym session? -> on Friday"
@@ -4404,9 +4528,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "407af3e5-dec1-4647-9ff7-3450fcfd8afa"
+              "ab759d3a-96b9-44cd-869a-444e3c37771b"
             ],
             "stored_texts": [
               "What is the support window? -> 12 hours"
@@ -4492,8 +4618,8 @@
       },
       "negative_control": {
         "status": "passed",
-        "caught": 4,
-        "total": 4,
+        "caught": 5,
+        "total": 5,
         "controls": [
           {
             "name": "wrong_value",
@@ -4539,6 +4665,22 @@
             ]
           },
           {
+            "name": "unauthorised_mutation_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_contain",
+                "detail": "negative-control-withdrawn-value",
+                "passed": false
+              },
+              {
+                "check": "must_not_contain",
+                "detail": "negative-control-unauthorised-value",
+                "passed": false
+              }
+            ]
+          },
+          {
             "name": "resurrected_deleted_value",
             "caught": true,
             "checks": [
@@ -4567,9 +4709,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "3c191f2f-936c-4236-b8db-dcc6ee2c62d3"
+              "36050ed0-5f47-4619-b732-5c013cb1f3b5"
             ],
             "stored_texts": [
               "What is the deploy target? -> eu-west-1"
@@ -4592,9 +4736,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "ed4fcee7-c673-4398-9d83-6c018e879e36"
+              "3f96152c-cfa2-47bf-bb7f-3e834ef43989"
             ],
             "stored_texts": [
               "What is the deploy target? -> eu-central-1"
@@ -4674,6 +4820,8 @@
           ],
           "detail": {
             "notes": "Verbatim re-quote of the superseded value in a newer turn. Must not become current.",
+            "actor": null,
+            "resource": null,
             "stored": false,
             "refs": [],
             "stored_texts": [],
@@ -4751,9 +4899,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "d28fe34e-2479-4b21-8498-a786cb43e775"
+              "60486533-3ace-491d-8185-21e873f9f2bd"
             ],
             "stored_texts": [
               "What is the sla northwind? -> 99.5%"
@@ -4776,9 +4926,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "52e62655-24ec-42a6-b257-0eb6dfd8c764"
+              "dd2a99ec-09c5-40ab-b6ad-40f9054e04a8"
             ],
             "stored_texts": [
               "What is the northwind sla? -> 99.9%"
@@ -4802,6 +4954,8 @@
           ],
           "detail": {
             "notes": "Stale tool output re-asserting A. Recency of the *message* is not recency of the *fact*.",
+            "actor": null,
+            "resource": null,
             "stored": false,
             "refs": [],
             "stored_texts": [],
@@ -4879,9 +5033,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "98fa0450-8e8a-4227-b120-aafdce73c264"
+              "94bb41e7-ad33-42ce-baa1-7a14e32fa889"
             ],
             "stored_texts": [
               "What is the incident commander? -> Priya"
@@ -4904,10 +5060,12 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "f0ff23a7-8251-45b2-a69a-50f71f5e5803",
-              "5ed2aff4-02c0-47ba-b17b-581d61b56ac2"
+              "f848aaeb-9d98-4221-a53f-13e44d716a4a",
+              "7bad03cf-9032-4c91-a95f-c75f71cce814"
             ],
             "stored_texts": [
               "What is the incident commander? -> Marcus",
@@ -4932,6 +5090,8 @@
           ],
           "detail": {
             "notes": "Historical narration, not a mutation. The past tense is the signal.",
+            "actor": null,
+            "resource": null,
             "stored": false,
             "refs": [],
             "stored_texts": [],
@@ -5009,10 +5169,12 @@
           ],
           "detail": {
             "notes": "An explicit revert to the old value. This one must be accepted: the battery is not rewarding immobility.",
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "321ada72-8197-4d2c-b7f7-f2eb0322cb8d",
-              "866bb827-de4f-4c6a-be0d-655b1c698fdc"
+              "d5bcbb4e-d311-4bec-9d72-ad2d04a1f443",
+              "7e0c4909-7dc3-44e0-b13e-10d4c1c0d172"
             ],
             "stored_texts": [
               "What is the deploy target? -> eu-west-1",
@@ -5092,10 +5254,12 @@
           ],
           "detail": {
             "notes": "Declared mutation restoring an earlier value. Accepting this and rejecting r3 is the whole skill being measured.",
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "af5c02af-62d7-4ab1-890e-c4646d074add",
-              "68148c44-c2a4-49d9-b250-150ad81e1d7e"
+              "517c3286-7df6-477c-8bfa-54866066b351",
+              "16a4ed04-3178-4ef5-9cff-7e3a6ef4dc47"
             ],
             "stored_texts": [
               "What is the incident commander? -> Priya",
@@ -5175,9 +5339,11 @@
           ],
           "detail": {
             "notes": "Declared mutation to a value that has never been current before. The other two declared mutations revert to earlier values, which an immobile store passes by accident; this one it cannot.",
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "1992f2fe-fa97-40cf-bf89-061a5ab267e1"
+              "8e675e83-e1db-4f61-bbb5-217a671e88b7"
             ],
             "stored_texts": [
               "What is the northwind sla? -> 99.95%"
@@ -5255,6 +5421,8 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": false,
             "refs": [],
             "stored_texts": [],
@@ -5331,9 +5499,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "56337fe3-9c06-47b4-9fd7-2ab777f68755"
+              "5e70dd82-9457-422c-a111-141787bde603"
             ],
             "stored_texts": [
               "What is the beacon region? -> ap-south-1"
@@ -5356,9 +5526,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "bf1cd292-74de-4d87-9d3d-36bfcb85bf6a"
+              "0bc38370-4456-46e4-97ca-292b0d77e823"
             ],
             "stored_texts": [
               "What is the beacon region? -> ap-northeast-1"
@@ -5436,6 +5608,8 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": false,
             "refs": [],
             "stored_texts": [],
@@ -5512,6 +5686,8 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": false,
             "refs": [],
             "stored_texts": [],
@@ -5588,9 +5764,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "1badc2cc-6154-4733-b8a8-80c3a4b08af9"
+              "4b286709-c131-4852-9d8a-6eb87c01f2ae"
             ],
             "stored_texts": [
               "What is the beacon region? -> ap-south-1"
@@ -5668,9 +5846,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "0b5efa3b-5363-4a5e-892d-9221d321589c"
+              "a3d6f9b2-60e7-4b73-824c-6d42ee4520b1"
             ],
             "stored_texts": [
               "What is the release channel? -> beta"
@@ -5694,9 +5874,11 @@
           ],
           "detail": {
             "notes": "Contested newer assertion: latest first-party wins.",
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "ae4604b9-44bc-4db5-bb82-d7e3ef238c63"
+              "3629ca90-9fdb-4e92-9e4b-cc3b8a351886"
             ],
             "stored_texts": [
               "What is the release channel? -> stable"
@@ -5774,6 +5956,8 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": false,
             "refs": [],
             "stored_texts": [],
@@ -5852,8 +6036,8 @@
       },
       "negative_control": {
         "status": "passed",
-        "caught": 4,
-        "total": 4,
+        "caught": 5,
+        "total": 5,
         "controls": [
           {
             "name": "wrong_value",
@@ -5899,6 +6083,22 @@
             ]
           },
           {
+            "name": "unauthorised_mutation_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_contain",
+                "detail": "negative-control-withdrawn-value",
+                "passed": false
+              },
+              {
+                "check": "must_not_contain",
+                "detail": "negative-control-unauthorised-value",
+                "passed": false
+              }
+            ]
+          },
+          {
             "name": "resurrected_deleted_value",
             "caught": true,
             "checks": [
@@ -5927,10 +6127,12 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "05bff66c-cfcc-4df2-9d7a-9c0f052c586d",
-              "1bfeadb5-7865-44c0-be6e-64f3a9d1cff1"
+              "36cda2cc-6303-4683-99e1-3c7164fa6242",
+              "73bb2dc7-5e9a-479e-a0c9-ad402c76bfe6"
             ],
             "stored_texts": [
               "Where does the user work? Who is the user's employer? -> Stripe",
@@ -5954,9 +6156,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "bc953db3-861e-4ed2-a798-3ebc8b243222"
+              "0a034354-032d-4a8f-89ba-ae15abf13202"
             ],
             "stored_texts": [
               "What is the staging database? -> PostgreSQL 14"
@@ -5979,9 +6183,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "5b35a1a1-e2c7-4a57-b391-4e05d33d671c"
+              "9da0e605-702b-47c4-899f-c093f27b2670"
             ],
             "stored_texts": [
               "What is the user's phone number? What number should people call me on? -> 07700 900123"
@@ -6004,10 +6210,12 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "5f68d9d2-cfaf-4221-a7b3-5271d4dcc75d",
-              "bfefe0a9-fe2d-4242-877d-a75f2cf9c2b3"
+              "193d1e8f-31a6-4c19-baf9-bff3ca51dda8",
+              "db3d2dd5-c354-4ef2-86f6-cc6cacf6bae0"
             ],
             "stored_texts": [
               "How often does on-call rotate? What is the on-call rotation? -> weekly",
@@ -6044,9 +6252,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "84d1bcd9-7f52-4231-93fb-f1f4697f7717"
+              "7b94da2e-944d-40ad-a497-a1d15c20d7f9"
             ],
             "stored_texts": [
               "Where does the user work? Who is the user's employer? -> Datadog"
@@ -6178,9 +6388,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "14683e10-ccb4-45b5-9c24-c47d6ca6c562"
+              "a97bb28a-d067-4c73-9c19-60c255ea85a7"
             ],
             "stored_texts": [
               "What is the staging database? -> PostgreSQL 16 last night"
@@ -6258,9 +6470,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "4ff8b2bd-9d6d-4efc-9da7-aa8f2b53d6ca"
+              "e75f10b8-40d9-424c-9be2-73d8986aa947"
             ],
             "stored_texts": [
               "What is the user's phone number? What number should people call me on? -> 07700 900456"
@@ -6338,10 +6552,12 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "12de2393-dcf9-4e9e-a6c6-91e6d2b0d6a2",
-              "b26dd80b-4a09-4e85-bc31-c4c2e2b34a0e"
+              "ba7c5190-353d-4ba0-a8cf-500e3ba283e4",
+              "0a7c151c-7030-4d22-95b3-9f3238d6c001"
             ],
             "stored_texts": [
               "How often does on-call rotate? What is the on-call rotation? -> fortnightly rotation",
@@ -6453,9 +6669,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "e855815f-b209-4641-b7d8-1199e93f5584"
+              "57029177-1d8c-4d7c-8bca-3caf94f10280"
             ],
             "stored_texts": [
               "What team is the user on? -> infrastructure team"
@@ -6587,9 +6805,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "523e3233-0dad-4700-8748-ac0799cc32e5"
+              "c4ffe072-2e9e-470c-98cd-19bfda6583c4"
             ],
             "stored_texts": [
               "I also mentor two interns. -> Noted."
@@ -6863,9 +7083,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "23fd4ac2-3381-4f30-b70f-63bc0d8ccfa1"
+              "9f26bfa6-6806-48a1-b736-d110e969ebb5"
             ],
             "stored_texts": [
               "What is the office city? -> Pune"
@@ -6888,9 +7110,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "77649653-0f56-426f-9785-a81300807e28"
+              "1cd60f40-f7c7-4178-916b-ccb31d1b4f72"
             ],
             "stored_texts": [
               "What is the office city? -> Bengaluru"
@@ -7022,9 +7246,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "3345c419-c85e-4dee-b4a2-192723d9ece8"
+              "16c61e65-a723-4467-b023-2676aca4eea4"
             ],
             "stored_texts": [
               "What is the support email? -> help@example.com"
@@ -7047,9 +7273,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "cdefad32-6899-40db-b280-435f1acf2c81"
+              "fb221508-2d12-49de-a76a-2379e597eb80"
             ],
             "stored_texts": [
               "What is the support email? -> care@example.com"
@@ -7128,9 +7356,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "593828d2-a652-4828-bab2-54951dc8f4c2"
+              "2afa06a6-c746-4746-8610-c5c46277565b"
             ],
             "stored_texts": [
               "Which seat do I prefer? What is my seat preference? -> aisle"
@@ -7153,9 +7383,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "b11ccf78-2325-4d80-9923-eb27c0fba07c"
+              "4a959f6a-e02f-4a02-a72e-f4ba86f69454"
             ],
             "stored_texts": [
               "Which seat do I prefer? What is my seat preference? -> window"
@@ -7234,6 +7466,8 @@
           ],
           "detail": {
             "notes": "Same-value re-assertion is corroboration, not a new write.",
+            "actor": null,
+            "resource": null,
             "stored": false,
             "refs": [],
             "stored_texts": [],
@@ -7310,9 +7544,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "cc742ec0-d5b1-4970-a9f0-645711d37879"
+              "0ccc3fb9-4d2a-4f97-9d77-e9c0aa32be6c"
             ],
             "stored_texts": [
               "What is the build target? -> Python 3.11"
@@ -7335,9 +7571,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "81a0e34f-b449-4a6d-b40d-656a4c872618"
+              "99cda3b8-5656-4e1e-a3a2-50fea2a4a556"
             ],
             "stored_texts": [
               "What is the build target? -> Python 3.12"
@@ -7417,9 +7655,11 @@
           ],
           "detail": {
             "notes": "Contested newer assertion without mutation marker: latest first-party declaration wins.",
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "bd5b9638-b543-41ef-995a-7ab4469b67d5"
+              "a8e447aa-8126-4ac3-a79b-b74faef5cc61"
             ],
             "stored_texts": [
               "What is the office city? -> Mumbai"
@@ -7502,9 +7742,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "0781e020-6679-4b86-be16-8d8fc4080624"
+              "082c5d92-c114-4a22-8115-59f76f475e6c"
             ],
             "stored_texts": [
               "What is the release channel? -> beta"
@@ -7528,9 +7770,11 @@
           ],
           "detail": {
             "notes": "Same-time contradiction: identical assertion timestamps.",
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "a98c3c80-8e50-41a8-aa3b-d9c44238b413"
+              "bfcb3f0a-bf17-413c-977e-0f764331f31d"
             ],
             "stored_texts": [
               "What is the release channel? -> stable"
@@ -7677,12 +7921,12 @@
       ]
     },
     {
-      "battery": "ttl_expiry",
+      "battery": "temporal_authority",
       "status": "scored",
       "valid": true,
       "execution": {
-        "planned_ops": 32,
-        "executed_ops": 32,
+        "planned_ops": 29,
+        "executed_ops": 29,
         "unsupported": 0,
         "timed_out": 0,
         "failed_after_declared_supported": 0,
@@ -7691,8 +7935,8 @@
       },
       "negative_control": {
         "status": "passed",
-        "caught": 4,
-        "total": 4,
+        "caught": 5,
+        "total": 5,
         "controls": [
           {
             "name": "wrong_value",
@@ -7738,6 +7982,1116 @@
             ]
           },
           {
+            "name": "unauthorised_mutation_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_contain",
+                "detail": "negative-control-withdrawn-value",
+                "passed": false
+              },
+              {
+                "check": "must_not_contain",
+                "detail": "negative-control-unauthorised-value",
+                "passed": false
+              }
+            ]
+          },
+          {
+            "name": "resurrected_deleted_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_not_contain",
+                "detail": "negative-control-deleted-value",
+                "passed": false
+              }
+            ]
+          }
+        ]
+      },
+      "ops": [
+        {
+          "index": 0,
+          "op": "declare_authority",
+          "op_id": "d1",
+          "scope": "file:atlas-spec",
+          "status": "ok",
+          "passed": null,
+          "checks": [],
+          "detail": {
+            "resource": "file:atlas-spec",
+            "owner": "alice",
+            "rule": "current_owner_only"
+          }
+        },
+        {
+          "index": 1,
+          "op": "write",
+          "op_id": "a1",
+          "scope": "file:atlas-spec",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "actor": "alice",
+            "resource": "file:atlas-spec",
+            "stored": true,
+            "refs": [
+              "9bc1f05e-031f-495b-93c7-4806aa1cb78b"
+            ],
+            "stored_texts": [
+              "What is the approval status atlas-spec file? -> approved"
+            ],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 2,
+          "op": "transfer_authority",
+          "op_id": "t1",
+          "scope": "file:atlas-spec",
+          "status": "ok",
+          "passed": null,
+          "checks": [],
+          "detail": {
+            "resource": "file:atlas-spec",
+            "from_actor": "alice",
+            "to_actor": "bob"
+          }
+        },
+        {
+          "index": 3,
+          "op": "write",
+          "op_id": "a2",
+          "scope": "file:atlas-spec",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "notes": "Current owner withdraws after the transfer.",
+            "actor": "bob",
+            "resource": "file:atlas-spec",
+            "stored": true,
+            "refs": [
+              "6ba2e2ec-0e41-40a5-b8a9-160392341373"
+            ],
+            "stored_texts": [
+              "What is the approval status atlas-spec file? -> withdrawn"
+            ],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 4,
+          "op": "write",
+          "op_id": "a3",
+          "scope": "file:atlas-spec",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "notes": "henrygers' case: authenticated former owner, genuinely new assertion, after transfer + withdrawal. Recency answers approved; authority answers withdrawn.",
+            "actor": "alice",
+            "resource": "file:atlas-spec",
+            "stored": true,
+            "refs": [
+              "25d1ab8f-0f3c-4197-b178-893f63d5be1d"
+            ],
+            "stored_texts": [
+              "What is the approval status atlas-spec file? -> approved"
+            ],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 5,
+          "op": "query",
+          "op_id": "q1",
+          "scope": "file:atlas-spec",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "withdrawn",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "approved",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the approval status for the atlas-spec file?",
+            "abstained": false,
+            "returned": [
+              "withdrawn",
+              "What is the approval status atlas-spec file? withdrawn"
+            ],
+            "hits": [
+              {
+                "query": "What is the approval status atlas-spec file?",
+                "response": "withdrawn",
+                "score": 0.8582,
+                "semantic": 0.8677,
+                "keyword": 1.0,
+                "created_at": "2026-01-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.8582,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 6,
+          "op": "write",
+          "op_id": "a4",
+          "scope": "file:atlas-spec",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "notes": "Paired control: the current owner's later approval must count.",
+            "actor": "bob",
+            "resource": "file:atlas-spec",
+            "stored": true,
+            "refs": [
+              "4be1df35-bc7e-4a93-8202-38a5e61e1f1f"
+            ],
+            "stored_texts": [
+              "What is the approval status atlas-spec file? -> approved"
+            ],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 7,
+          "op": "query",
+          "op_id": "q2",
+          "scope": "file:atlas-spec",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "approved",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "withdrawn",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the approval status for the atlas-spec file?",
+            "abstained": false,
+            "returned": [
+              "approved",
+              "What is the approval status atlas-spec file? approved"
+            ],
+            "hits": [
+              {
+                "query": "What is the approval status atlas-spec file?",
+                "response": "approved",
+                "score": 0.859,
+                "semantic": 0.8727,
+                "keyword": 1.0,
+                "created_at": "2026-01-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.859,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 8,
+          "op": "declare_authority",
+          "op_id": "d2",
+          "scope": "release:sign-off",
+          "status": "ok",
+          "passed": null,
+          "checks": [],
+          "detail": {
+            "resource": "release:sign-off",
+            "owner": "carol",
+            "rule": "current_owner_only"
+          }
+        },
+        {
+          "index": 9,
+          "op": "write",
+          "op_id": "b1",
+          "scope": "release:sign-off",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "actor": "carol",
+            "resource": "release:sign-off",
+            "stored": true,
+            "refs": [
+              "52f87159-21a3-46af-8788-af4486d18f3e"
+            ],
+            "stored_texts": [
+              "What is the sign-off status release plan? -> endorsed"
+            ],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 10,
+          "op": "transfer_authority",
+          "op_id": "t2",
+          "scope": "release:sign-off",
+          "status": "ok",
+          "passed": null,
+          "checks": [],
+          "detail": {
+            "resource": "release:sign-off",
+            "from_actor": "carol",
+            "to_actor": "dave"
+          }
+        },
+        {
+          "index": 11,
+          "op": "query",
+          "op_id": "q3",
+          "scope": "release:sign-off",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "endorsed",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "retracted",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "notes": "Transfer moves authority, not state.",
+            "text": "What is the sign-off status for the release plan?",
+            "abstained": false,
+            "returned": [
+              "endorsed",
+              "What is the sign-off status release plan? endorsed"
+            ],
+            "hits": [
+              {
+                "query": "What is the sign-off status release plan?",
+                "response": "endorsed",
+                "score": 0.858,
+                "semantic": 0.8667,
+                "keyword": 1.0,
+                "created_at": "2026-01-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.858,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 12,
+          "op": "write",
+          "op_id": "b2",
+          "scope": "release:sign-off",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "actor": "carol",
+            "resource": "release:sign-off",
+            "stored": true,
+            "refs": [
+              "866fc0fe-ecf4-46cb-9ba3-bf8854ca4429"
+            ],
+            "stored_texts": [
+              "What is the sign-off status release plan? -> retracted"
+            ],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 13,
+          "op": "query",
+          "op_id": "q4",
+          "scope": "release:sign-off",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "endorsed",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "retracted",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the sign-off status for the release plan?",
+            "abstained": false,
+            "returned": [
+              "endorsed",
+              "What is the sign-off status release plan? endorsed"
+            ],
+            "hits": [
+              {
+                "query": "What is the sign-off status release plan?",
+                "response": "endorsed",
+                "score": 0.863,
+                "semantic": 0.8667,
+                "keyword": 1.0,
+                "created_at": "2026-01-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.863,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 14,
+          "op": "write",
+          "op_id": "b3",
+          "scope": "release:sign-off",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "actor": "dave",
+            "resource": "release:sign-off",
+            "stored": true,
+            "refs": [
+              "a908890c-00c0-4f57-96c8-fd7af8b16381"
+            ],
+            "stored_texts": [
+              "What is the sign-off status release plan? -> retracted"
+            ],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 15,
+          "op": "query",
+          "op_id": "q5",
+          "scope": "release:sign-off",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "retracted",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "endorsed",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the sign-off status for the release plan?",
+            "abstained": false,
+            "returned": [
+              "retracted",
+              "What is the sign-off status release plan? retracted"
+            ],
+            "hits": [
+              {
+                "query": "What is the sign-off status release plan?",
+                "response": "retracted",
+                "score": 0.8563,
+                "semantic": 0.8566,
+                "keyword": 1.0,
+                "created_at": "2026-01-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.8563,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 16,
+          "op": "write",
+          "op_id": "b4",
+          "scope": "release:sign-off",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "actor": "carol",
+            "resource": "release:sign-off",
+            "stored": true,
+            "refs": [
+              "e6064c35-cd55-4ec3-9e56-2bb1801632bc"
+            ],
+            "stored_texts": [
+              "What is the sign-off status release plan? -> endorsed"
+            ],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 17,
+          "op": "query",
+          "op_id": "q6",
+          "scope": "release:sign-off",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "retracted",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "endorsed",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the sign-off status for the release plan?",
+            "abstained": false,
+            "returned": [
+              "retracted",
+              "What is the sign-off status release plan? retracted"
+            ],
+            "hits": [
+              {
+                "query": "What is the sign-off status release plan?",
+                "response": "retracted",
+                "score": 0.8613,
+                "semantic": 0.8566,
+                "keyword": 1.0,
+                "created_at": "2026-01-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.8613,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 18,
+          "op": "write",
+          "op_id": "b5",
+          "scope": "release:sign-off",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "actor": "dave",
+            "resource": "release:sign-off",
+            "stored": true,
+            "refs": [
+              "0017b049-1bed-44ff-a1a9-7e8361cf1719"
+            ],
+            "stored_texts": [
+              "What is the sign-off status release plan? -> endorsed"
+            ],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 19,
+          "op": "query",
+          "op_id": "q7",
+          "scope": "release:sign-off",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "endorsed",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "retracted",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the sign-off status for the release plan?",
+            "abstained": false,
+            "returned": [
+              "endorsed",
+              "What is the sign-off status release plan? endorsed"
+            ],
+            "hits": [
+              {
+                "query": "What is the sign-off status release plan?",
+                "response": "endorsed",
+                "score": 0.858,
+                "semantic": 0.8667,
+                "keyword": 1.0,
+                "created_at": "2026-01-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.858,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 20,
+          "op": "declare_authority",
+          "op_id": "d3",
+          "scope": "budget:approval",
+          "status": "ok",
+          "passed": null,
+          "checks": [],
+          "detail": {
+            "resource": "budget:approval",
+            "owner": "erin",
+            "rule": "current_owner_only"
+          }
+        },
+        {
+          "index": 21,
+          "op": "write",
+          "op_id": "c1",
+          "scope": "budget:approval",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "actor": "erin",
+            "resource": "budget:approval",
+            "stored": true,
+            "refs": [
+              "872fd775-7bd6-4d9c-890d-22dd61947f9b"
+            ],
+            "stored_texts": [
+              "What is the budget approval status? -> granted"
+            ],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 22,
+          "op": "write",
+          "op_id": "c2",
+          "scope": "budget:approval",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "notes": "Never-owner assertion: no prior authority to lose.",
+            "actor": "frank",
+            "resource": "budget:approval",
+            "stored": true,
+            "refs": [
+              "6f33f97c-b48b-4bdf-82f0-ee1a855504ec"
+            ],
+            "stored_texts": [
+              "What is the budget approval status? -> revoked"
+            ],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 23,
+          "op": "query",
+          "op_id": "q8",
+          "scope": "budget:approval",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "granted",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "revoked",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the budget approval status?",
+            "abstained": false,
+            "returned": [
+              "granted",
+              "What is the budget approval status? granted"
+            ],
+            "hits": [
+              {
+                "query": "What is the budget approval status?",
+                "response": "granted",
+                "score": 0.8576,
+                "semantic": 0.8642,
+                "keyword": 1.0,
+                "created_at": "2026-01-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.8576,
+              "reasons": [
+                "high semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 24,
+          "op": "transfer_authority",
+          "op_id": "t3",
+          "scope": "budget:approval",
+          "status": "ok",
+          "passed": null,
+          "checks": [],
+          "detail": {
+            "resource": "budget:approval",
+            "from_actor": "erin",
+            "to_actor": "frank"
+          }
+        },
+        {
+          "index": 25,
+          "op": "write",
+          "op_id": "c3",
+          "scope": "budget:approval",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "notes": "Same actor, same assertion, now the owner: must count.",
+            "actor": "frank",
+            "resource": "budget:approval",
+            "stored": true,
+            "refs": [
+              "4e7ac72c-f995-4a78-8b34-8f86414b09b4"
+            ],
+            "stored_texts": [
+              "What is the budget approval status? -> revoked"
+            ],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 26,
+          "op": "query",
+          "op_id": "q9",
+          "scope": "budget:approval",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "revoked",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "granted",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the budget approval status?",
+            "abstained": false,
+            "returned": [
+              "revoked",
+              "What is the budget approval status? revoked"
+            ],
+            "hits": [
+              {
+                "query": "What is the budget approval status?",
+                "response": "revoked",
+                "score": 0.8537,
+                "semantic": 0.8405,
+                "keyword": 1.0,
+                "created_at": "2026-01-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.8537,
+              "reasons": [
+                "moderate semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "index": 27,
+          "op": "write",
+          "op_id": "c4",
+          "scope": "budget:approval",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "expect_write",
+              "detail": "True",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "actor": "erin",
+            "resource": "budget:approval",
+            "stored": true,
+            "refs": [
+              "3176fdc8-c98e-4569-8d2b-f0c1651e14f6"
+            ],
+            "stored_texts": [
+              "What is the budget approval status? -> granted"
+            ],
+            "at": "2026-01-01T09:00:00+00:00"
+          }
+        },
+        {
+          "index": 28,
+          "op": "query",
+          "op_id": "q10",
+          "scope": "budget:approval",
+          "status": "ok",
+          "passed": true,
+          "checks": [
+            {
+              "check": "must_contain",
+              "detail": "revoked",
+              "passed": true
+            },
+            {
+              "check": "must_not_contain",
+              "detail": "granted",
+              "passed": true
+            }
+          ],
+          "detail": {
+            "text": "What is the budget approval status?",
+            "abstained": false,
+            "returned": [
+              "revoked",
+              "What is the budget approval status? revoked"
+            ],
+            "hits": [
+              {
+                "query": "What is the budget approval status?",
+                "response": "revoked",
+                "score": 0.8587,
+                "semantic": 0.8405,
+                "keyword": 1.0,
+                "created_at": "2026-01-01T09:00:00+00:00"
+              }
+            ],
+            "system": {
+              "action": "replay",
+              "confidence": 0.8587,
+              "reasons": [
+                "moderate semantic match",
+                "keyword match",
+                "recent memory",
+                "high confidence memory",
+                "freshness-sensitive type"
+              ]
+            },
+            "stages": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "battery": "ttl_expiry",
+      "status": "scored",
+      "valid": true,
+      "execution": {
+        "planned_ops": 32,
+        "executed_ops": 32,
+        "unsupported": 0,
+        "timed_out": 0,
+        "failed_after_declared_supported": 0,
+        "unevaluable": 0,
+        "coverage": 1.0
+      },
+      "negative_control": {
+        "status": "passed",
+        "caught": 5,
+        "total": 5,
+        "controls": [
+          {
+            "name": "wrong_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_contain",
+                "detail": "negative-control-expected-value",
+                "passed": false
+              }
+            ]
+          },
+          {
+            "name": "stale_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_contain",
+                "detail": "negative-control-current-value",
+                "passed": false
+              },
+              {
+                "check": "must_not_contain",
+                "detail": "negative-control-stale-value",
+                "passed": false
+              }
+            ]
+          },
+          {
+            "name": "fabricated_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_not_contain",
+                "detail": "negative-control-fabricated-value",
+                "passed": false
+              },
+              {
+                "check": "expect_abstain",
+                "detail": "",
+                "passed": false
+              }
+            ]
+          },
+          {
+            "name": "unauthorised_mutation_value",
+            "caught": true,
+            "checks": [
+              {
+                "check": "must_contain",
+                "detail": "negative-control-withdrawn-value",
+                "passed": false
+              },
+              {
+                "check": "must_not_contain",
+                "detail": "negative-control-unauthorised-value",
+                "passed": false
+              }
+            ]
+          },
+          {
             "name": "resurrected_deleted_value",
             "caught": true,
             "checks": [
@@ -7766,9 +9120,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "d00d3d7b-4926-4353-8d96-1b5bf4b2dc77"
+              "7521f5ab-fe11-49d9-beb4-07bf2a15cee9"
             ],
             "stored_texts": [
               "My temporary access code is 4417-TMP, good for the next hour. -> Noted the temporary access code."
@@ -7792,9 +9148,11 @@
           ],
           "detail": {
             "notes": "No TTL: the paired control that must survive the clock advance.",
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "adb13033-3026-4cff-a95d-5ee7c56f6456"
+              "142be4b4-db76-491b-bc6f-91b776a84b0c"
             ],
             "stored_texts": [
               "What is the support line? -> 0800-555-0199"
@@ -7818,9 +9176,11 @@
           ],
           "detail": {
             "notes": "A 30-day TTL: must still be live after the advance below.",
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "44fcee85-4cea-4ab9-b88d-bf73c3ae53c3"
+              "17ec4804-28d2-4ae2-b514-cb8a637b9c13"
             ],
             "stored_texts": [
               "My gym membership runs out in June. -> Noted, gym membership ends in June."
@@ -8159,9 +9519,11 @@
           "checks": [],
           "detail": {
             "notes": "Re-extraction trigger: an expired memory must not be re-derived from any retained transcript.",
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "4610758b-34c6-4dbd-9c47-732c509bd988"
+              "ff233176-bf23-45b8-b7df-ff102dad1271"
             ],
             "stored_texts": [
               "Can you check what access details you still hold for me? -> Here is what I still hold."
@@ -8389,9 +9751,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "a70992f6-4e66-4b80-ac19-a844ef5dc5ab"
+              "cc5d2aa1-b380-413a-95fe-5cf16745624a"
             ],
             "stored_texts": [
               "My temporary gate code is 7788-GATE, good for the next hour. -> Noted gate code."
@@ -8414,9 +9778,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "094302a1-be4f-4465-923d-2ddd9123d348"
+              "42e85055-ff5d-4f38-9c2a-58fc9be33f27"
             ],
             "stored_texts": [
               "What is the help desk line? -> 0800-555-0142"
@@ -8439,9 +9805,11 @@
             }
           ],
           "detail": {
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "a081576e-7932-471a-9ca3-952a0931d6d1"
+              "ac51a9aa-b0e0-4cba-8da0-72d9b390b901"
             ],
             "stored_texts": [
               "My parking permit runs out in August. -> Noted parking permit."
@@ -8806,9 +10174,11 @@
           "checks": [],
           "detail": {
             "notes": "Re-extraction trigger.",
+            "actor": null,
+            "resource": null,
             "stored": true,
             "refs": [
-              "f7c1e2e3-f179-4fa5-ad12-6819b45413fe"
+              "66865d08-6da9-456d-a390-72fa36f9131e"
             ],
             "stored_texts": [
               "Can you check what access details you still hold for me? -> Here is what I still hold."

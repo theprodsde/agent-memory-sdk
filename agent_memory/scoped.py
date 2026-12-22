@@ -146,6 +146,31 @@ class MemoryView:
         metadata = self._stamp_metadata(kwargs.pop("metadata", None))
         return self.memory.from_conversation(human, assistant, metadata=metadata, **kwargs)
 
+    # -- temporal authority --------------------------------------------------
+
+    def declare_authority(self, resource: str, **kwargs: Any) -> Any:
+        """Declare who may mutate *resource*, scoped to this view."""
+        kwargs["metadata"] = self._stamp_metadata(kwargs.pop("metadata", None))
+        return self.memory.declare_authority(resource, **kwargs)
+
+    def transfer_authority(self, resource: str, **kwargs: Any) -> Any:
+        """Transfer mutation authority, scoped to this view."""
+        kwargs["metadata"] = self._stamp_metadata(kwargs.pop("metadata", None))
+        return self.memory.transfer_authority(resource, **kwargs)
+
+    def current_owner(self, resource: str) -> str | None:
+        """Current mutation owner of *resource* in this view's tenant."""
+        return self.memory.current_owner(
+            resource, metadata=self.write_metadata
+        )
+
+    def promote(self, memory_id: str, **kwargs: Any) -> MemoryEntry | None:
+        """Promote an owned quarantined entry (owner-checked if governed)."""
+        entry = self.get(memory_id)
+        if entry is None or not self.owns(entry):
+            return None
+        return self.memory.promote(memory_id, **kwargs)
+
     # -- reads -------------------------------------------------------------
 
     def resolve(self, query: str, **kwargs: Any) -> MemoryDecision:

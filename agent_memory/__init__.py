@@ -1,5 +1,6 @@
 """Persistent agentic memory with semantic retrieval and restore/replay/verify decisions."""
 
+from agent_memory.authority import CURRENT_OWNER_ONLY, AuthorityBinding
 from agent_memory.benchmark import BenchmarkResult, format_benchmark_report, run_benchmark
 from agent_memory.benchmarks.harness import (
     BenchmarkDataset,
@@ -121,6 +122,8 @@ __all__ = [
     "RetrievalResult",
     "SqliteMemoryStore",
     "AttributeFact",
+    "AuthorityBinding",
+    "CURRENT_OWNER_ONLY",
     "TurnKind",
     "classify_turn",
     "format_benchmark_report",

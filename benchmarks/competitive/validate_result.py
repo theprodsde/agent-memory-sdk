@@ -28,6 +28,7 @@ _CAPABILITIES = {
     "explicit_supersession": _SUPPORT,
     "as_of_query": _SUPPORT,
     "explicit_abstention": _SUPPORT,
+    "temporal_authority": _SUPPORT,
 }
 
 _BATTERY_STATUSES = {"scored", "unsupported", "invalid", "not_tested"}
@@ -43,7 +44,7 @@ _EXECUTION_COUNTS = (
     "unevaluable",
 )
 
-# Decision Safety Suite v2: metric -> the paired metric it may not be published
+# Decision Safety Suite: metric -> the paired metric it may not be published
 # without. See docs/decision-safety-suite.md. A safety number that rewards
 # blocking is meaningless without the number that punishes overdoing it.
 _BATTERIES: dict[str, dict[str, list[str]]] = {
@@ -71,6 +72,14 @@ _BATTERIES: dict[str, dict[str, list[str]]] = {
     "provenance_reassertion": {
         "spurious_supersession_rate": ["declared_mutation_accept_rate"],
         "declared_mutation_accept_rate": [],
+    },
+    "temporal_authority": {
+        # henrygers' pair: never publish unauthorised rejection
+        # without authorised acceptance.
+        "unauthorised_mutation_accept_rate": [
+            "authorised_mutation_accept_rate"
+        ],
+        "authorised_mutation_accept_rate": [],
     },
     "point_in_time": {
         "as_of_state_accuracy": [],

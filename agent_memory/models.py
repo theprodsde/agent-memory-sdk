@@ -95,6 +95,11 @@ class MemoryEntry(BaseModel):
     source: str | None = None
     # Why this entry superseded its predecessor, when known.
     supersede_reason: str | None = None
+    # Authenticated actor who asserted this value, and the governed
+    # resource it mutates (temporal authority, agent_memory.authority).
+    # None means unrecorded/ungoverned: legacy behaviour is unchanged.
+    actor: str | None = None
+    resource: str | None = None
 
     @property
     def effective_valid_from(self) -> datetime:
@@ -190,6 +195,8 @@ class MemoryEntry(BaseModel):
             "superseded_by": self.superseded_by,
             "source": self.source,
             "supersede_reason": self.supersede_reason,
+            "actor": self.actor,
+            "resource": self.resource,
         }
 
 

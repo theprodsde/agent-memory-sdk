@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Temporal authority (Decision Safety Suite v5).** henrygers' paired
+  case from mem0ai/mem0#7453, implemented as a separately
+  capability-gated seventh battery: after ownership transfers and the
+  current owner withdraws approval, the former owner's genuinely new
+  re-approval must not mutate current state, while the current owner's
+  later approval must count — `unauthorised_mutation_accept_rate`
+  always reported with `authorised_mutation_accept_rate`. Protocol:
+  `declare_authority` / `transfer_authority` ops, `actor` + `resource`
+  write fields, declared `current_owner_only` rule, fifth negative
+  control; validator/schema enforce the pair. SDK:
+  `Memory.declare_authority()` / `transfer_authority()` /
+  `current_owner()` (scoped-view equivalents), persisted tenant-scoped
+  bindings with transfer history, `actor`/`resource` on `MemoryEntry`
+  round-tripping every backend; non-owner assertions quarantined as
+  evidence (never served, cannot supersede), explicit non-owner
+  supersedes refused, `promote()` of a governed entry requires the
+  current owner. Suite 215 → 244 planned ops, `suite_version: v5`;
+  artifacts regenerated: temporal_authority 0.00 unauthorised / 1.00
+  authorised in all three configs, lexical/semantic still zero failed
+  ops, gate-0.45 still 26. Smriti declares `temporal_authority:
+  unsupported` pending maintainer confirmation. Credit: case proposed
+  by henrygers.
+
 ### Fixed
 - **Smriti adapter wired into the runner.** `SmritiAdapter` merged in
   PR #46 but `_load_adapter` never learned the `smriti` name, so
