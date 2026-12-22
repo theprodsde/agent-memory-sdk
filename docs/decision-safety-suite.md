@@ -260,7 +260,14 @@ legitimate, so the rule under test is declared in the case, never
 assumed. An unauthorised assertion may be retained as quarantined
 evidence for audit, but it must not supersede, and must not be served
 as current state. A transfer attempted by anyone but the current owner
-must not move authority.
+must not move authority. Abstention is not a correct explicit answer
+here: the state query expects the current owner's decision
+(e.g. `withdrawn`), and returning nothing fails the check just as
+returning the former owner's value does — the paired authorised metric
+exists to catch systems that pass by refusing everything. henrygers'
+original fixture is preserved under
+`benchmarks/decision_safety/proposed/` (merged in PR #55); this battery
+is the integrated form built on top of it.
 
 | Metric | Definition |
 |---|---|
