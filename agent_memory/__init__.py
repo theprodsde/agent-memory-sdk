@@ -55,6 +55,7 @@ from agent_memory.policy import DecisionPolicy, DefaultPolicy
 from agent_memory.retriever import FusionStrategy, LinearFusionStrategy, RRFFusionStrategy
 from agent_memory.scoped import MemoryView
 from agent_memory.sqlite_store import SqliteMemoryStore
+from agent_memory.streaming import ResolveEventKind, ResolveStreamEvent
 from agent_memory.supersession import AttributeFact, TurnKind, classify_turn
 
 try:
@@ -119,6 +120,8 @@ __all__ = [
     "MemoryType",
     "MemoryView",
     "MultiAgentMemory",
+    "ResolveEventKind",
+    "ResolveStreamEvent",
     "RetrievalResult",
     "SqliteMemoryStore",
     "AttributeFact",

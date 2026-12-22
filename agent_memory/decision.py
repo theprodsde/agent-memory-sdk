@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from datetime import datetime
 
 from agent_memory.exceptions import DecisionError
@@ -17,6 +17,7 @@ from agent_memory.models import (
 )
 from agent_memory.policy import DecisionPolicy, DefaultPolicy
 from agent_memory.retriever import MemoryRetriever
+from agent_memory.streaming import ResolveStreamEvent
 
 log = get_logger(__name__)
 
@@ -109,13 +110,77 @@ class DecisionEngine:
         as_of: datetime | None = None,
     ) -> MemoryDecision:
         t0 = time.perf_counter()
+        results = self._retrieve(
+            query, top_k=top_k, scopes=scopes, where=where, as_of=as_of
+        )
+        return self._decide_from_results(
+            query, results, mode=mode, enable_verify=enable_verify, started=t0
+        )
+
+    def decide_stream(
+        self,
+        query: str,
+        *,
+        mode: str = "auto",
+        top_k: int = 3,
+        scopes: list[MemoryScope] | None = None,
+        enable_verify: bool = True,
+        where: Callable[[MemoryEntry], bool] | None = None,
+        as_of: datetime | None = None,
+    ) -> Iterator[ResolveStreamEvent]:
+        """Yield stage events for one resolve; final decision last (#27).
+
+        One provisional ``candidates`` event after retrieval, then one
+        ``decision`` event carrying exactly what :meth:`decide` returns
+        for the same input — both run the same stage functions, so
+        abstention, entity binding, and provenance rules cannot drift
+        between the streaming and non-streaming paths. Entity binding
+        runs before the candidates event: an entity-mismatched memory
+        never surfaces, not even provisionally. Breaking out after the
+        candidates event never computes the decision, so no access is
+        recorded. Retrieval failure raises :class:`DecisionError` from
+        the first ``next()``, before any event.
+        """
+        t0 = time.perf_counter()
+        results = self._retrieve(
+            query, top_k=top_k, scopes=scopes, where=where, as_of=as_of
+        )
+        bound, _entities = _entity_bound(query, results)
+        log.debug(
+            "decide_stream  candidates=%d  query=%r", len(bound), query
+        )
+        yield ResolveStreamEvent.candidates_event(bound)
+        decision = self._decide_from_results(
+            query, results, mode=mode, enable_verify=enable_verify, started=t0
+        )
+        yield ResolveStreamEvent.decision_event(decision)
+
+    def _retrieve(
+        self,
+        query: str,
+        *,
+        top_k: int,
+        scopes: list[MemoryScope] | None,
+        where: Callable[[MemoryEntry], bool] | None,
+        as_of: datetime | None,
+    ) -> list[RetrievalResult]:
         try:
-            results = self._retriever.retrieve(
+            return self._retriever.retrieve(
                 query, top_k=top_k, scopes=scopes, where=where, as_of=as_of
             )
         except Exception as exc:
             raise DecisionError(f"Retrieval failed during decide: {exc}") from exc
 
+    def _decide_from_results(
+        self,
+        query: str,
+        results: list[RetrievalResult],
+        *,
+        mode: str,
+        enable_verify: bool,
+        started: float,
+    ) -> MemoryDecision:
+        t0 = started
         if not results:
             log.debug("decide  NONE  query=%r  reason='no memories'", query)
             return MemoryDecision(

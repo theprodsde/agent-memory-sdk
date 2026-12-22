@@ -40,12 +40,13 @@ from __future__ import annotations
 
 import asyncio
 import builtins
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable, Iterator
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from agent_memory.logging_config import get_logger
 from agent_memory.models import MemoryDecision, MemoryEntry
+from agent_memory.streaming import ResolveStreamEvent, aiter_resolve_events
 
 if TYPE_CHECKING:
     from agent_memory.manager import Memory
@@ -186,6 +187,24 @@ class MemoryView:
     async def aresolve(self, query: str, **kwargs: Any) -> MemoryDecision:
         """Async version of resolve()."""
         return await asyncio.to_thread(self.resolve, query, **kwargs)
+
+    def stream_resolve(
+        self, query: str, **kwargs: Any
+    ) -> Iterator[ResolveStreamEvent]:
+        """Streaming resolve against only what this view can see (#27).
+
+        Same isolation contract as :meth:`resolve`: the visibility filter
+        is ANDed with any caller ``where`` and applied before scoring, so
+        provisional candidates cannot leak another tenant's memories.
+        """
+        kwargs["where"] = self._where(kwargs.get("where"))
+        yield from self.memory.stream_resolve(query, **kwargs)
+
+    def astream_resolve(
+        self, query: str, **kwargs: Any
+    ) -> AsyncIterator[ResolveStreamEvent]:
+        """Async version of stream_resolve(); retrieval runs off-loop."""
+        return aiter_resolve_events(lambda: self.stream_resolve(query, **kwargs))
 
     def list(
         self, limit: int = 100, offset: int = 0, **kwargs: Any

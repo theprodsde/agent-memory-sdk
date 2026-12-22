@@ -4,6 +4,7 @@
 - [Architecture](architecture.md)
 - [Memory Model](memory-model.md)
 - [Policies](policies.md)
+- [Streaming Resolve](streaming-resolve.md)
 - [Benchmarks](benchmarks.md)
 - [Examples](examples.md)
 - [FAQ](faq.md)

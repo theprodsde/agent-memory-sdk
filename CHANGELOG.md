@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Streaming resolve (#27).** `Memory.stream_resolve()` /
+  `astream_resolve()` (plus scoped-view and multi-agent equivalents)
+  yield one provisional `candidates` event when retrieval finishes, then
+  one final `decision` event carrying exactly the decision `resolve()`
+  returns — both paths run the same retrieve → entity-binding → policy
+  stages, so abstention, entity-binding, and provenance-quarantine
+  rules cannot drift. Provisional candidates have passed eligibility
+  and entity binding (entity-mismatched memories never surface, even
+  provisionally) but are not endorsed: the final decision may still
+  abstain. Breaking out after the candidates event records no access.
+  Design and flagged decisions: `docs/streaming-resolve.md`.
 - **LongMemEval RSS telemetry tests + Windows/macOS smoke prep (#42, #43).**
   Unit tests pin Darwin `ru_maxrss` bytes vs Linux KiB conversion and
   exercise the Windows `GetProcessMemoryInfo` path with a mocked Win32 API

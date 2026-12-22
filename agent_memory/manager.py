@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import builtins
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable, Iterator
 from datetime import datetime
 from pathlib import Path
 
@@ -30,6 +30,7 @@ from agent_memory.retriever import MemoryRetriever
 from agent_memory.scoped import MemoryView
 from agent_memory.sqlite_store import SqliteMemoryStore
 from agent_memory.store import ChromaDBStore, MemoryStore
+from agent_memory.streaming import ResolveStreamEvent, aiter_resolve_events
 from agent_memory.supersession import (
     NON_ASSERTING_KINDS,
     AttributeFact,
@@ -713,6 +714,65 @@ class Memory:
             scope=scope,
             enable_verify=enable_verify,
             as_of=as_of,
+        )
+
+    def stream_resolve(
+        self,
+        query: str,
+        *,
+        mode: str = "auto",
+        top_k: int = 3,
+        scope: list[MemoryScope | str] | None = None,
+        enable_verify: bool = True,
+        where: Callable[[MemoryEntry], bool] | None = None,
+        as_of: datetime | None = None,
+    ) -> Iterator[ResolveStreamEvent]:
+        """Stream one resolve as stage events, final decision last (#27).
+
+        Yields one provisional ``candidates`` event when retrieval
+        finishes, then one ``decision`` event whose decision is identical
+        to :meth:`resolve` on the same input. Provisional candidates have
+        passed eligibility and entity binding but are **not endorsed** —
+        the final decision may still abstain, so do not inject them into
+        a prompt. Nothing runs until the iterator is advanced, and
+        breaking out after the candidates event records no access. See
+        ``docs/streaming-resolve.md``.
+        """
+        scopes = None
+        if scope:
+            scopes = [MemoryScope(s) if isinstance(s, str) else s for s in scope]
+        yield from self.decision_engine.decide_stream(
+            query,
+            mode=mode,
+            top_k=top_k,
+            scopes=scopes,
+            enable_verify=enable_verify,
+            where=where,
+            as_of=as_of,
+        )
+
+    def astream_resolve(
+        self,
+        query: str,
+        *,
+        mode: str = "auto",
+        top_k: int = 3,
+        scope: list[MemoryScope | str] | None = None,
+        enable_verify: bool = True,
+        where: Callable[[MemoryEntry], bool] | None = None,
+        as_of: datetime | None = None,
+    ) -> AsyncIterator[ResolveStreamEvent]:
+        """Async version of stream_resolve(); retrieval runs off-loop."""
+        return aiter_resolve_events(
+            lambda: self.stream_resolve(
+                query,
+                mode=mode,
+                top_k=top_k,
+                scope=scope,
+                enable_verify=enable_verify,
+                where=where,
+                as_of=as_of,
+            )
         )
 
     def list(
