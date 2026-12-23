@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Qdrant backend (#18).** `QdrantMemoryStore` (`backend="qdrant"`, extra
+  `[qdrant]`) with native HNSW cosine search, payload-indexed
+  scope/type/archived filters, full validity-interval/supersession and
+  provenance round-trip, and Python-side BM25 keyword search (Chroma/Redis
+  parity). Construction fails loudly on a missing client library, missing
+  embedder, or an existing collection whose dimension/distance disagrees —
+  never a silent fallback or recreate. Design: `docs/qdrant-backend.md`.
 - **JWT/OIDC authentication for the REST API (#24).**
   `create_app(oidc=OidcConfig(issuer=..., audience=...))` accepts
   `Authorization: Bearer <JWT>` verified against the provider's JWKS

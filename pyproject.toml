@@ -66,6 +66,9 @@ postgres = [
 pgvector = [
     "pgvector>=0.2.0",
 ]
+qdrant = [
+    "qdrant-client>=1.9.0",
+]
 api = [
     "fastapi>=0.110.0",
     "uvicorn[standard]>=0.29.0",
@@ -154,6 +157,7 @@ module = [
     "fakeredis.*",
     "psycopg2.*",
     "pgvector.*",
+    "qdrant_client.*",
     "fastapi.*",
     "uvicorn.*",
     "httpx.*",
