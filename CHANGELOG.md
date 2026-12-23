@@ -8,6 +8,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **JWT/OIDC authentication for the REST API (#24).**
+  `create_app(oidc=OidcConfig(issuer=..., audience=...))` accepts
+  `Authorization: Bearer <JWT>` verified against the provider's JWKS
+  (OIDC discovery or explicit `jwks_url`): algorithm allowlist
+  (default RS256/ES256, `none` never accepted, key-type confusion
+  rejected), exact issuer/audience, required `exp`, `nbf`/`iat`,
+  bounded leeway, cached JWKS with rate-limited kid-miss refresh and
+  bounded stale-serving during IdP outages — fail closed throughout,
+  one generic `401`. Implemented with the standard library only: no
+  new runtime dependency (`cryptography` joins the dev extra so tests
+  mint real tokens). OIDC alone satisfies the auth requirement; with a
+  root `api_key` either credential works. `oidc.tenant_claim` maps a
+  token to its `/tenants/{id}/...` routes (additive to per-tenant
+  keys; tenant-scoped tokens never grant root access; JWT-only tenants
+  still fail closed). Env config via `AGENT_MEMORY_OIDC_*`. Design and
+  flagged decisions: `docs/jwt-oidc-auth.md`.
 - **Multi-tenant hosted mode (#25).** `TenantRegistry` gives each tenant
   its own `Memory` instance/store (default collection `tenant_{id}`,
   per-tenant backend kwargs or a prebuilt `Memory`), its own API key,

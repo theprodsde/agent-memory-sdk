@@ -1,5 +1,6 @@
 """Persistent agentic memory with semantic retrieval and restore/replay/verify decisions."""
 
+from agent_memory.api.auth import AuthError, JwtVerifier, OidcConfig
 from agent_memory.authority import CURRENT_OWNER_ONLY, AuthorityBinding
 from agent_memory.benchmark import BenchmarkResult, format_benchmark_report, run_benchmark
 from agent_memory.benchmarks.harness import (
@@ -128,6 +129,9 @@ __all__ = [
     "SqliteMemoryStore",
     "Tenant",
     "TenantRegistry",
+    "AuthError",
+    "JwtVerifier",
+    "OidcConfig",
     "AttributeFact",
     "AuthorityBinding",
     "CURRENT_OWNER_ONLY",

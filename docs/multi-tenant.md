@@ -95,8 +95,10 @@ Writing the cross-tenant tests surfaced two fail-open holes in
   Put a shared limiter (gateway/Redis) in front for hard quotas.
 - **No default rate limit.** A tenant without `rate_limit_per_minute`
   (and no registry default) is unlimited — set one for hosted use.
-- **Keys are bearer secrets, not identities.** No per-user auth, scopes,
-  rotation, or audit log yet; terminate TLS in front of the API.
+- **Keys are bearer secrets, not identities.** For per-user identity use
+  JWT/OIDC auth (#24, `docs/jwt-oidc-auth.md`): `oidc.tenant_claim` maps
+  a verified token to its tenant's routes. Still no scopes/roles or
+  audit log; terminate TLS in front of the API.
 - **Registration is programmatic.** No admin API or env-var tenant
   config; tenants are declared in code at startup (fail-fast on bad
   config) and adding one means redeploying/restarting.

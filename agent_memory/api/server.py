@@ -14,6 +14,7 @@ from agent_memory.logging_config import get_logger
 from agent_memory.models import MemoryAction
 
 if TYPE_CHECKING:
+    from agent_memory.api.auth import OidcConfig
     from agent_memory.tenancy import Tenant, TenantRegistry
 
 log = get_logger(__name__)
@@ -66,6 +67,7 @@ def create_app(
     api_key: str | None = None,
     allow_unauthenticated: bool = False,
     tenants: TenantRegistry | None = None,
+    oidc: OidcConfig | None = None,
     **memory_kwargs: Any,
 ) -> Any:
     """Create and return a FastAPI application backed by a Memory instance.
@@ -80,6 +82,15 @@ def create_app(
     root ``api_key``, only tenant routes exist — no root surface. With
     both, the surfaces coexist with independent keys: the root key grants
     no tenant access and vice versa. See ``docs/multi-tenant.md``.
+
+    JWT/OIDC auth (#24): pass an
+    :class:`~agent_memory.api.auth.OidcConfig` as ``oidc`` to accept
+    ``Authorization: Bearer <JWT>`` verified against the provider's JWKS.
+    OIDC alone is sufficient authentication; with both ``api_key`` and
+    ``oidc`` either credential is accepted on root routes. With
+    ``oidc.tenant_claim`` set, a token whose claim equals the path tenant
+    authenticates that tenant's routes and is scoped away from root
+    routes. See ``docs/jwt-oidc-auth.md``.
 
     Requires: ``pip install agent-memory-sdk[api]``
     """
@@ -99,13 +110,33 @@ def create_app(
     )
     if resolved_api_key is not None and not resolved_api_key.strip():
         raise ValueError("api_key must not be empty")
-    if resolved_api_key is None and not allow_unauthenticated and tenants is None:
+    if oidc is not None and allow_unauthenticated:
+        raise ValueError(
+            "allow_unauthenticated=True conflicts with oidc: configuring "
+            "OIDC means authentication is required. Drop one of them."
+        )
+    if (
+        resolved_api_key is None
+        and oidc is None
+        and not allow_unauthenticated
+        and tenants is None
+    ):
         raise ValueError(
             "REST API authentication is required. Pass api_key, set "
-            "AGENT_MEMORY_API_KEY, or explicitly set allow_unauthenticated=True "
-            "for a trusted local development environment."
+            "AGENT_MEMORY_API_KEY, pass oidc=OidcConfig(...), or explicitly "
+            "set allow_unauthenticated=True for a trusted local development "
+            "environment."
         )
+    verifier = None
+    if oidc is not None:
+        from agent_memory.api.auth import JwtVerifier
+
+        verifier = JwtVerifier(oidc)
     # Tenant-only hosting must not leave a root surface behind a dummy key.
+    # OIDC alone does not enable root routes when tenants are configured
+    # and no root credential exists: tenant-scoped tokens must not conjure
+    # a root surface. Root JWT access needs a root api_key alongside, or
+    # single-tenant mode (tenants=None).
     root_enabled = (
         resolved_api_key is not None or allow_unauthenticated or tenants is None
     )
@@ -146,24 +177,59 @@ def create_app(
             supplied = authorization[7:].strip()
         return str(supplied)
 
-    if resolved_api_key is not None:
+    def _bearer_token(request: Request) -> str:
+        authorization = request.headers.get("authorization", "")
+        if authorization.lower().startswith("bearer "):
+            return str(authorization[7:].strip())
+        return ""
+
+    def _verified_claims(request: Request) -> dict[str, Any] | None:
+        """Verified JWT claims from the Bearer header, or None.
+
+        Failure reasons are logged server-side only; callers return one
+        generic 401 so clients get no oracle for which check failed.
+        """
+        if verifier is None:
+            return None
+        token = _bearer_token(request)
+        if not token:
+            return None
+        from agent_memory.api.auth import AuthError
+
+        try:
+            return verifier.verify(token)
+        except AuthError as exc:
+            log.warning("jwt auth rejected  reason=%s", exc)
+            return None
+
+    # Root middleware only when a root surface exists; tenant-only apps
+    # authenticate in the tenant handler and root paths stay 404.
+    if root_enabled and (resolved_api_key is not None or verifier is not None):
 
         @app.middleware("http")
-        async def require_api_key(request: Request, call_next: Any) -> Any:
-            # Tenant routes authenticate against the tenant's own key in
-            # the handler; the root key must not grant tenant access.
+        async def require_auth(request: Request, call_next: Any) -> Any:
+            # Tenant routes authenticate in the handler (tenant key or
+            # tenant-claim JWT); root credentials grant no tenant access.
             if tenants is not None and request.url.path.startswith("/tenants/"):
                 return await call_next(request)
-            supplied = _supplied_key(request)
-            if not hmac.compare_digest(
-                supplied.encode("utf-8"), resolved_api_key.encode("utf-8")
+            if resolved_api_key is not None and hmac.compare_digest(
+                _supplied_key(request).encode("utf-8"),
+                resolved_api_key.encode("utf-8"),
             ):
-                return JSONResponse(
-                    status_code=401,
-                    content={"detail": "Invalid or missing API key"},
-                    headers={"WWW-Authenticate": "Bearer"},
-                )
-            return await call_next(request)
+                return await call_next(request)
+            claims = _verified_claims(request)
+            if claims is not None:
+                # A tenant-scoped token never grants root access.
+                tenant_claim = oidc.tenant_claim if oidc is not None else None
+                if tenant_claim is None or tenant_claim not in claims:
+                    request.state.auth_claims = claims
+                    return await call_next(request)
+                log.warning("tenant-scoped jwt rejected on root route")
+            return JSONResponse(
+                status_code=401,
+                content={"detail": "Invalid or missing credentials"},
+                headers={"WWW-Authenticate": "Bearer"},
+            )
 
     def _mem() -> Memory:
         mem: Memory | None = _state.get("memory")  # type: ignore[assignment]
@@ -302,14 +368,26 @@ def create_app(
             tenant = registry.get(tenant_id)
             if tenant is None:
                 raise HTTPException(status_code=404, detail="Tenant not found")
-            if tenant.api_key is not None and not hmac.compare_digest(
+            key_ok = tenant.api_key is not None and hmac.compare_digest(
                 _supplied_key(request).encode("utf-8"),
                 tenant.api_key.encode("utf-8"),
-            ):
+            )
+            jwt_ok = False
+            if not key_ok and oidc is not None and oidc.tenant_claim:
+                claims = _verified_claims(request)
+                if claims is not None and claims.get(oidc.tenant_claim) == tenant_id:
+                    jwt_ok = True
+                    request.state.auth_claims = claims
+            # Fail closed: a tenant without an API key is only open in
+            # explicit local mode (no key AND no OIDC configured). With
+            # OIDC configured, JWT-only tenants still require a matching
+            # tenant-claim token.
+            auth_required = tenant.api_key is not None or oidc is not None
+            if auth_required and not (key_ok or jwt_ok):
                 log.warning("tenant auth rejected  tenant=%s", tenant_id)
                 raise HTTPException(
                     status_code=401,
-                    detail="Invalid or missing API key",
+                    detail="Invalid or missing credentials",
                     headers={"WWW-Authenticate": "Bearer"},
                 )
             allowed, retry_after = tenant.rate_limiter.allow()
@@ -433,6 +511,36 @@ def create_app(
     return app
 
 
+def _oidc_from_env() -> OidcConfig | None:
+    """Build OidcConfig from AGENT_MEMORY_OIDC_* env vars, or None.
+
+    Issuer and audience are required together: setting exactly one is a
+    startup error, never a silently half-configured auth setup.
+    """
+    issuer = os.environ.get("AGENT_MEMORY_OIDC_ISSUER")
+    audience = os.environ.get("AGENT_MEMORY_OIDC_AUDIENCE")
+    if not issuer and not audience:
+        return None
+    if not issuer or not audience:
+        raise ValueError(
+            "AGENT_MEMORY_OIDC_ISSUER and AGENT_MEMORY_OIDC_AUDIENCE must "
+            "be set together"
+        )
+    from agent_memory.api.auth import OidcConfig
+
+    algorithms_env = os.environ.get("AGENT_MEMORY_OIDC_ALGORITHMS", "")
+    algorithms = tuple(
+        part.strip() for part in algorithms_env.split(",") if part.strip()
+    ) or ("RS256", "ES256")
+    return OidcConfig(
+        issuer=issuer,
+        audience=audience,
+        jwks_url=os.environ.get("AGENT_MEMORY_OIDC_JWKS_URL") or None,
+        algorithms=algorithms,
+        tenant_claim=os.environ.get("AGENT_MEMORY_OIDC_TENANT_CLAIM") or None,
+    )
+
+
 def main() -> None:
     """Entry point: ``agent-memory-api``."""
     try:
@@ -449,6 +557,7 @@ def main() -> None:
         ),
         backend=os.environ.get("AGENT_MEMORY_BACKEND", "sqlite"),
         api_key=os.environ.get("AGENT_MEMORY_API_KEY"),
+        oidc=_oidc_from_env(),
     )
     uvicorn.run(
         app,
