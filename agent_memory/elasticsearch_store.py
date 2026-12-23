@@ -30,6 +30,9 @@ _FLAVORS = ("elasticsearch", "opensearch")
 
 
 class ElasticsearchMemoryStore(MemoryStore):
+    # Page size for list_all search_after paging (below max_result_window).
+    _LIST_PAGE_SIZE = 1000
+
     """Elasticsearch/OpenSearch-backed store with native kNN + full-text.
 
     Parameters
@@ -179,20 +182,26 @@ class ElasticsearchMemoryStore(MemoryStore):
     def _ensure_index(self) -> None:
         if self._client.indices.exists(index=self._index):
             mapping = self._client.indices.get_mapping(index=self._index)
-            # Response is {index: {"mappings": {"properties": {...}}}};
-            # tolerate the bare {"mappings": ...} shape too.
-            node = mapping.get(self._index, mapping)
-            embedding = (
-                node.get("mappings", {}).get("properties", {}).get("embedding", {})
-            )
-            existing_dim = embedding.get("dims", embedding.get("dimension"))
-            if existing_dim is not None and int(existing_dim) != self._vec_dim:
-                raise ValueError(
-                    f"Index {self._index!r} has embedding dimension {existing_dim}, "
-                    f"embedder produces dimension {self._vec_dim}. Use a different "
-                    "index_name or the original embedder; refusing to delete and "
-                    "recreate the index."
+            # Response is {concrete_index: {"mappings": {...}}}; when
+            # index_name is an alias the key is the concrete index name,
+            # not the alias, so check every concrete mapping returned.
+            # Tolerate the bare {"mappings": ...} shape too.
+            if "mappings" in mapping:
+                nodes = [mapping]
+            else:
+                nodes = list(mapping.values())
+            for node in nodes:
+                embedding = (
+                    node.get("mappings", {}).get("properties", {}).get("embedding", {})
                 )
+                existing_dim = embedding.get("dims", embedding.get("dimension"))
+                if existing_dim is not None and int(existing_dim) != self._vec_dim:
+                    raise ValueError(
+                        f"Index {self._index!r} has embedding dimension {existing_dim}, "
+                        f"embedder produces dimension {self._vec_dim}. Use a different "
+                        "index_name or the original embedder; refusing to delete and "
+                        "recreate the index."
+                    )
             return
         if self._flavor == "elasticsearch":
             self._client.indices.create(index=self._index, mappings=self._mapping())
@@ -311,23 +320,40 @@ class ElasticsearchMemoryStore(MemoryStore):
         query: dict[str, Any] = (
             {"bool": {"filter": clauses}} if clauses else {"match_all": {}}
         )
-        # Fetch up to the default max_result_window, filter expiry/
-        # supersession in Python (wall-clock dependent), sort and slice.
-        # Documented cap: 10,000 matching entries.
-        hits = self._search_raw(
-            query=query,
-            size=10_000,
-            sort=[{"updated_at": {"order": "desc"}}],
-        )
-        entries = [
-            entry
-            for hit in hits
-            if self._visible(
-                entry := self._document_to_entry(hit["_source"]),
-                include_expired=include_expired,
-                include_superseded=include_superseded,
-            )
-        ]
+        # Page with search_after (updated_at desc, id tiebreaker) so
+        # there is no 10,000-hit truncation: stats()/cleanup_expired()
+        # call list_all(limit=1_000_000) and must see every entry,
+        # including the least recently updated expired ones. Expiry/
+        # supersession filtering is Python-side (wall-clock dependent),
+        # so keep paging until offset+limit visible entries collected
+        # or the index is exhausted.
+        entries: list[MemoryEntry] = []
+        search_after: list[Any] | None = None
+        while len(entries) < offset + limit:
+            kwargs: dict[str, Any] = {
+                "query": query,
+                "size": self._LIST_PAGE_SIZE,
+                "sort": [
+                    {"updated_at": {"order": "desc"}},
+                    {"id": {"order": "desc"}},
+                ],
+            }
+            if search_after is not None:
+                kwargs["search_after"] = search_after
+            hits = self._search_raw(**kwargs)
+            if not hits:
+                break
+            for hit in hits:
+                entry = self._document_to_entry(hit["_source"])
+                if self._visible(
+                    entry,
+                    include_expired=include_expired,
+                    include_superseded=include_superseded,
+                ):
+                    entries.append(entry)
+            if len(hits) < self._LIST_PAGE_SIZE:
+                break
+            search_after = list(hits[-1]["sort"])
         entries.sort(key=lambda e: e.updated_at, reverse=True)
         return entries[offset : offset + limit]
 

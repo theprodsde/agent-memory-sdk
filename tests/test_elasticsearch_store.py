@@ -46,7 +46,7 @@ class FakeIndices:
         return {"acknowledged": True}
 
     def get_mapping(self, index: str) -> dict:
-        return {index: {"mappings": {"properties": {
+        return {self._client.mapping_index_name or index: {"mappings": {"properties": {
             "embedding": self._client.existing_embedding_mapping,
         }}}}
 
@@ -57,12 +57,14 @@ class FakeSearchClient:
         *,
         ping_ok: bool = True,
         existing_embedding_mapping: dict | None = None,
+        mapping_index_name: str | None = None,
     ) -> None:
         self.docs: dict[str, dict] = {}
         self.ping_ok = ping_ok
         self.index_exists = existing_embedding_mapping is not None
         self.existing_embedding_mapping = existing_embedding_mapping or {}
         self.created_with: dict | None = None
+        self.mapping_index_name = mapping_index_name
         self.indices = FakeIndices(self)
 
     def ping(self) -> bool:
@@ -92,6 +94,8 @@ class FakeSearchClient:
         query = kwargs.get("query", body.get("query"))
         knn = kwargs.get("knn", body.get("knn"))
         size = kwargs.get("size", body.get("size", 10))
+        sort = kwargs.get("sort", body.get("sort"))
+        search_after = kwargs.get("search_after", body.get("search_after"))
         hits = []
         for doc_id, doc in self.docs.items():
             if knn is not None:  # Elasticsearch top-level knn clause
@@ -119,7 +123,14 @@ class FakeSearchClient:
             else:
                 score = 1.0
             hits.append({"_id": doc_id, "_score": score, "_source": doc})
-        hits.sort(key=lambda h: h["_score"], reverse=True)
+        if sort:
+            hits.sort(key=lambda h: (h["_source"]["updated_at"], h["_id"]), reverse=True)
+            for h in hits:
+                h["sort"] = [h["_source"]["updated_at"], h["_id"]]
+            if search_after is not None:
+                hits = [h for h in hits if tuple(h["sort"]) < tuple(search_after)]
+        else:
+            hits.sort(key=lambda h: h["_score"], reverse=True)
         return {"hits": {"total": {"value": len(hits)}, "hits": hits[:size]}}
 
     @staticmethod
@@ -273,3 +284,36 @@ def test_manager_backend_wiring():
     memory.remember("the deploy key rotates monthly", "rotate it monthly")
     decision = memory.resolve("the deploy key rotates monthly")
     assert decision.memory is not None
+
+
+def test_dimension_mismatch_via_alias_fails_loudly():
+    # get_mapping(alias) is keyed by the concrete index name, not the alias.
+    client = FakeSearchClient(
+        existing_embedding_mapping={"type": "dense_vector", "dims": 384},
+        mapping_index_name="memories-000002",
+    )
+    with pytest.raises(ValueError, match="dimension"):
+        make_store("elasticsearch", client, index_name="memories")
+
+
+def test_list_all_pages_beyond_page_size_stats_and_cleanup(monkeypatch):
+    from agent_memory.elasticsearch_store import ElasticsearchMemoryStore
+    from agent_memory.models import MemoryEntry
+
+    monkeypatch.setattr(ElasticsearchMemoryStore, "_LIST_PAGE_SIZE", 2)
+    store = make_store()
+    past = datetime(2000, 1, 1, tzinfo=timezone.utc)
+    oldest = MemoryEntry(query="oldest expired", response="r", expires_at=past)
+    oldest.updated_at = past
+    store.store(oldest)
+    for i in range(4):
+        entry = MemoryEntry(query=f"topic {i}", response="r")
+        entry.updated_at = past + timedelta(days=i + 1)
+        store.store(entry)
+
+    assert len(store.list_all(limit=100, include_expired=True)) == 5
+    assert store.stats()["total"] == 5
+    result = store.cleanup_expired(delete=True)
+    assert result["deleted"] == 1
+    assert store.get(oldest.id) is None
+    assert store.stats()["total"] == 4

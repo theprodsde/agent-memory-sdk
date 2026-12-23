@@ -48,10 +48,12 @@ memory = Memory(backend="opensearch", hosts="https://localhost:9200",
 - **`refresh="wait_for"` by default** on writes, for read-your-writes
   parity with the other stores. Pass `refresh=None` for bulk throughput
   (near-real-time visibility instead).
-- **`list_all` fetches up to 10,000** matching documents (the default
-  `max_result_window`), filters and slices in Python. Beyond that,
-  paginate by scope/type or raise the index setting — the cap is a
-  documented limit, not silent truncation of search results.
+- **`list_all` pages with `search_after`** (`updated_at` desc, `id`
+  tiebreaker) until the requested window is filled or the index is
+  exhausted — no 10,000-hit truncation, so `stats()` and
+  `cleanup_expired()` see every entry. The dimension guard also
+  resolves aliases: `get_mapping` responses keyed by concrete index
+  name are checked, not just the configured name.
 
 ## Failure behaviour (no silent fallback)
 
