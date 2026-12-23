@@ -60,6 +60,11 @@ semantic = [
 redis = [
     "redis>=5.0.0",
 ]
+redis-vss = [
+    # Same client library; the server must provide RediSearch
+    # (Redis Stack / Redis 8+). Separate extra for a clear install story.
+    "redis>=5.0.0",
+]
 postgres = [
     "psycopg2-binary>=2.9.0",
 ]

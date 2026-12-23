@@ -152,7 +152,7 @@ def build_parser() -> argparse.ArgumentParser:
     def add_common_args(subparser: argparse.ArgumentParser) -> None:
         subparser.add_argument(
             "--backend",
-            choices=["sqlite", "chromadb", "redis", "postgres", "qdrant"],
+            choices=["sqlite", "chromadb", "redis", "redis-vss", "postgres", "qdrant"],
             default="sqlite",
             help="Storage backend (default: sqlite)",
         )
