@@ -49,6 +49,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   warning instead of staying silent, and `search()` passes
   `include_superseded` through its keyword fallback. Design:
   `docs/pgvector-hnsw.md`.
+- **Elasticsearch/OpenSearch backend (#21).** `ElasticsearchMemoryStore`
+  (`backend="elasticsearch"` / `backend="opensearch"`, extras
+  `[elasticsearch]` / `[opensearch]`) with native kNN vector search
+  (dense_vector / knn_vector HNSW) and native multi_match keyword search,
+  full validity-interval/supersession and provenance round-trip, and
+  scope/archived/type term filters. Construction fails loudly on a missing
+  embedder, unreachable cluster, or an existing index whose embedding
+  dimension disagrees. Design: `docs/elasticsearch-backend.md`.
 - **Multi-tenant hosted mode (#25).** `TenantRegistry` gives each tenant
   its own `Memory` instance/store (default collection `tenant_{id}`,
   per-tenant backend kwargs or a prebuilt `Memory`), its own API key,

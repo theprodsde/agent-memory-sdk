@@ -59,9 +59,9 @@ flowchart TD
 | `chromadb` | *(bundled)* | Vector embeddings + Python BM25 | Existing ChromaDB deployments |
 | `redis` | `[redis]` | Python BM25 (sorted-set index) | Sub-millisecond reads, shared state |
 | `redis-vss` | `[redis-vss]` + embedder | RediSearch HNSW KNN + Python BM25 | Redis Stack deployments needing native vector search |
-| `postgres` | `[postgres]` | tsvector FTS + optional pgvector | Production SQL databases |
 | `qdrant` | `[qdrant]` + embedder | Native HNSW cosine KNN + Python BM25 | Existing Qdrant deployments, large vector corpora |
 | `postgres` | `[postgres]` | tsvector FTS + optional pgvector HNSW KNN | Production SQL databases |
+| `elasticsearch` / `opensearch` | `[elasticsearch]` / `[opensearch]` + embedder | Native kNN + multi_match full-text | Existing ES/OpenSearch clusters, hybrid search at scale |
 
 Start Redis + Postgres locally:
 
