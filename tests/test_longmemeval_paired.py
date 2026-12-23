@@ -1,5 +1,6 @@
 """Regression coverage for paired LongMemEval comparisons."""
 
+import json
 import sys
 from pathlib import Path
 
@@ -85,3 +86,13 @@ def test_changed_labels_and_inconsistent_metrics_fail():
     b["any_hit@5"], b["coverage@5"] = False, 0
     with pytest.raises(ValueError, match="rank evidence disagrees"):
         compare_rows([a], [b])
+
+
+def test_same_questions_on_another_haystack_fail():
+    small, large = (
+        json.loads((BENCHMARK / name).read_text(encoding="utf-8"))["rows"]
+        for name in ("results_lexical_500q_final.json", "results_lexical_M_500q.json")
+    )
+    assert {r["question_id"] for r in small} == {r["question_id"] for r in large}
+    with pytest.raises(ValueError, match="different haystack size"):
+        compare_rows(small, large)

@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **LongMemEval paired comparison (#64).** `benchmarks/longmemeval/paired_compare.py`
+  lists the question IDs a run gained and lost against another at each k, and
+  refuses runs with different questions or haystacks. New rows from
+  `run_retrieval.py` also carry `evidence_session_ids` and `ranked_session_ids`
+  (one session ID per retrieved entry, in rank order); older result files still load.
 - **Redis VSS backend (#20).** `RedisVSSMemoryStore` (`backend="redis-vss"`,
   extra `[redis-vss]`) subclasses the Redis store and adds a RediSearch
   HNSW vector index (float32, cosine) with scope/archived TAG prefilters,
