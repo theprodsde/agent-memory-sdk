@@ -28,6 +28,7 @@ from agent_memory.provenance import (
 )
 from agent_memory.retriever import MemoryRetriever
 from agent_memory.scoped import MemoryView
+from agent_memory.sharded_sqlite_store import ShardedSqliteMemoryStore
 from agent_memory.sqlite_store import SqliteMemoryStore
 from agent_memory.store import ChromaDBStore, MemoryStore
 from agent_memory.streaming import ResolveStreamEvent, aiter_resolve_events
@@ -73,7 +74,7 @@ class Memory:
         replay_threshold: float = 0.85,
         restore_threshold: float = 0.70,
         verify_threshold: float = 0.80,
-        backend: str = "sqlite",  # "chromadb"|"sqlite"|"redis"|"redis-vss"|"postgres"|"qdrant"|"elasticsearch"|"opensearch"
+        backend: str = "sqlite",  # "sqlite"|"sqlite-sharded"|"chromadb"|"redis"|"redis-vss"|"postgres"|"qdrant"|"elasticsearch"|"opensearch"
         embedder: object | None = None,
         enable_embeddings: bool | str = "auto",
         store: MemoryStore | None = None,
@@ -86,6 +87,13 @@ class Memory:
             self.store: MemoryStore = store
         elif backend == "sqlite":
             self.store = SqliteMemoryStore(
+                persist_dir=persist_dir,
+                collection_name=collection_name,
+                embedder=embedder,  # type: ignore[arg-type]
+                enable_embeddings=enable_embeddings,
+            )
+        elif backend == "sqlite-sharded":
+            self.store = ShardedSqliteMemoryStore(
                 persist_dir=persist_dir,
                 collection_name=collection_name,
                 embedder=embedder,  # type: ignore[arg-type]
@@ -129,7 +137,7 @@ class Memory:
         else:
             raise ConfigurationError(
                 f"Unknown backend: {backend!r}. "
-                "Choices: 'sqlite', 'chromadb', 'redis', 'redis-vss', 'postgres', 'qdrant', 'elasticsearch', 'opensearch'"
+                "Choices: 'sqlite', 'sqlite-sharded', 'chromadb', 'redis', 'redis-vss', 'postgres', 'qdrant', 'elasticsearch', 'opensearch'"
             )
         log.info("Memory initialised  backend=%s", backend)
         import warnings as _warnings
