@@ -117,6 +117,33 @@ class DecisionEngine:
             query, results, mode=mode, enable_verify=enable_verify, started=t0
         )
 
+    async def adecide(
+        self,
+        query: str,
+        *,
+        mode: str = "auto",
+        top_k: int = 3,
+        scopes: list[MemoryScope] | None = None,
+        enable_verify: bool = True,
+        where: Callable[[MemoryEntry], bool] | None = None,
+        as_of: datetime | None = None,
+    ) -> MemoryDecision:
+        """Async decide(): BM25 + vector retrieval runs concurrently (#23).
+
+        The decision stage is CPU-light and runs inline; only retrieval
+        is awaited, via MemoryRetriever.aretrieve().
+        """
+        t0 = time.perf_counter()
+        try:
+            results = await self._retriever.aretrieve(
+                query, top_k=top_k, scopes=scopes, where=where, as_of=as_of
+            )
+        except Exception as exc:
+            raise DecisionError(f"Retrieval failed during decide: {exc}") from exc
+        return self._decide_from_results(
+            query, results, mode=mode, enable_verify=enable_verify, started=t0
+        )
+
     def decide_stream(
         self,
         query: str,

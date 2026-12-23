@@ -736,16 +736,24 @@ class Memory:
         top_k: int = 3,
         scope: list[MemoryScope | str] | None = None,
         enable_verify: bool = True,
+        where: Callable[[MemoryEntry], bool] | None = None,
         as_of: datetime | None = None,
     ) -> MemoryDecision:
-        """Async version of resolve()."""
-        return await asyncio.to_thread(
-            self.resolve,
+        """Async version of resolve().
+
+        Retrieval runs the BM25 and vector channels concurrently (#23)
+        instead of offloading the whole sequential pipeline to a thread.
+        """
+        scopes = None
+        if scope:
+            scopes = [MemoryScope(s) if isinstance(s, str) else s for s in scope]
+        return await self.decision_engine.adecide(
             query,
             mode=mode,
             top_k=top_k,
-            scope=scope,
+            scopes=scopes,
             enable_verify=enable_verify,
+            where=where,
             as_of=as_of,
         )
 
