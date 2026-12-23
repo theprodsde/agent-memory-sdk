@@ -65,6 +65,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   shard is quarantined on reads, and `migrate_from()` copies an existing
   store in idempotently. Design and caveats (cross-shard score
   calibration, no cross-shard transactions) in `docs/sqlite-sharding.md`.
+- **Async concurrent BM25 + vector retrieval (#23).**
+  `MemoryRetriever.aretrieve()` / `aretrieve_best()`,
+  `DecisionEngine.adecide()`, and `Memory.aresolve()` now run the keyword
+  and vector channels concurrently instead of serialising them (or
+  offloading the whole sequential pipeline to a thread). Sync and async
+  share one pipeline implementation, so results cannot drift; one failed
+  channel is quarantined with the survivor standing in for both, both
+  failing raises `RetrievalError`. The result cache is now lock-guarded
+  for concurrent callers. See `docs/async-retrieval.md`.
 - **Multi-tenant hosted mode (#25).** `TenantRegistry` gives each tenant
   its own `Memory` instance/store (default collection `tenant_{id}`,
   per-tenant backend kwargs or a prebuilt `Memory`), its own API key,

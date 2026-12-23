@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import asyncio
+import threading
 import time
 from abc import ABC, abstractmethod
-from collections.abc import Callable
+from collections.abc import Callable, Generator
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
@@ -144,26 +146,32 @@ class _LRUCache:
         self._cache: OrderedDict[str, tuple[float, Any]] = OrderedDict()
         self._maxsize = maxsize
         self._ttl = ttl_seconds
+        # Concurrent aretrieve() calls (and mixed sync/async use) share one
+        # cache; OrderedDict mutation is not atomic, so guard every access.
+        self._lock = threading.Lock()
 
     def get(self, key: str) -> Any | None:
-        if key not in self._cache:
-            return None
-        ts, value = self._cache[key]
-        if time.monotonic() - ts > self._ttl:
-            del self._cache[key]
-            return None
-        self._cache.move_to_end(key)
-        return value
+        with self._lock:
+            if key not in self._cache:
+                return None
+            ts, value = self._cache[key]
+            if time.monotonic() - ts > self._ttl:
+                del self._cache[key]
+                return None
+            self._cache.move_to_end(key)
+            return value
 
     def set(self, key: str, value: Any) -> None:
-        if key in self._cache:
-            self._cache.move_to_end(key)
-        self._cache[key] = (time.monotonic(), value)
-        if len(self._cache) > self._maxsize:
-            self._cache.popitem(last=False)
+        with self._lock:
+            if key in self._cache:
+                self._cache.move_to_end(key)
+            self._cache[key] = (time.monotonic(), value)
+            if len(self._cache) > self._maxsize:
+                self._cache.popitem(last=False)
 
     def invalidate(self) -> None:
-        self._cache.clear()
+        with self._lock:
+            self._cache.clear()
 
 
 class MemoryRetriever:
@@ -238,6 +246,199 @@ class MemoryRetriever:
         into a past read. Without *as_of*, only currently-valid entries
         are eligible — superseded history never competes as current state.
         """
+        steps = self._retrieve_steps(
+            query, top_k=top_k, scopes=scopes, diversify_key=diversify_key,
+            max_per_group=max_per_group, where=where, as_of=as_of,
+        )
+        try:
+            limit, include_history = next(steps)
+        except StopIteration as done:
+            return done.value  # type: ignore[no-any-return]
+        while True:
+            hits = self._search_sync(
+                query, limit, scopes=scopes, include_history=include_history
+            )
+            try:
+                limit, include_history = steps.send(hits)
+            except StopIteration as done:
+                return done.value  # type: ignore[no-any-return]
+
+    async def aretrieve(
+        self,
+        query: str,
+        top_k: int = 5,
+        *,
+        scopes: list[MemoryScope] | None = None,
+        diversify_key: str | None = None,
+        max_per_group: int = 2,
+        where: Callable[[MemoryEntry], bool] | None = None,
+        as_of: datetime | None = None,
+    ) -> list[RetrievalResult]:
+        """Async :meth:`retrieve` with concurrent BM25 + vector channels (#23).
+
+        Both store queries run at once (worker threads; backends are sync),
+        then the identical fusion/policy pipeline as the sync path runs.
+        One channel failing is quarantined — the survivor stands in for
+        both, as on a store without embeddings; both failing raises
+        :class:`RetrievalError`. Cancelling stops waiting but cannot kill
+        the worker threads; their results are discarded. See
+        ``docs/async-retrieval.md``.
+        """
+        steps = self._retrieve_steps(
+            query, top_k=top_k, scopes=scopes, diversify_key=diversify_key,
+            max_per_group=max_per_group, where=where, as_of=as_of,
+        )
+        try:
+            limit, include_history = next(steps)
+        except StopIteration as done:
+            return done.value  # type: ignore[no-any-return]
+        while True:
+            hits = await self._search_async(
+                query, limit, scopes=scopes, include_history=include_history
+            )
+            try:
+                limit, include_history = steps.send(hits)
+            except StopIteration as done:
+                return done.value  # type: ignore[no-any-return]
+
+    # ------------------------------------------------------------------
+    # Channel execution: sequential (sync) vs concurrent (async), one
+    # shared failure policy.
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _store_kwargs(include_history: bool) -> dict[str, Any]:
+        # A point-in-time read needs history rows the current-state path
+        # filters out (superseded, since-expired), so it asks the store
+        # for them and applies the interval filter in the pipeline.
+        # Eligibility is decided against the injected clock, so the store
+        # must not pre-filter by wall time first.
+        return (
+            {"include_superseded": True, "include_expired": True}
+            if include_history
+            else {}
+        )
+
+    def _search_sync(
+        self,
+        query: str,
+        limit: int,
+        *,
+        scopes: list[MemoryScope] | None,
+        include_history: bool,
+    ) -> tuple[HitList, HitList]:
+        kwargs = self._store_kwargs(include_history)
+        keyword: HitList | Exception
+        try:
+            keyword = self._store.keyword_search(
+                query, top_k=limit, scopes=scopes, **kwargs
+            )
+        except Exception as exc:
+            keyword = exc
+        if not self._has_semantic_search:
+            # Without embeddings, search() == keyword_search(); one channel.
+            return self._resolve_channels(query, keyword, None)
+        vector: HitList | Exception
+        try:
+            vector = self._store.search(query, top_k=limit, scopes=scopes, **kwargs)
+        except Exception as exc:
+            vector = exc
+        return self._resolve_channels(query, keyword, vector)
+
+    async def _search_async(
+        self,
+        query: str,
+        limit: int,
+        *,
+        scopes: list[MemoryScope] | None,
+        include_history: bool,
+    ) -> tuple[HitList, HitList]:
+        kwargs = self._store_kwargs(include_history)
+        if not self._has_semantic_search:
+            try:
+                keyword = await asyncio.to_thread(
+                    self._store.keyword_search,
+                    query, top_k=limit, scopes=scopes, **kwargs,
+                )
+            except Exception as exc:
+                return self._resolve_channels(query, exc, None)
+            return self._resolve_channels(query, keyword, None)
+        # The point of #23: BM25 and vector queries overlap instead of
+        # serialising. return_exceptions lets one channel's failure be
+        # quarantined without cancelling the other.
+        keyword_result, vector_result = await asyncio.gather(
+            asyncio.to_thread(
+                self._store.keyword_search,
+                query, top_k=limit, scopes=scopes, **kwargs,
+            ),
+            asyncio.to_thread(
+                self._store.search, query, top_k=limit, scopes=scopes, **kwargs
+            ),
+            return_exceptions=True,
+        )
+        return self._resolve_channels(query, keyword_result, vector_result)
+
+    @staticmethod
+    def _resolve_channels(
+        query: str,
+        keyword: HitList | BaseException,
+        vector: HitList | BaseException | None,
+    ) -> tuple[HitList, HitList]:
+        """Apply the channel failure policy shared by sync and async.
+
+        One failed channel is quarantined: the survivor stands in for
+        both lists (the same shape as a store without embeddings, where
+        both lists are the keyword list), so fusion/policy scoring
+        semantics are unchanged. Both failing raises RetrievalError.
+        """
+        if vector is None:
+            if isinstance(keyword, BaseException):
+                raise RetrievalError(
+                    f"Retrieval failed for query {query!r}: {keyword}", query=query
+                ) from keyword
+            return keyword, keyword
+        keyword_ok = not isinstance(keyword, BaseException)
+        vector_ok = not isinstance(vector, BaseException)
+        if keyword_ok and vector_ok:
+            return vector, keyword  # type: ignore[return-value]
+        if vector_ok:
+            log.warning(
+                "retrieve keyword channel failed, serving vector only "
+                "query=%r error=%s", query, keyword,
+            )
+            return vector, vector  # type: ignore[return-value]
+        if keyword_ok:
+            log.warning(
+                "retrieve vector channel failed, serving keyword only "
+                "query=%r error=%s", query, vector,
+            )
+            return keyword, keyword  # type: ignore[return-value]
+        cause = keyword if isinstance(keyword, BaseException) else None
+        raise RetrievalError(
+            f"Retrieval failed for query {query!r}: "
+            f"keyword: {keyword}; vector: {vector}",
+            query=query,
+        ) from cause
+
+    def _retrieve_steps(
+        self,
+        query: str,
+        top_k: int = 5,
+        *,
+        scopes: list[MemoryScope] | None = None,
+        diversify_key: str | None = None,
+        max_per_group: int = 2,
+        where: Callable[[MemoryEntry], bool] | None = None,
+        as_of: datetime | None = None,
+    ) -> Generator[tuple[int, bool], tuple[HitList, HitList], list[RetrievalResult]]:
+        """The retrieval pipeline, shared verbatim by sync and async.
+
+        Yields ``(fetch_limit, include_history)`` whenever it needs store
+        hits and receives ``(vector_hits, keyword_hits)`` back; returns
+        the final results. Keeping eligibility, escalation, fusion, and
+        policy scoring in exactly one place means aretrieve() cannot
+        drift from retrieve().
+        """
         if as_of is not None and as_of.tzinfo is None:
             as_of = as_of.replace(tzinfo=timezone.utc)
         cache_key = (
@@ -292,38 +493,9 @@ class MemoryRetriever:
                 )
                 return False
 
-        def search(limit: int) -> tuple[HitList, HitList]:
-            try:
-                # A point-in-time read needs history rows the current-state
-                # path filters out (superseded, since-expired), so it asks
-                # the store for them and applies the interval filter here.
-                # Eligibility is decided here against the injected clock,
-                # so the store must not pre-filter by wall time first.
-                store_kwargs: dict[str, Any] = (
-                    {"include_superseded": True, "include_expired": True}
-                    if as_of is not None or self._clock is not system_clock
-                    else {}
-                )
-                # Always run keyword search — fast, reliable baseline.
-                keyword = self._store.keyword_search(
-                    query, top_k=limit, scopes=scopes, **store_kwargs
-                )
-                if self._has_semantic_search:
-                    return (
-                        self._store.search(
-                            query, top_k=limit, scopes=scopes, **store_kwargs
-                        ),
-                        keyword,
-                    )
-                # Without embeddings, search() == keyword_search(); skip the duplicate.
-                return keyword, keyword
-            except Exception as exc:
-                raise RetrievalError(
-                    f"Retrieval failed for query {query!r}: {exc}", query=query
-                ) from exc
-
+        include_history = as_of is not None or self._clock is not system_clock
         t0 = time.perf_counter()
-        vector_hits, keyword_hits = search(fetch_k)
+        vector_hits, keyword_hits = yield (fetch_k, include_history)
 
         def eligible(entry: MemoryEntry) -> bool:
             return temporally_eligible(entry) and (where is None or where(entry))
@@ -350,7 +522,8 @@ class MemoryRetriever:
             log.debug(
                 "retrieve filter_escalate query=%r fetch_k=%d -> %d", query, fetch_k, deep_k
             )
-            vector_hits, keyword_hits = apply_filter(*search(deep_k))
+            deep_hits = yield (deep_k, include_history)
+            vector_hits, keyword_hits = apply_filter(*deep_hits)
 
         # Share a single timestamp across all policy score calls — saves
         # N datetime.now() syscalls and makes scoring consistent within a batch.
@@ -406,6 +579,19 @@ class MemoryRetriever:
         if where is None:
             self._cache.set(cache_key, results)
         return results
+
+    async def aretrieve_best(
+        self,
+        query: str,
+        *,
+        scopes: list[MemoryScope] | None = None,
+        where: Callable[[MemoryEntry], bool] | None = None,
+        as_of: datetime | None = None,
+    ) -> RetrievalResult | None:
+        results = await self.aretrieve(
+            query, top_k=1, scopes=scopes, where=where, as_of=as_of
+        )
+        return results[0] if results else None
 
     def retrieve_best(
         self,
