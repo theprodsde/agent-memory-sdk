@@ -57,6 +57,9 @@ def compare_rows(before: list[dict], after: list[dict], ks=(5, 10)) -> dict:
         for field in ("question_type", "n_evidence"):
             if field not in old or field not in new or old[field] != new[field]:
                 raise ValueError(f"changed or missing {field}: {qid}")
+        # The published _S and _M runs share every question ID but not the haystack.
+        if old.get("n_entries") != new.get("n_entries"):
+            raise ValueError(f"different haystack size: {qid}")
         if type(old["n_evidence"]) is not int or old["n_evidence"] < 0:
             raise ValueError(f"invalid evidence count: {qid}")
         if "evidence_session_ids" in old and "evidence_session_ids" in new:
