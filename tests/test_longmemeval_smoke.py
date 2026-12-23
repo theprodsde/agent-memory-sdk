@@ -58,6 +58,14 @@ def test_cli_smoke_artifact_has_latency_cpu_and_positive_rss(tmp_path: Path) -> 
     summary = artifact["summary"]
     assert summary["n_questions"] == 2
     assert len(artifact["rows"]) == 2
+    for row in artifact["rows"]:
+        evidence = set(row["evidence_session_ids"])
+        ranked = row["ranked_session_ids"]
+        assert len(evidence) == row["n_evidence"]
+        for k in (5, 10):
+            hits = evidence & set(ranked[:k])
+            assert row[f"any_hit@{k}"] == (bool(hits) if evidence else None)
+            assert row[f"coverage@{k}"] == (len(hits) / len(evidence) if evidence else None)
     assert summary["latency_ms"]["p50"] is not None
     execution = summary["execution"]
     assert execution["run_wall_seconds"] >= 0
