@@ -73,7 +73,7 @@ class Memory:
         replay_threshold: float = 0.85,
         restore_threshold: float = 0.70,
         verify_threshold: float = 0.80,
-        backend: str = "sqlite",  # "chromadb" | "sqlite" | "redis" | "redis-vss" | "postgres" | "qdrant"
+        backend: str = "sqlite",  # "chromadb"|"sqlite"|"redis"|"redis-vss"|"postgres"|"qdrant"|"elasticsearch"|"opensearch"
         embedder: object | None = None,
         enable_embeddings: bool | str = "auto",
         store: MemoryStore | None = None,
@@ -116,15 +116,20 @@ class Memory:
         elif backend == "qdrant":
             from agent_memory.qdrant_store import QdrantMemoryStore
 
-            # Memory(embedder=...) is the documented way to pass an embedder;
-            # forward it unless backend_kwargs already carries one.
             if embedder is not None:
                 backend_kwargs.setdefault("embedder", embedder)
             self.store = QdrantMemoryStore(**backend_kwargs)  # type: ignore[arg-type]
+        elif backend in ("elasticsearch", "opensearch"):
+            from agent_memory.elasticsearch_store import ElasticsearchMemoryStore
+
+            if embedder is not None:
+                backend_kwargs.setdefault("embedder", embedder)
+            backend_kwargs.setdefault("flavor", backend)
+            self.store = ElasticsearchMemoryStore(**backend_kwargs)  # type: ignore[arg-type]
         else:
             raise ConfigurationError(
                 f"Unknown backend: {backend!r}. "
-                "Choices: 'sqlite', 'chromadb', 'redis', 'redis-vss', 'postgres', 'qdrant'"
+                "Choices: 'sqlite', 'chromadb', 'redis', 'redis-vss', 'postgres', 'qdrant', 'elasticsearch', 'opensearch'"
             )
         log.info("Memory initialised  backend=%s", backend)
         import warnings as _warnings
