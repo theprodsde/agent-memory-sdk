@@ -73,7 +73,7 @@ class Memory:
         replay_threshold: float = 0.85,
         restore_threshold: float = 0.70,
         verify_threshold: float = 0.80,
-        backend: str = "sqlite",  # "chromadb" | "sqlite" | "redis" | "postgres"
+        backend: str = "sqlite",  # "chromadb" | "sqlite" | "redis" | "postgres" | "qdrant"
         embedder: object | None = None,
         enable_embeddings: bool | str = "auto",
         store: MemoryStore | None = None,
@@ -107,10 +107,18 @@ class Memory:
                 backend_kwargs.setdefault("embedder", embedder)
             backend_kwargs.setdefault("enable_embeddings", enable_embeddings)
             self.store = PostgresMemoryStore(**backend_kwargs)  # type: ignore[arg-type]
+        elif backend == "qdrant":
+            from agent_memory.qdrant_store import QdrantMemoryStore
+
+            # Memory(embedder=...) is the documented way to pass an embedder;
+            # forward it unless backend_kwargs already carries one.
+            if embedder is not None:
+                backend_kwargs.setdefault("embedder", embedder)
+            self.store = QdrantMemoryStore(**backend_kwargs)  # type: ignore[arg-type]
         else:
             raise ConfigurationError(
                 f"Unknown backend: {backend!r}. "
-                "Choices: 'sqlite', 'chromadb', 'redis', 'postgres'"
+                "Choices: 'sqlite', 'chromadb', 'redis', 'postgres', 'qdrant'"
             )
         log.info("Memory initialised  backend=%s", backend)
         import warnings as _warnings
