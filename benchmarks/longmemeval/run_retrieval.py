@@ -333,11 +333,11 @@ def run_question(q: dict, *, semantic: bool) -> dict:
             # SQLite files that are still open (Linux silently allows it).
             _close_store(memory)
 
-    retrieved_sids: list[str] = []
-    for r in results:
-        sid = (r.entry.metadata or {}).get("session_id")
-        if sid and sid not in retrieved_sids:
-            retrieved_sids.append(sid)
+    # Preserve every entry position, including repeated sessions and missing IDs.
+    # Deduplicating before slicing changes the meaning of top-k.
+    ranked_session_ids = [
+        (r.entry.metadata or {}).get("session_id") or None for r in results
+    ]
 
     row: dict = {
         "question_id": q["question_id"],
@@ -349,15 +349,12 @@ def run_question(q: dict, *, semantic: bool) -> dict:
         if isinstance(decision.action, MemoryAction)
         else str(decision.action),
         "n_evidence": len(evidence),
+        "evidence_session_ids": sorted(evidence),
+        "ranked_session_ids": ranked_session_ids,
     }
     for k in TOP_KS:
         # top-k *entries*, deduped to sessions
-        sids_at_k: list[str] = []
-        for r in results[:k]:
-            sid = (r.entry.metadata or {}).get("session_id")
-            if sid and sid not in sids_at_k:
-                sids_at_k.append(sid)
-        hits = evidence & set(sids_at_k)
+        hits = evidence & set(ranked_session_ids[:k])
         row[f"any_hit@{k}"] = bool(hits) if evidence else None
         row[f"coverage@{k}"] = (len(hits) / len(evidence)) if evidence else None
     return row
