@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 from typing import Any
 
 from agent_memory.models import MemoryEntry, MemoryScope, MemoryState, MemoryType
 from agent_memory.store import MemoryStore, query_coverage
+
+log = logging.getLogger(__name__)
 
 
 class PostgresMemoryStore(MemoryStore):
@@ -18,6 +21,8 @@ class PostgresMemoryStore(MemoryStore):
 
     The table uses a ``tsvector`` column for full-text keyword search and an
     optional ``embedding vector(N)`` column (via pgvector) for KNN lookup.
+    The vector index is HNSW by default (#19; ``vector_index="ivfflat"``
+    keeps the old index type). Design: docs/pgvector-hnsw.md.
     """
 
     def __init__(
@@ -27,7 +32,33 @@ class PostgresMemoryStore(MemoryStore):
         embedder: Any | None = None,
         enable_embeddings: bool | str = "auto",
         connection: Any | None = None,
+        vector_index: str = "hnsw",
+        hnsw_m: int = 16,
+        hnsw_ef_construction: int = 64,
+        hnsw_ef_search: int = 40,
+        ivfflat_lists: int = 10,
     ) -> None:
+        # Validate index configuration before touching the database: a bad
+        # value must fail loudly even if embeddings end up disabled.
+        if vector_index not in ("hnsw", "ivfflat"):
+            raise ValueError(
+                f"vector_index must be 'hnsw' or 'ivfflat', got {vector_index!r}"
+            )
+        if not 2 <= hnsw_m <= 100:
+            raise ValueError(f"hnsw_m must be in [2, 100], got {hnsw_m}")
+        if not 4 <= hnsw_ef_construction <= 1000:
+            raise ValueError(
+                f"hnsw_ef_construction must be in [4, 1000], got {hnsw_ef_construction}"
+            )
+        if not 1 <= hnsw_ef_search <= 1000:
+            raise ValueError(f"hnsw_ef_search must be in [1, 1000], got {hnsw_ef_search}")
+        if ivfflat_lists < 1:
+            raise ValueError(f"ivfflat_lists must be >= 1, got {ivfflat_lists}")
+        self._vector_index = vector_index
+        self._hnsw_m = hnsw_m
+        self._hnsw_ef_construction = hnsw_ef_construction
+        self._hnsw_ef_search = hnsw_ef_search
+        self._ivfflat_lists = ivfflat_lists
         try:
             import psycopg2
             import psycopg2.extras
@@ -133,6 +164,12 @@ class PostgresMemoryStore(MemoryStore):
                     "enable_embeddings=True requires pgvector. "
                     "Install with: pip install agent-memory-sdk[postgres,pgvector]"
                 ) from None
+            # "auto" may degrade to keyword-only, but never silently.
+            log.warning(
+                "pgvector is not installed; Postgres store is keyword-only. "
+                "Install with: pip install agent-memory-sdk[postgres,pgvector] "
+                "or pass enable_embeddings=False to silence this warning."
+            )
             return
 
         from agent_memory.embeddings import embedding_dimension, get_default_embedder
@@ -144,6 +181,11 @@ class PostgresMemoryStore(MemoryStore):
                     "enable_embeddings=True requires an embedding model. "
                     "Install with: pip install agent-memory-sdk[semantic]"
                 )
+            log.warning(
+                "No embedding model available; Postgres store is keyword-only. "
+                "Install with: pip install agent-memory-sdk[semantic], pass "
+                "embedder=, or pass enable_embeddings=False to silence this warning."
+            )
             return
 
         self._embedder = resolved
@@ -153,21 +195,79 @@ class PostgresMemoryStore(MemoryStore):
         try:
             with conn.cursor() as cur:
                 cur.execute("CREATE EXTENSION IF NOT EXISTS vector")
-                cur.execute(f"""
-                    ALTER TABLE {self._table}
-                    ADD COLUMN IF NOT EXISTS embedding vector({self._vec_dim})
-                """)
-                cur.execute(f"""
-                    CREATE INDEX IF NOT EXISTS idx_{self._table}_embedding
-                    ON {self._table} USING ivfflat (embedding vector_cosine_ops)
-                    WITH (lists = 10)
-                """)
+                self._ensure_embedding_column(cur)
+                self._ensure_vector_index(cur)
             conn.commit()
         finally:
             if self._should_close():
                 conn.close()
 
         self._vec_enabled = True
+
+    def _ensure_embedding_column(self, cur: Any) -> None:
+        """Add the embedding column, or verify an existing one's dimension.
+
+        ``ADD COLUMN IF NOT EXISTS`` alone would silently keep a column
+        created for a different embedder; every insert would then fail (or
+        worse, truncate) far from the cause. Fail loudly here instead.
+        """
+        cur.execute(
+            "SELECT format_type(atttypid, atttypmod) FROM pg_attribute "
+            "WHERE attrelid = %s::regclass AND attname = 'embedding' "
+            "AND NOT attisdropped",
+            (self._table,),
+        )
+        row = cur.fetchone()
+        if row is None:
+            cur.execute(
+                f"ALTER TABLE {self._table} "
+                f"ADD COLUMN embedding vector({self._vec_dim})"
+            )
+            return
+        match = re.fullmatch(r"vector\((\d+)\)", str(row[0]).strip())
+        existing_dim = int(match.group(1)) if match else None
+        if existing_dim != self._vec_dim:
+            raise ValueError(
+                f"Table {self._table!r} has embedding dimension {existing_dim!r}, "
+                f"embedder produces dimension {self._vec_dim}. Use a different "
+                "table_name or the original embedder; refusing to alter the "
+                "column and drop existing vectors."
+            )
+
+    def _ensure_vector_index(self, cur: Any) -> None:
+        """Create the configured vector index, migrating a stale one.
+
+        Tables created before #19 carry an IVFFlat index under the same
+        name; ``CREATE INDEX IF NOT EXISTS`` would keep it forever, so the
+        existing definition is inspected and a mismatched index is dropped
+        and recreated (logged — index rebuilds on large tables are slow,
+        and the operator should know one happened).
+        """
+        index_name = f"idx_{self._table}_embedding"
+        cur.execute(
+            "SELECT indexdef FROM pg_indexes WHERE indexname = %s", (index_name,)
+        )
+        row = cur.fetchone()
+        if row is not None:
+            if f"USING {self._vector_index}" in str(row[0]):
+                return
+            log.warning(
+                "Rebuilding vector index %s as %s (was: %s)",
+                index_name, self._vector_index, row[0],
+            )
+            cur.execute(f"DROP INDEX {index_name}")
+        if self._vector_index == "hnsw":
+            cur.execute(f"""
+                CREATE INDEX {index_name}
+                ON {self._table} USING hnsw (embedding vector_cosine_ops)
+                WITH (m = {self._hnsw_m}, ef_construction = {self._hnsw_ef_construction})
+            """)
+        else:
+            cur.execute(f"""
+                CREATE INDEX {index_name}
+                ON {self._table} USING ivfflat (embedding vector_cosine_ops)
+                WITH (lists = {self._ivfflat_lists})
+            """)
 
     @property
     def semantic_search_enabled(self) -> bool:
@@ -262,6 +362,11 @@ class PostgresMemoryStore(MemoryStore):
                 )
                 if self._vec_enabled and self._embedder is not None:
                     vector = self._embedder([f"{entry.query}\n{entry.content}"])[0]
+                    if len(vector) != self._vec_dim:
+                        raise ValueError(
+                            f"Embedder returned dimension {len(vector)}, "
+                            f"embedding column dimension is {self._vec_dim}"
+                        )
                     cur.execute(
                         f"UPDATE {self._table} SET embedding = %s WHERE id = %s",
                         (vector, entry.id),
@@ -359,6 +464,7 @@ class PostgresMemoryStore(MemoryStore):
             scopes=scopes,
             include_archived=include_archived,
             include_expired=include_expired,
+            include_superseded=include_superseded,
         )
 
     def keyword_search(
@@ -434,6 +540,11 @@ class PostgresMemoryStore(MemoryStore):
     ) -> list[tuple[MemoryEntry, float]]:
         assert self._embedder is not None
         query_vector = self._embedder([query])[0]
+        if len(query_vector) != self._vec_dim:
+            raise ValueError(
+                f"Embedder returned dimension {len(query_vector)}, "
+                f"embedding column dimension is {self._vec_dim}"
+            )
 
         where_clauses, params = self._build_filters(
             scopes=scopes,
@@ -448,6 +559,14 @@ class PostgresMemoryStore(MemoryStore):
         conn = self._connect()
         try:
             with conn.cursor(cursor_factory=self._extras.DictCursor) as cur:
+                if self._vector_index == "hnsw":
+                    # set_config(..., is_local=true) is the parameterisable
+                    # form of SET LOCAL; it scopes ef_search to this
+                    # transaction instead of leaking it to pooled sessions.
+                    cur.execute(
+                        "SELECT set_config('hnsw.ef_search', %s, true)",
+                        (str(self._hnsw_ef_search),),
+                    )
                 cur.execute(
                     f"""
                     SELECT *, 1 - (embedding <=> %s::vector) AS similarity

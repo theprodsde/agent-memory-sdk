@@ -100,6 +100,12 @@ class Memory:
         elif backend == "postgres":
             from agent_memory.postgres_store import PostgresMemoryStore
 
+            # Memory(embedder=..., enable_embeddings=...) are the documented
+            # knobs; forward them unless backend_kwargs already carries them
+            # (previously they were silently ignored for this backend).
+            if embedder is not None:
+                backend_kwargs.setdefault("embedder", embedder)
+            backend_kwargs.setdefault("enable_embeddings", enable_embeddings)
             self.store = PostgresMemoryStore(**backend_kwargs)  # type: ignore[arg-type]
         else:
             raise ConfigurationError(
