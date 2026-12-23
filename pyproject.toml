@@ -95,6 +95,10 @@ dev = [
     "fakeredis>=2.20.0",
     "fastapi>=0.110.0",
     "httpx>=0.27.0",
+    # Test-only: mint real RSA/EC keys and JWTs so the stdlib-only OIDC
+    # verifier (#24) is pinned against an independent implementation.
+    # Not a runtime dependency.
+    "cryptography>=42.0.0",
 ]
 
 [project.scripts]
