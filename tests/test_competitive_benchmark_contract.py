@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from urllib.parse import unquote
 
 from benchmarks.competitive.validate_result import validate_result
 
@@ -18,6 +19,48 @@ FIXTURE = (
 
 def _fixture() -> dict:
     return json.loads(FIXTURE.read_text())
+
+
+def test_every_schema_reference_resolves() -> None:
+    """Check all local JSON pointers, including those unused by the example."""
+    schema = json.loads((FIXTURE.parent.parent / "result.schema.json").read_text())
+    pending = [schema]
+    unresolved = set()
+    while pending:
+        node = pending.pop()
+        if isinstance(node, list):
+            pending.extend(node)
+            continue
+        if not isinstance(node, dict):
+            continue
+        pending.extend(node.values())
+        if "$ref" not in node:
+            continue
+
+        ref = node["$ref"]
+        # This schema is self-contained; resolving references needs no network.
+        assert isinstance(ref, str) and ref.startswith("#"), ref
+        pointer = unquote(ref[1:])
+        assert not pointer or pointer.startswith("/"), ref
+        target = schema
+        try:
+            for token in pointer.split("/")[1:]:
+                key = token.replace("~1", "/").replace("~0", "~")
+                if isinstance(target, list):
+                    if not key.isascii() or not key.isdecimal() or (
+                        len(key) > 1 and key.startswith("0")
+                    ):
+                        raise ValueError(key)
+                    target = target[int(key)]
+                else:
+                    target = target[key]
+        except (KeyError, IndexError, TypeError, ValueError):
+            unresolved.add(ref)
+        else:
+            if not isinstance(target, (dict, bool)):
+                unresolved.add(ref)
+
+    assert not unresolved, f"Unresolved schema references: {sorted(unresolved)}"
 
 
 def test_agent_memory_fixture_satisfies_contract() -> None:

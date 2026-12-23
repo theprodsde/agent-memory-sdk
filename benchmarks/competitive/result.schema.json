@@ -118,6 +118,8 @@
     }
   },
   "$defs": {
+    "stage_attribution": {"$ref": "#/properties/metrics/properties/stage_attribution"},
+    "quarantined": {"$ref": "#/properties/metrics/properties/quarantined"},
     "support": {"enum": ["supported", "partial", "unsupported"]},
     "rate": {"type": "number", "minimum": 0, "maximum": 1},
     "battery_status": {"enum": ["scored", "unsupported", "invalid", "not_tested"]},
