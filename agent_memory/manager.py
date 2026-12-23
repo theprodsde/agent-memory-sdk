@@ -73,8 +73,7 @@ class Memory:
         replay_threshold: float = 0.85,
         restore_threshold: float = 0.70,
         verify_threshold: float = 0.80,
-        backend: str = "sqlite",  # "chromadb" | "sqlite" | "redis" | "redis-vss" | "postgres"
-        backend: str = "sqlite",  # "chromadb" | "sqlite" | "redis" | "postgres" | "qdrant"
+        backend: str = "sqlite",  # "chromadb" | "sqlite" | "redis" | "redis-vss" | "postgres" | "qdrant"
         embedder: object | None = None,
         enable_embeddings: bool | str = "auto",
         store: MemoryStore | None = None,
@@ -125,8 +124,7 @@ class Memory:
         else:
             raise ConfigurationError(
                 f"Unknown backend: {backend!r}. "
-                "Choices: 'sqlite', 'chromadb', 'redis', 'redis-vss', 'postgres'"
-                "Choices: 'sqlite', 'chromadb', 'redis', 'postgres', 'qdrant'"
+                "Choices: 'sqlite', 'chromadb', 'redis', 'redis-vss', 'postgres', 'qdrant'"
             )
         log.info("Memory initialised  backend=%s", backend)
         import warnings as _warnings
