@@ -73,6 +73,7 @@ class Memory:
         replay_threshold: float = 0.85,
         restore_threshold: float = 0.70,
         verify_threshold: float = 0.80,
+        backend: str = "sqlite",  # "chromadb" | "sqlite" | "redis" | "redis-vss" | "postgres"
         backend: str = "sqlite",  # "chromadb" | "sqlite" | "redis" | "postgres" | "qdrant"
         embedder: object | None = None,
         enable_embeddings: bool | str = "auto",
@@ -97,6 +98,12 @@ class Memory:
             from agent_memory.redis_store import RedisMemoryStore
 
             self.store = RedisMemoryStore(**backend_kwargs)  # type: ignore[arg-type]
+        elif backend == "redis-vss":
+            from agent_memory.redis_vss_store import RedisVSSMemoryStore
+
+            if embedder is not None:
+                backend_kwargs.setdefault("embedder", embedder)
+            self.store = RedisVSSMemoryStore(**backend_kwargs)  # type: ignore[arg-type]
         elif backend == "postgres":
             from agent_memory.postgres_store import PostgresMemoryStore
 
@@ -118,6 +125,7 @@ class Memory:
         else:
             raise ConfigurationError(
                 f"Unknown backend: {backend!r}. "
+                "Choices: 'sqlite', 'chromadb', 'redis', 'redis-vss', 'postgres'"
                 "Choices: 'sqlite', 'chromadb', 'redis', 'postgres', 'qdrant'"
             )
         log.info("Memory initialised  backend=%s", backend)

@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Redis VSS backend (#20).** `RedisVSSMemoryStore` (`backend="redis-vss"`,
+  extra `[redis-vss]`) subclasses the Redis store and adds a RediSearch
+  HNSW vector index (float32, cosine) with scope/archived TAG prefilters,
+  so `search()` is a native KNN query instead of Python BM25 over every
+  entry. Missing RediSearch module, missing embedder, or an existing index
+  with a mismatched dimension all fail loudly at construction; search
+  failures raise `RetrievalError` — never a silent BM25 fallback. Design:
+  `docs/redis-vss-backend.md`.
 - **Qdrant backend (#18).** `QdrantMemoryStore` (`backend="qdrant"`, extra
   `[qdrant]`) with native HNSW cosine search, payload-indexed
   scope/type/archived filters, full validity-interval/supersession and
