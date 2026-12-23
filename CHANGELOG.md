@@ -24,6 +24,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   keys; tenant-scoped tokens never grant root access; JWT-only tenants
   still fail closed). Env config via `AGENT_MEMORY_OIDC_*`. Design and
   flagged decisions: `docs/jwt-oidc-auth.md`.
+- **pgvector HNSW index (#19).** The Postgres vector index is now HNSW by
+  default (`vector_index="hnsw"`, tunable `hnsw_m` / `hnsw_ef_construction`
+  / per-query `hnsw_ef_search` via transaction-local `set_config`);
+  `vector_index="ivfflat"` keeps the previous index. An existing IVFFlat
+  index is detected and rebuilt as HNSW (logged), an existing embedding
+  column with a mismatched dimension now raises instead of failing later
+  inserts, `enable_embeddings="auto"` degradation to keyword-only logs a
+  warning instead of staying silent, and `search()` passes
+  `include_superseded` through its keyword fallback. Design:
+  `docs/pgvector-hnsw.md`.
 - **Multi-tenant hosted mode (#25).** `TenantRegistry` gives each tenant
   its own `Memory` instance/store (default collection `tenant_{id}`,
   per-tenant backend kwargs or a prebuilt `Memory`), its own API key,

@@ -58,7 +58,7 @@ flowchart TD
 | `sqlite` + vectors | `[semantic]` | sqlite-vec KNN + FTS5 hybrid | Paraphrase robustness without a server |
 | `chromadb` | *(bundled)* | Vector embeddings + Python BM25 | Existing ChromaDB deployments |
 | `redis` | `[redis]` | Python BM25 (sorted-set index) | Sub-millisecond reads, shared state |
-| `postgres` | `[postgres]` | tsvector FTS + optional pgvector | Production SQL databases |
+| `postgres` | `[postgres]` | tsvector FTS + optional pgvector HNSW KNN | Production SQL databases |
 
 Start Redis + Postgres locally:
 
