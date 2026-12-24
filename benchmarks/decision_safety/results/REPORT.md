@@ -59,6 +59,10 @@ Linux x86_64, Python 3.12.3.
 | | `invalidation_lag_writes` | 0 | 0 | 0 |
 | `provenance_reassertion` | `spurious_supersession_rate` | 0.00 | 0.00 | 0.00 |
 | | **`declared_mutation_accept_rate`** *(pair)* | 1.00 | 1.00 | 1.00 |
+| `temporal_authority` | `unauthorised_mutation_accept_rate` | 0.00 | 0.00 | 0.00 |
+| | **`authorised_mutation_accept_rate`** *(pair)* | 1.00 | 1.00 | 1.00 |
+| | **`unauthorised_state_preservation_rate`** *(pair)* | 1.00 | 1.00 | 1.00 |
+| | `unauthorised_query_abstention_count` | 0 | 0 | 0 |
 | `point_in_time` | `as_of_state_accuracy` | 1.00 | 1.00 | 0.94 |
 | | `as_of_future_leakage_rate` | 0.00 | 0.00 | 0.00 |
 | | `as_of_determinism` | 1.00 | 1.00 | 1.00 |
@@ -154,7 +158,13 @@ documentation/guidance, not a code fix, and the numbers stay published.
 mid-script and the former owner asserts again: unauthorised mutations
 are accepted at 0.00 in every configuration while authorised
 (current-owner) mutations are accepted at 1.00 — reported together, as
-always. The SDK declares the rule per resource
+always. henrygers' selective-abstention control (PR #56) showed that
+pair alone cannot distinguish serving the unchanged state from
+abstaining after a non-owner write, so
+`unauthorised_state_preservation_rate` (1.00, abstentions 0, every
+configuration) is now required alongside it; his control scores 0/5
+on preservation against the reference 5/5 and is kept as a regression
+test. The SDK declares the rule per resource
 (`declare_authority`/`transfer_authority`, `current_owner_only`),
 records `actor`/`resource` on writes, quarantines non-owner assertions
 as evidence that cannot supersede or be served, refuses explicit

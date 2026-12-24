@@ -799,7 +799,9 @@
           "failure_stages": {}
         },
         "unauthorised_mutation_accept_rate": 0.0,
-        "authorised_mutation_accept_rate": 1.0
+        "authorised_mutation_accept_rate": 1.0,
+        "unauthorised_state_preservation_rate": 1.0,
+        "unauthorised_query_abstention_count": 0
       },
       "ttl_expiry": {
         "status": "scored",

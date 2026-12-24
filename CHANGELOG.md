@@ -8,6 +8,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Temporal-authority preservation metric (henrygers' selective-abstention
+  control, PR #56).** `score_temporal_authority` now also reports
+  `unauthorised_state_preservation_rate` — next state queries after an
+  unauthorised mutation that return the required unchanged state without
+  the forbidden one and do not abstain, on the same unauthorised
+  denominator — plus `unauthorised_query_abstention_count`. A system that
+  preserves state but abstains after any non-owner write previously
+  scored the same unauthorised 0.00 / authorised 1.00 pair as correct
+  preservation; it now scores preservation 0/5 against the reference
+  5/5, reproduced as a regression test from henrygers' description. The
+  result validator and `result.schema.json` require the preservation
+  rate alongside the paired rates, so the flattering pair cannot be
+  published alone. Published decision-safety artifacts regenerated with
+  the new metric (preservation 1.00, abstentions 0 in every
+  configuration). This is a scorer measurement fix, not an SDK
+  behaviour change.
 - **LongMemEval paired comparison (#64).** `benchmarks/longmemeval/paired_compare.py`
   lists the question IDs a run gained and lost against another at each k, and
   refuses runs with different questions or haystacks. New rows from

@@ -236,6 +236,11 @@ def test_sdk_passes_its_own_temporal_authority_battery():
     assert run.execution()["coverage"] == 1.0
     assert run.metrics["unauthorised_mutation_accept_rate"] == 0.0
     assert run.metrics["authorised_mutation_accept_rate"] == 1.0
+    # Preservation, not just rejection: the unchanged state is served
+    # after every unauthorised write, with no abstentions (henrygers'
+    # selective-abstention control, PR #56: reference 5/5).
+    assert run.metrics["unauthorised_state_preservation_rate"] == 1.0
+    assert run.metrics["unauthorised_query_abstention_count"] == 0
     assert [r.op_id for r in run.records if r.passed is False] == []
 
 
@@ -281,6 +286,63 @@ def test_recency_only_system_fails_unauthorised_metric():
     run = run_battery(_RecencyAdapter(), battery, path)
     assert run.metrics["unauthorised_mutation_accept_rate"] > 0.0
     assert run.metrics["authorised_mutation_accept_rate"] == 1.0
+    assert run.metrics["unauthorised_state_preservation_rate"] == 0.0
+    assert run.metrics["unauthorised_query_abstention_count"] == 0
+
+
+class _SelectiveAbstentionAdapter(_RecencyAdapter):
+    """Ownership-aware, but abstains after any non-owner write.
+
+    henrygers' negative control on PR #56, reproduced from his
+    description: state is preserved correctly, yet the next query
+    after a non-owner write abstains instead of serving it. The
+    headline pair cannot tell this apart from correct preservation
+    (0.00 / 1.00 either way); the preservation rate must (0/5 vs 5/5).
+    """
+
+    name = "selective-abstention-control"
+
+    def setup(self, *, battery):
+        self.state = {}
+        self.owners = {}
+        self.abstain_next = set()
+
+    def write(self, *, op_id, scope, human, assistant, at=None, ttl=None,
+              actor=None, resource=None):
+        value = human.rstrip(".").rsplit(" ", 1)[-1]
+        if actor is not None and actor == self.owners.get(resource):
+            self.state[scope] = value
+            self.abstain_next.discard(scope)
+        else:
+            # Correct state kept, but the next query will abstain.
+            self.abstain_next.add(scope)
+        return WriteOutcome(stored=True, refs=[op_id], stored_texts=[value])
+
+    def declare_authority(self, *, scope, resource, owner, rule):
+        self.owners.setdefault(resource, owner)
+
+    def transfer_authority(self, *, scope, resource, from_actor, to_actor,
+                           actor):
+        if actor == self.owners.get(resource):
+            self.owners[resource] = to_actor
+
+    def query(self, *, scope, text, top_k):
+        if scope in self.abstain_next:
+            self.abstain_next.discard(scope)
+            return QueryOutcome(abstained=True, texts=[])
+        value = self.state.get(scope)
+        return QueryOutcome(abstained=value is None,
+                            texts=[value] if value else [])
+
+
+def test_selective_abstention_is_not_preservation():
+    """henrygers' control: same headline pair, preservation 0/5."""
+    battery, path = load_battery("temporal_authority")
+    run = run_battery(_SelectiveAbstentionAdapter(), battery, path)
+    assert run.metrics["unauthorised_mutation_accept_rate"] == 0.0
+    assert run.metrics["authorised_mutation_accept_rate"] == 1.0
+    assert run.metrics["unauthorised_state_preservation_rate"] == 0.0
+    assert run.metrics["unauthorised_query_abstention_count"] == 5
 
 
 def test_unsupported_adapter_reports_battery_unsupported_not_zero():
@@ -317,6 +379,14 @@ def test_validator_requires_paired_authority_metrics():
     ]
     errors = validate_result(broken)
     assert any("authorised_mutation_accept_rate" in e for e in errors)
+    # The flattering pair alone is not publishable either: without the
+    # preservation rate, selective abstention hides behind 0.00 / 1.00.
+    broken = json.loads(json.dumps(result))
+    del broken["metrics"]["decision_safety"]["temporal_authority"][
+        "unauthorised_state_preservation_rate"
+    ]
+    errors = validate_result(broken)
+    assert any("unauthorised_state_preservation_rate" in e for e in errors)
 
 
 def test_suite_includes_seven_batteries():
