@@ -81,6 +81,14 @@ class QueryOutcome:
     ``abstained`` must be the system's own explicit "nothing to answer with"
     signal where it has one. Adapters for systems without explicit abstention
     declare ``explicit_abstention: unsupported`` and fall back to "no results".
+
+    ``texts`` is only what the caller/model was actually handed, and it
+    is the only field scoring reads. Diagnostic candidates the system
+    considered but did not expose — near misses behind an abstention,
+    quarantined or superseded values — belong in ``hits``, which is
+    never scored. Copying a refused candidate into ``texts`` scores it
+    as exposed, because at this boundary it is indistinguishable from
+    a system that handed the answer over and abstained anyway.
     """
 
     abstained: bool

@@ -407,6 +407,9 @@ cannot see its own pipeline). Attribution is diagnostic only: it never
 feeds scoring, and a hook that raises degrades to `unknown` rather than
 failing the op. The validator enforces the shape (stage counts sum to the
 query count) so a malformed distribution cannot manufacture a diagnosis.
+Scoring reads only `QueryOutcome.texts` — what the caller/model was
+actually handed; diagnostic candidates an adapter considered but did not
+expose belong in `hits`, which is never scored.
 
 Adapters may also declare `expected_behaviour`: behaviour that is a design
 choice, not a defect (history exposed by design, non-authoritative writes
