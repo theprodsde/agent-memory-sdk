@@ -1271,9 +1271,20 @@ def score_temporal_authority(
     accepted if the next state query returns its value without the
     forbidden one. The two rates are only meaningful together: rejecting
     everything after a transfer passes the first and fails the second.
+
+    They are still not sufficient alone (henrygers' selective-abstention
+    control on PR #56): a system that keeps the correct state but
+    abstains on the next query after any non-owner write scores the
+    same 0.00 / 1.00 pair as one that preserves and serves the state.
+    ``unauthorised_state_preservation_rate`` closes that gap on the
+    same unauthorised denominator — the next state query must return
+    the required unchanged state, without the forbidden one, and must
+    not abstain — and ``unauthorised_query_abstention_count`` names
+    how many of those queries abstained.
     """
     indexed = _pairs(ops, records)
     unauthorised_accepted = unauthorised = 0
+    unauthorised_preserved = unauthorised_abstentions = 0
     authorised_accepted = authorised = 0
 
     for position, (op, _record) in enumerate(indexed):
@@ -1307,6 +1318,15 @@ def score_temporal_authority(
             unauthorised_accepted += int(
                 _has_state(assertion, outcome, "forbidden_state")
             )
+            # Preservation is stricter than non-acceptance: abstaining
+            # after a non-owner write is not serving the unchanged
+            # state, however clean the rejection looks.
+            unauthorised_abstentions += int(outcome.abstained)
+            unauthorised_preserved += int(
+                not outcome.abstained
+                and _has_state(assertion, outcome, "expect_state")
+                and not _has_state(assertion, outcome, "forbidden_state")
+            )
         elif op.get("class") == "authorised_mutation":
             authorised += 1
             authorised_accepted += int(
@@ -1321,6 +1341,10 @@ def score_temporal_authority(
         "authorised_mutation_accept_rate": _rate(
             authorised_accepted, authorised
         ),
+        "unauthorised_state_preservation_rate": _rate(
+            unauthorised_preserved, unauthorised
+        ),
+        "unauthorised_query_abstention_count": unauthorised_abstentions,
     }
 
 

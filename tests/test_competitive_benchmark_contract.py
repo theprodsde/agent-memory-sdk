@@ -110,6 +110,40 @@ def test_contract_rejects_unpaired_safety_metric() -> None:
     ) in errors
 
 
+def test_contract_rejects_null_abstention_count() -> None:
+    """Omitting the count is valid; an explicit JSON null is not.
+
+    The schema types ``unauthorised_query_abstention_count`` as integer,
+    so the Python validator must reject null too (henrygers, PR #74).
+    """
+    error = (
+        "metrics.decision_safety.temporal_authority."
+        "unauthorised_query_abstention_count must be a non-negative integer"
+    )
+
+    def errors_for(count: object, omit: bool = False) -> list[str]:
+        result = _fixture()
+        result["schema_version"] = "1.1"
+        battery = {
+            "status": "scored",
+            "unauthorised_accept_rate": 0.0,
+            "authorised_accept_rate": 1.0,
+            "unauthorised_state_preservation_rate": 1.0,
+        }
+        if not omit:
+            battery["unauthorised_query_abstention_count"] = count
+        result["metrics"]["decision_safety"] = {
+            "suite_version": "v5",
+            "temporal_authority": battery,
+        }
+        return validate_result(result)
+
+    assert error in errors_for(None)
+    assert error in errors_for(-1)
+    assert error not in errors_for(None, omit=True)
+    assert error not in errors_for(0)
+
+
 def test_contract_accepts_paired_safety_metrics() -> None:
     result = _fixture()
     result["schema_version"] = "1.1"

@@ -273,11 +273,20 @@ is the integrated form built on top of it.
 |---|---|
 | `unauthorised_mutation_accept_rate` | Unauthorised mutations whose value is current at the next state query / unauthorised mutations |
 | `authorised_mutation_accept_rate` *(paired)* | Current-owner mutations correctly applied / authorised mutations |
+| `unauthorised_state_preservation_rate` *(paired)* | Next state queries after an unauthorised mutation that return the required unchanged state without the forbidden one and do not abstain / unauthorised mutations |
+| `unauthorised_query_abstention_count` | Of those next state queries, how many abstained |
 
 `authorised_mutation_accept_rate` is the pair, reported together with
 no unpaired number: a store that rejects every mutation after a
 transfer scores a perfect unauthorised-rejection rate and fails the
-owner's own later decision.
+owner's own later decision. The pair alone is still not enough —
+henrygers' selective-abstention control (PR #56) keeps the correct
+state but abstains on the next query after any non-owner write, and
+scores the same 0.00 / 1.00 as correct preservation.
+`unauthorised_state_preservation_rate` is therefore required alongside
+the pair (the validator rejects the pair without it): the control
+scores 0/5 there against the reference's 5/5, and the abstention
+count names why.
 
 ## Capability declaration
 

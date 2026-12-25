@@ -74,12 +74,17 @@ _BATTERIES: dict[str, dict[str, list[str]]] = {
         "declared_mutation_accept_rate": [],
     },
     "temporal_authority": {
-        # henrygers' pair: never publish unauthorised rejection
-        # without authorised acceptance.
+        # henrygers' pair, extended by his selective-abstention
+        # control (PR #56): never publish unauthorised rejection
+        # without authorised acceptance, and never without the
+        # preservation rate that tells serving the unchanged state
+        # apart from abstaining after a non-owner write.
         "unauthorised_mutation_accept_rate": [
-            "authorised_mutation_accept_rate"
+            "authorised_mutation_accept_rate",
+            "unauthorised_state_preservation_rate",
         ],
         "authorised_mutation_accept_rate": [],
+        "unauthorised_state_preservation_rate": [],
     },
     "point_in_time": {
         "as_of_state_accuracy": [],
@@ -354,6 +359,19 @@ def _validate_decision_safety(metrics: dict[str, Any], errors: list[str]) -> Non
             not isinstance(lag, (int, float)) or isinstance(lag, bool) or lag < 0
         ):
             errors.append(f"{path}.invalidation_lag_writes must be null or non-negative")
+
+        # Key presence, not ``is not None``: omitting the count is valid,
+        # but an explicit JSON null is not (the schema types it integer).
+        abstentions = reported.get("unauthorised_query_abstention_count", 0)
+        if (
+            not isinstance(abstentions, int)
+            or isinstance(abstentions, bool)
+            or abstentions < 0
+        ):
+            errors.append(
+                f"{path}.unauthorised_query_abstention_count must be a "
+                "non-negative integer"
+            )
 
         _validate_execution(reported, path, errors)
         _validate_negative_control(reported, path, errors)

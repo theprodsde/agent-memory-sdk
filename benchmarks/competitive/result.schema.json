@@ -281,10 +281,12 @@
             "invalid_reason": {"type": "string"},
             "stage_attribution": {"$ref": "#/$defs/stage_attribution"},
             "unauthorised_mutation_accept_rate": {"$ref": "#/$defs/rate"},
-            "authorised_mutation_accept_rate": {"$ref": "#/$defs/rate"}
+            "authorised_mutation_accept_rate": {"$ref": "#/$defs/rate"},
+            "unauthorised_state_preservation_rate": {"$ref": "#/$defs/rate"},
+            "unauthorised_query_abstention_count": {"type": "integer", "minimum": 0}
           },
           "dependentRequired": {
-            "unauthorised_mutation_accept_rate": ["authorised_mutation_accept_rate"]
+            "unauthorised_mutation_accept_rate": ["authorised_mutation_accept_rate", "unauthorised_state_preservation_rate"]
           }
         },
         "point_in_time": {
