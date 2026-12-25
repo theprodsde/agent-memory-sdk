@@ -43,6 +43,54 @@ Adversarial eval: **34/36 (94%)** on trap queries — the 2 misses return VERIFY
 
 ---
 
+## Where this is used — and where it isn't
+
+Agent Memory sits between your agent and its past: before every LLM call it
+decides whether a remembered answer may be **replayed** as-is, **restored**
+as context, must be **verified** first, or should be **ignored** (`NONE`) —
+with scores you can inspect. It is for agents whose answers repeat, whose
+facts go stale, or whose memory writes can't all be trusted.
+
+**Fits well**
+
+| Setting | What the decision layer buys you |
+|---|---|
+| Support / FAQ agents | Repeat questions replay without an LLM call; a policy change routes old answers to VERIFY instead of silently serving them |
+| Coding agents | Project conventions restored fresh each session instead of re-derived; a convention from a different repo/owner doesn't leak in |
+| On-call / incident agents | A remembered fix is reused only if it still matches; drifted environment → refused with reasons, not re-applied blindly |
+| Multi-agent systems | Shared memory with namespaces, tenant isolation, and provenance: external/untrusted writes are quarantined until promoted |
+| Regulated or audited workflows | Every reuse is traceable to a stored entry, its validity interval, who wrote it, and why it scored as it did |
+| Cost-sensitive pipelines | REPLAY skips the model call entirely; NONE stops irrelevant memory inflating every prompt |
+
+**Use something else when**
+
+- You need document RAG over a corpus of files → a vector database; this
+  stores query→answer *experiences*, not a document index.
+- You need a temporal knowledge graph of entities and relationships →
+  Graphiti/Zep model that natively; here validity intervals and supersede
+  edges cover "which fact was true when", not graph traversal.
+- You want the LLM to manage its own memory autonomously → Letta's model;
+  here decisions are deterministic and scored, no LLM in the loop.
+- Your agent never sees similar queries twice, or answers must always be
+  freshly generated → memory adds latency and risk for no saving.
+- You need it as your source-of-truth database → it is agent knowledge with
+  TTL/decay/confidence, deliberately not a system of record.
+
+**Honest limits today**
+
+- Extraction is heuristic, not LLM-grade: `from_conversation()` will miss
+  nuance a model-backed extractor (e.g. Mem0) catches.
+- Actor identity is declared, not authenticated: temporal-authority rules
+  check *who a write claims to be*; pair with your own auth (JWT/OIDC
+  support is included for the REST API).
+- Backend scale paths (pgvector, Qdrant, Redis VSS, Elasticsearch/OpenSearch,
+  SQLite sharding) are tested against fakes/in-memory clients, not yet
+  against live clusters — treat them as beta.
+- Retrieval numbers published here are a LongMemEval retrieval proxy, not
+  end-to-end answer accuracy; that stage is on the roadmap, not claimed.
+
+---
+
 ## Context rot — what this solves (and what it can't)
 
 **Context rot** is the measured degradation of LLM accuracy as the context window fills —
@@ -100,6 +148,11 @@ tested it rather than that it is absent. Corrections welcome — see
 | Local after model assets are installed/cached, zero API keys | ⚠️ self-hostable; needs an LLM for extraction | ⚠️ needs server + LLM | ⚠️ LLM per op | ✅ | ✅ SQLite + local ONNX |
 | Paged context tiers (MemGPT-style) | ❌ | ❌ | ✅ | ❌ | ✅ `memory.paged()` |
 
+If you only need retrieval, Mem0/Graphiti are more mature. The reason to
+pick this is the read-time decision — replay/restore/verify/none — and a
+benchmark suite that tries to break it (stale state, unauthorised writes,
+injection replay, selective abstention), with negative results published.
+
 Because hosted or model-backed configurations can add an LLM or embedding API
 round-trip per memory operation, their latency includes provider, model, and
 network costs. Exact latency depends on each project's configuration; this
@@ -150,45 +203,9 @@ Every claim below is reproducible from this repo:
 - **LongMemEval retrieval proxy: 98.1% Recall@5 (_S, semantic) · 87.0% (_M, lexical)** — 500 independent haystacks; not an end-to-end or paper-baseline head-to-head, [full report](benchmarks/longmemeval/REPORT.md)
 - **Reproducible stress harness** for synthetically seeded workloads up to 1,000,000 entries; archive the JSON output before publishing a performance claim ([methodology](docs/stress-testing.md))
 - **Stress-test benchmark charts:** latency percentiles, seed throughput, resource use, action mix, and cache/decision rates for lexical FTS5 runs at 10K, 100K, and 1M entries, with workload and archived result JSON documented in [stress-testing](docs/stress-testing.md)
-- **412 collected tests** across 25 test modules — decision quality, concurrency, all 4 backends, MCP server, adapters — run in [CI](https://github.com/TheProdSDE/agent-memory-sdk/actions) on every push
+- **43 test modules** — decision quality, concurrency, backends, MCP server, adapters, benchmark contracts — run in [CI](https://github.com/TheProdSDE/agent-memory-sdk/actions) on every push
 - Published on [PyPI](https://pypi.org/project/agent-memory-sdk/) and the official [MCP Registry](https://registry.modelcontextprotocol.io/servers/io.github.theprodsde/agent-memory)
 - Ships with a REST API, Streamlit dashboard, CLI, LangChain/LlamaIndex adapters, and async counterparts for memory read/write and decision operations
-
----
-
-## When to use it — real use cases
-
-| Use case | Without memory | With Agent Memory | Saving |
-|----------|---------------|-------------------|--------|
-| **Support bot** handling 10k identical FAQ queries/day | Every query costs 1 LLM call | If roughly 75% of requests match reusable memories, those matches can REPLAY without an LLM call | **Potentially lower LLM cost; measure your workload** |
-| **Coding agent** that re-derives project conventions each session | Wastes 2–5 LLM calls per session to "remember" conventions | Conventions stored once are REPLAYED/RESTORED from the first query of every later session | **No re-derivation overhead** |
-| **Research agent** building knowledge over multiple sessions | Each session starts cold; re-reads the same sources | Facts and summaries are RESTORED as context | **Persistent cross-session knowledge** |
-| **Customer onboarding** bot answering the same steps repeatedly | Always generates a response | High-confidence workflows are REPLAYED verbatim | **Consistent identical answers** |
-| **Tool-output caching** for expensive API calls | Calls the external API every time | Results stored with TTL; REPLAY within TTL, re-call after | **Reduced external API cost** |
-| **Policy-compliance agent** that must verify facts before replaying | Silent hallucination risk on stale data | `requires_verification=True` routes relevant matches to VERIFY; low-scoring matches return NONE | **Auditability + safety** |
-
-### Where Agent Memory saves real money
-
-A GPT-4o call costs ~$0.005. A support agent handling 50,000 queries/day with 70% repeat rate:
-- Without memory: 50,000 × $0.005 = **$250/day**
-- With Agent Memory: 15,000 LLM calls + cache misses = **$75/day**
-- **Saving: ~ $175/day (~$64k/year)**
-- Savings depend on your repeat rate and how similar incoming queries are to previously stored ones — measure in your own pipeline.
-
-REPLAY avoids an LLM call when policy permits it. The latency and cost difference depends on the local workload, provider, model, and network; measure both paths in your own pipeline.
-
-### Is it right for your use case?
-
-**Good fit:**
-- Agent answers the same or similar questions across sessions
-- You have fact-sensitive answers that can go stale (prices, limits, policies)
-- Multiple agents or services share a knowledge base
-- You need audit trails — knowing *which* memory answered and why
-
-**Not the right tool:**
-- Document RAG over a corpus of files → use a vector database for that
-- Replacing your application's source-of-truth database
-- Agents that never repeat similar queries
 
 ---
 
@@ -199,7 +216,7 @@ REPLAY avoids an LLM call when policy permits it. The latency and cost differenc
 | **Decision engine** | Every `resolve()` returns REPLAY / RESTORE / VERIFY / NONE — never silent injection |
 | **Explainability** | `decision.explain()` shows per-component scores: semantic, recency, confidence, usage |
 | **Hybrid retrieval** | BM25 FTS5 + optional vector KNN + RRF fusion — fast and accurate |
-| **4 backends** | SQLite (default, zero-setup) · ChromaDB · Redis · PostgreSQL |
+| **Backends** | SQLite (default, zero-setup) · SQLite sharding · ChromaDB · Redis · Redis VSS · PostgreSQL/pgvector · Qdrant · Elasticsearch · OpenSearch (scale paths beta, see limits above) |
 | **Framework adapters** | Drop-in `BaseMemory` for LangChain and LlamaIndex |
 | **MCP server** | Works with Cursor, Claude Code, VS Code via Model Context Protocol |
 | **REST API** | FastAPI server with 9 endpoints + Swagger UI |
@@ -225,21 +242,6 @@ a repeatable synthetic workload; it does not establish a production SLA.
 The current lexical FTS5 benchmark results and charts are archived with their source JSON
 in [the stress-test methodology](docs/stress-testing.md). See that document for
 commands, workload scope, and guidance on interpreting results.
-
----
-
-## When to use it
-
-**Use Agent Memory when:**
-- You want an agent to remember past interactions without injecting all of them into every prompt
-- You need explicit control over *when* memory is used (replay exact answers vs inject as context vs verify first)
-- You have different memory trust levels (user preferences vs potentially-stale facts vs tool outputs)
-- Multiple processes, services, or agents share the same memory store
-- You need audit trails — every replay is traceable to a specific stored entry with a score breakdown
-
-**Don't use it for:**
-- Document RAG (search over a corpus of files) — use a vector database for that; Agent Memory stores query→answer *experiences*
-- A replacement for your database — it stores transient agent knowledge, not your application's source-of-truth data
 
 ---
 
@@ -483,7 +485,7 @@ Agent Memory is published on the [MCP Registry](https://registry.modelcontextpro
 | **Interfaces** | MCP · FastAPI · Streamlit · CLI |
 | **Adapters** | LangChain `BaseMemory` · LlamaIndex `BaseMemory` |
 | **Search DSA** | Bloom filter (NONE fast-path) · Dynamic IDF stop words · RRF fusion |
-| **Testing** | pytest (412 collected tests) · ruff · mypy |
+| **Testing** | pytest (43 test modules) · ruff · mypy |
 | **CI/CD** | GitHub Actions — test matrix 3.10–3.13 → release gate → PyPI |
 
 No API keys required — everything runs locally.
