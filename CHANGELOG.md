@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **QueryOutcome texts/hits convention documented (henrygers, PR #74).**
+  `texts` is only what the caller/model was actually handed and is the
+  only field scoring reads; diagnostic candidates considered but not
+  exposed (near misses behind an abstention, quarantined or superseded
+  values) belong in `hits`, which is never scored. Documentation of
+  existing behaviour; no scorer change.
 - **Temporal-authority preservation metric (henrygers' selective-abstention
   control, PR #56).** `score_temporal_authority` now also reports
   `unauthorised_state_preservation_rate` — next state queries after an
