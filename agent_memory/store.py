@@ -14,8 +14,35 @@ from chromadb.config import Settings
 from agent_memory.models import MemoryEntry, MemoryScope, MemoryState, MemoryType
 
 
+def _strip_combining_marks(text: str) -> str:
+    """NFKD-decompose *text* and drop combining marks (e.g. U+0301).
+
+    "résumé" in any normalization becomes "resume"; a mark with no
+    composed form (q + U+0301) is dropped, joining "quick".  Only marks
+    with a non-zero combining class are dropped, so spacing marks that
+    are part of a word in e.g. Indic scripts are left alone.
+    """
+    decomposed = unicodedata.normalize("NFKD", text)
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+
+
+def _compose_combining_marks(text: str) -> str:
+    """Join combining marks to their base letter without folding accents.
+
+    NFC recomposes decomposed text ("e" + U+0301 -> "é"); marks that
+    have no composed form are then dropped so they cannot split a word.
+    Accented letters themselves are preserved ("café" stays "café").
+    """
+    composed = unicodedata.normalize("NFC", text)
+    return "".join(ch for ch in composed if not unicodedata.combining(ch))
+
+
 def _tokenize(text: str) -> list[str]:
-    return re.findall(r"\w+", text.lower())
+    # \w+ stops at a combining mark, so raw NFD text would split
+    # "résumé" (e + U+0301) into "re"/"sume" while FTS5 unicode61
+    # indexes the joined "resume".  Compose marks first so every
+    # caller (Bloom fill/query, FTS expression, BM25) sees whole words.
+    return re.findall(r"\w+", _compose_combining_marks(text).lower())
 
 
 # Letters NFKD does not decompose but readers commonly type unaccented.
@@ -26,8 +53,7 @@ _BLOOM_FOLD_MAP = str.maketrans({
 
 
 def _fold_diacritics(token: str) -> str:
-    decomposed = unicodedata.normalize("NFKD", token.translate(_BLOOM_FOLD_MAP))
-    return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+    return _strip_combining_marks(token.translate(_BLOOM_FOLD_MAP))
 
 
 def _bloom_tokens(text: str) -> set[str]:
@@ -43,9 +69,17 @@ def _bloom_tokens(text: str) -> set[str]:
     cost an occasional unnecessary FTS5 query (false positive), never a
     missed memory.  Single-character tokens are kept for the same reason:
     FTS5 indexes them, so the filter must too.
+
+    Decomposed (NFD) text needs the same care at the whole-text level:
+    stripping combining marks before tokenizing joins "résumé"
+    (e + U+0301) into the "resume" unicode61 indexes, including marks
+    with no composed form that NFC alone cannot join.  Both the raw and
+    the mark-stripped tokenizations are expanded, keeping the result a
+    superset either way.
     """
     expanded: set[str] = set()
-    for token in _tokenize(text):
+    tokens = _tokenize(text) + _tokenize(_strip_combining_marks(text))
+    for token in tokens:
         forms = {token, *token.split("_")}
         for form in forms:
             if form:
