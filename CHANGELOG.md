@@ -157,6 +157,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   by henrygers.
 
 ### Fixed
+- **Bloom fast-path false negatives on decomposed (NFD) Unicode.**
+  `_bloom_tokens` tokenized raw text, and `\w+` stops at a combining
+  mark, so NFD "résumé" (e + U+0301, common from macOS filenames) filled
+  the filter with "re"/"sume" while FTS5 unicode61 indexes "resume" —
+  a plain "resume" search was stopped by the fast-path. `_bloom_tokens`
+  now also expands the NFKD mark-stripped tokenization, and `_tokenize`
+  composes combining marks (dropping marks with no composed form) so
+  NFD queries build whole-word FTS5 expressions too. Follow-up report
+  by Leo (khive AI), who found the original underscore/diacritic gap.
 - **`MultiAgentMemory` isolation fail-open holes** found by the #25
   adversarial tests: `resolve(where=...)` replaced the isolation filter
   instead of ANDing with it, and `remember(metadata={"global": True})`

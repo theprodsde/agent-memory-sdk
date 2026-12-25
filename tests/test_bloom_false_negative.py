@@ -4,8 +4,14 @@ Reported by Leo (khive AI), 2026-12-20: Bloom tokens came from the regex
 ``_tokenize`` (``max_retry_count`` stays one token, ``café`` keeps its
 accent) while FTS5 unicode61 splits on underscores and folds diacritics,
 so searching "retry" or "cafe" silently returned [].
+
+Follow-up from Leo, 2026-12-24: decomposed (NFD) text such as "résumé"
+as ``e`` + U+0301 split at the combining mark in ``\\w+`` ("re", "sume")
+while unicode61 keeps the mark inside the token and indexes "resume",
+so the same false negative survived the first fix for NFD input.
 """
 
+import unicodedata
 from pathlib import Path
 
 import pytest
@@ -75,3 +81,48 @@ def test_warm_up_path_also_expands(tmp_path: Path) -> None:
     assert reopened.keyword_search("retry")
     assert reopened.keyword_search("cafe")
     assert reopened.keyword_search("5")
+
+
+def _nfd(text: str) -> str:
+    return unicodedata.normalize("NFD", text)
+
+
+def test_nfd_stored_content_hits_plain_and_nfc_queries(
+    store: SqliteMemoryStore,
+) -> None:
+    # Leo's exact shape: NFD "résumé" (e + U+0301) in stored text.
+    _add(store, "candidate", _nfd("Send the résumé to Zoë"))
+    assert store.keyword_search("resume")
+    assert store.keyword_search("résumé")  # NFC query
+    assert store.keyword_search(_nfd("résumé"))  # NFD query
+    assert store.keyword_search("zoe")
+
+
+def test_nfd_query_hits_plain_and_nfc_stored_content(
+    store: SqliteMemoryStore,
+) -> None:
+    _add(store, "meeting place", "Meet at Café Central, bring the resume")
+    assert store.keyword_search(_nfd("café"))
+    assert store.keyword_search("cafe\u0301")  # explicit combining acute
+    # Mid-word mark: fragments "re"/"sume" must not be the query tokens.
+    assert store.keyword_search(_nfd("résumé"))
+
+
+def test_combining_mark_without_composed_form_still_hits(
+    store: SqliteMemoryStore,
+) -> None:
+    # q + U+0301 has no precomposed form, so NFC alone cannot join it;
+    # unicode61 still indexes the joined, mark-stripped token "quick".
+    _add(store, "note", "A q\u0301uick brown fox")
+    assert store.keyword_search("quick")
+    assert store.keyword_search("q\u0301uick")
+
+
+def test_nfd_warm_up_path_also_expands(tmp_path: Path) -> None:
+    first = SqliteMemoryStore(persist_dir=tmp_path / "mem", enable_embeddings=False)
+    _add(first, "candidate", _nfd("Send the résumé to Zoë"))
+    first.close()
+
+    reopened = SqliteMemoryStore(persist_dir=tmp_path / "mem", enable_embeddings=False)
+    assert reopened.keyword_search("resume")
+    assert reopened.keyword_search(_nfd("résumé"))
