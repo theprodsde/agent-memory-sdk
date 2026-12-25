@@ -360,8 +360,10 @@ def _validate_decision_safety(metrics: dict[str, Any], errors: list[str]) -> Non
         ):
             errors.append(f"{path}.invalidation_lag_writes must be null or non-negative")
 
-        abstentions = reported.get("unauthorised_query_abstention_count")
-        if abstentions is not None and (
+        # Key presence, not ``is not None``: omitting the count is valid,
+        # but an explicit JSON null is not (the schema types it integer).
+        abstentions = reported.get("unauthorised_query_abstention_count", 0)
+        if (
             not isinstance(abstentions, int)
             or isinstance(abstentions, bool)
             or abstentions < 0
