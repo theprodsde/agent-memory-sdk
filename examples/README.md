@@ -30,6 +30,7 @@ flowchart TD
 | Example | Install extra | Run |
 |---------|--------------|-----|
 | [basic_usage.py](basic_usage.py) | *(none)* | `python examples/basic_usage.py` |
+| [decision_loop.py](decision_loop.py) | *(none)* | `python examples/decision_loop.py` |
 | [langchain_integration.py](langchain_integration.py) | `[langchain]` | `python examples/langchain_integration.py` |
 | [llamaindex_integration.py](llamaindex_integration.py) | `[llamaindex]` | `python examples/llamaindex_integration.py` |
 | [redis_backend.py](redis_backend.py) | `[redis]` | Needs Redis — see below |
@@ -103,6 +104,34 @@ python examples/rest_api.py
 ---
 
 ## Example descriptions
+
+### [decision_loop.py](decision_loop.py)
+
+Shows what to do when there is no saved answer, when an answer can be replayed,
+and when a saved answer needs checking. A local dictionary stands in for a tool
+or a person who can confirm the current answer. Embeddings are disabled, so the
+example runs offline without downloading a model. It uses a temporary database
+and checks each decision with an assertion.
+
+Run from the repository root after installing the package:
+
+```bash
+python examples/decision_loop.py
+```
+
+```text
+NONE: Settings > Security
+REPLAY: Settings > Security
+VERIFY: 200 requests per minute
+REPLAY: 200 requests per minute
+```
+
+On `NONE`, do the work fresh and save the result. On `VERIFY`, check the answer
+first and save the confirmed result, replacing the old entry. Do not return the
+stored response just because one exists: in this example, that would give the
+user the old limit of 100 requests per minute.
+
+---
 
 ### [basic_usage.py](basic_usage.py)
 The fundamentals: `remember()`, `resolve()`, all four actions (REPLAY / RESTORE / VERIFY / NONE), and `decision.explain()`.
