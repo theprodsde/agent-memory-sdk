@@ -119,8 +119,11 @@ def test_empty_store():
     from agent_memory.sqlite_store import SqliteMemoryStore
     with tempfile.TemporaryDirectory() as tmp:
         store = SqliteMemoryStore(persist_dir=tmp, collection_name="empty")
-        graph = MemoryGraph.build(store)
-        assert len(graph.nodes) == 0
-        assert graph.edges == []
-        assert graph.importance_scores() == {}
-        assert graph.clusters() == []
+        try:
+            graph = MemoryGraph.build(store)
+            assert len(graph.nodes) == 0
+            assert graph.edges == []
+            assert graph.importance_scores() == {}
+            assert graph.clusters() == []
+        finally:
+            store.close()
