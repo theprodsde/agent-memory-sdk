@@ -7,7 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-27
+
+First release since 0.1.5 (2026-09-22). This is a minor bump, not a
+patch: the default backend and several decision semantics changed, so
+upgrading can change behaviour. See the upgrade note below.
+
+### Upgrade note (0.1.5 → 0.2.0)
+- **Default backend is now SQLite, not ChromaDB.** If you relied on the
+  old default, pass `backend="chromadb"` explicitly; existing ChromaDB
+  data is not migrated automatically.
+- **Decision semantics are stricter.** Validity intervals, supersession,
+  provenance quarantine and temporal-authority rules mean some memories
+  0.1.5 would have replayed now return `VERIFY` or `NONE` — by design,
+  and each decision explains why. Actor identity is declared by the
+  caller, not authenticated by the SDK; put your own auth in front.
+- **Unmeasured savings claims removed.** Earlier PyPI copy quoted cost
+  savings that were never measured; they are gone until issue #80
+  measures time/token savings on real workloads, losses included.
+- Scale backends (Qdrant, Redis VSS, Elasticsearch/OpenSearch, sharding,
+  pgvector HNSW) are tested against fake/in-memory clients, not live
+  clusters yet — treat them as beta.
+
 ### Added
+- **Where this is used — and where it isn't (PR #77).** README now leads
+  with the use cases that fit (support/FAQ, coding agents, on-call,
+  multi-agent, audited and cost-sensitive deployments), when to use
+  something else instead, and honest limits; duplicated stale sections
+  removed.
+- **Demo media (PR #86).** "See it decide" section with an animated
+  decision demo (REPLAY 0.90 / RESTORE 0.81 / VERIFY 0.90 / NONE 0.00
+  from a real lexical-mode SQLite run) and `docs/demo.md` with the
+  script and verified results.
+- **Offline decision-loop example (Mohamedajab, PR #85, closes #82).**
+  `examples/decision_loop.py` runs with no API key and asserts the
+  NONE → store → REPLAY and VERIFY → REPLAY paths, with an anti-pattern
+  note. Caveat: its VERIFY is flag-triggered, not naturally stale, and
+  no CI smoke test runs the examples yet (issue #91).
 - **QueryOutcome texts/hits convention documented (henrygers, PR #74).**
   `texts` is only what the caller/model was actually handed and is the
   only field scoring reads; diagnostic candidates considered but not
@@ -163,6 +199,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   by henrygers.
 
 ### Fixed
+- **Windows test cleanup (Mohamedajab, PR #84).** The empty-graph test
+  now closes its store in a `finally` block, so temp-directory cleanup
+  no longer fails with WinError 32 on Windows.
 - **Bloom fast-path false negatives on decomposed (NFD) Unicode.**
   `_bloom_tokens` tokenized raw text, and `\w+` stops at a combining
   mark, so NFD "résumé" (e + U+0301, common from macOS filenames) filled

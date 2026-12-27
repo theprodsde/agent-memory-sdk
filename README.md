@@ -525,7 +525,7 @@ No API keys required — everything runs locally.
 
 ## Status & Roadmap
 
-All planned features through v0.5.0 are **shipped**.
+Current release: **0.2.0** (2026-12-27). Next up is proof, not features: validating the claimed use cases (#78), a day-to-day usage guide (#79), and measured time/token savings (#80).
 Track what's next on the **[GitHub Project →](https://github.com/users/theprodsde/projects/2)**
 
 → **[docs/roadmap.md](docs/roadmap.md)**

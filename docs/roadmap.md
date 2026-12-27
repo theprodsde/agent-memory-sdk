@@ -2,7 +2,7 @@
 
 Track live progress on the **[GitHub Project board →](https://github.com/users/theprodsde/projects/2)**
 
-## Current version: v0.3.0-dev
+## Current version: v0.2.0 (2026-12-27)
 
 ## ✅ Shipped
 
@@ -15,15 +15,26 @@ Track live progress on the **[GitHub Project board →](https://github.com/users
 - SQL-aggregate `stats()` / `cleanup()` — no Python-side row loading
 - WAL mode + busy timeout for concurrent MCP / CLI / app access
 - Full async API (`aremember`, `aresolve`, `alist`, `astats`, …)
+- Streaming resolve with provisional candidates then a final decision
+- Validity intervals, supersession with provenance, `as_of` point-in-time reads
+- Temporal authority + preservation metric; provenance quarantine for external writes
+- Multi-tenant mode and JWT/OIDC auth for the REST API
 
 ### Backends
 
 | Backend | Extra | Retrieval |
 |---------|-------|-----------|
 | SQLite (default) | *(none)* | FTS5 BM25 + optional sqlite-vec KNN |
+| SQLite sharding | *(none)* | Per-scope shard files, fan-out merge |
 | ChromaDB | *(bundled)* | Vector embeddings + Python BM25 |
 | Redis | `[redis]` | Python BM25 (sorted-set index) |
-| PostgreSQL | `[postgres]` | tsvector FTS + optional pgvector KNN |
+| Redis VSS | `[redis-vss]` | RediSearch HNSW KNN + TAG prefilters |
+| PostgreSQL/pgvector | `[postgres]` | tsvector FTS + pgvector HNSW KNN |
+| Qdrant | `[qdrant]` | Native HNSW cosine + payload filters |
+| Elasticsearch / OpenSearch | `[elasticsearch]` / `[opensearch]` | Native kNN + multi_match |
+
+Scale backends are tested against fake/in-memory clients, not live
+clusters yet — beta until live-cluster verification lands.
 
 Dev infrastructure: `docker-compose.dev.yml` spins up Redis + Postgres with one command.
 
@@ -50,7 +61,7 @@ Dev infrastructure: `docker-compose.dev.yml` spins up Redis + Postgres with one 
 - **Benchmark harness** — Recall@k, MRR, content-recall, action-accuracy, P95 latency; LongMemEval + LoCoMo dataset format
 
 ### Quality
-- 196 tests across Python 3.10–3.13 (ruff · enforced mypy · pytest)
+- Test suite across Python 3.10–3.13 (ruff · enforced mypy · pytest); decision-safety suite at 244 planned ops with negative controls
 - CI matrix: core + semantic + Redis + API + Postgres + LangChain + feature jobs
 - Release pipeline gates on full test matrix before PyPI publish
 - Branch protection: all CI status checks required, 1 PR review, conversation resolution
@@ -62,10 +73,12 @@ Dev infrastructure: `docker-compose.dev.yml` spins up Redis + Postgres with one 
 
 | Feature | Why |
 |---------|-----|
-| pgvector KNN on Postgres | Semantic search on the Postgres backend |
-| Redis VSS (vector search) | KNN on Redis without a Python-side BM25 fallback |
+| Validate claimed use cases in realistic scenarios (#78) | Proof the README claims hold, failures filed and fixed |
+| Day-to-day usage guide (#79) | Use it perfectly: TTL, provenance, VERIFY/NONE handling |
+| Measure time/token savings (#80) | Numbers before any savings claim |
+| Example smoke tests in CI (#91) | Examples can't rot silently |
+| Live-cluster backend verification | Scale backends are fake-tested only today |
 | Dashboard graph explorer tab | Graph visualisation inside the Streamlit dashboard |
-| Streaming resolve | `aresolve()` yields partial results as memories are scored |
 | Memory compression | Auto-summarise old sessions to reduce store size |
 
 ---
