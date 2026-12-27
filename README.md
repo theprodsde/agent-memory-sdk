@@ -10,6 +10,17 @@
 
 ![Agent Memory CLI demo: exact query REPLAYs, paraphrase RESTOREs as context, shared-word trap correctly returns NONE](docs/assets/demo.gif)
 
+## See it decide
+
+![Animated decision demo: REPLAY 0.90, RESTORE 0.81, VERIFY 0.90, NONE 0.00 from a real lexical-mode SQLite run](docs/assets/decision-demo.svg)
+
+Real run (lexical mode, SQLite, 2026-12-27): exact repeat **REPLAY 0.90**
+(no LLM call) · paraphrase **RESTORE 0.81** (inject as context) · flagged
+rate-limit fact **VERIFY 0.90** (never silently serve a stale fact) ·
+unrelated question **NONE 0.00** (inject nothing). Script, narration and
+verified outputs: [docs/demo.md](docs/demo.md). Dashboard UI screenshots are
+in the [Dashboard](#dashboard) section below.
+
 > **🚀 Created by:** [TheProdSDE](https://github.com/TheProdSDE)
 
 ---

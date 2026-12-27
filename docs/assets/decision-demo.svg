@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-label="Agent Memory SDK decision demo: REPLAY, RESTORE, VERIFY, NONE">
+<rect width="1280" height="420" rx="24" fill="#0a0e16"/>
+<rect width="1280" height="8" fill="#50a0ff"/>
+<text x="60" y="70" font-family="monospace" font-size="30" font-weight="bold" fill="#5aaaff">AGENT MEMORY SDK — real run, lexical mode, SQLite</text>
+<g font-family="monospace">
+<g opacity="0"><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.03;0.22;0.25;1" dur="16s" repeatCount="indefinite"/>
+<text x="60" y="170" font-size="72" font-weight="bold" fill="#3fb950">REPLAY · 0.90</text>
+<text x="60" y="240" font-size="34" fill="#e6edf3">query = "How do I reset my password?"</text>
+<text x="60" y="300" font-size="34" fill="#8b98a5">Exact repeat — stored answer returned, no LLM call, no tokens wasted.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.25;0.28;0.47;0.5;1" dur="16s" repeatCount="indefinite"/>
+<text x="60" y="170" font-size="72" font-weight="bold" fill="#58a6ff">RESTORE · 0.81</text>
+<text x="60" y="240" font-size="34" fill="#e6edf3">Paraphrased question — moderate match</text>
+<text x="60" y="300" font-size="34" fill="#8b98a5">Memory restored as context; the model phrases a fresh answer.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.5;0.53;0.72;0.75;1" dur="16s" repeatCount="indefinite"/>
+<text x="60" y="170" font-size="72" font-weight="bold" fill="#d29922">VERIFY · 0.90</text>
+<text x="60" y="240" font-size="34" fill="#e6edf3">query = "What are the API rate limits?" (flagged)</text>
+<text x="60" y="300" font-size="34" fill="#8b98a5">Even a perfect match is verified first. Never silently serve a stale fact.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.75;0.78;0.97;1" dur="16s" repeatCount="indefinite"/>
+<text x="60" y="170" font-size="72" font-weight="bold" fill="#f85149">NONE · 0.00</text>
+<text x="60" y="240" font-size="34" fill="#e6edf3">Unrelated question — no match</text>
+<text x="60" y="300" font-size="34" fill="#8b98a5">Nothing injected. Irrelevant memory never pollutes the prompt.</text></g>
+</g>
+<text x="60" y="380" font-family="monospace" font-size="26" fill="#8b98a5">Memory that knows when not to answer · github.com/theprodsde/agent-memory-sdk</text>
+</svg>
