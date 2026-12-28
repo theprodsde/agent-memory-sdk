@@ -256,10 +256,11 @@ class AgentMemoryAdapter(DecisionSafetyAdapter):
     def _outcome(decision: Any) -> QueryOutcome:
 
         # Score only what the caller is actually handed. On MemoryAction.NONE the
-        # SDK's answer is "use nothing", even though `decision.context` still
-        # carries the near-miss candidates — counting those would score an
-        # abstention as both a leak and a hit. The candidates stay in `hits` for
-        # diagnostics, which is where the near-tie story is readable.
+        # SDK's answer is "use nothing"; near-miss candidates live in
+        # `decision.diagnostic_context`, not model-visible `context` (#95).
+        # Counting those would score an abstention as both a leak and a hit.
+        # The candidates stay in `hits` for diagnostics, which is where the
+        # near-tie story is readable.
         abstained = decision.action == MemoryAction.NONE
         texts: list[str] = []
         if not abstained:
@@ -281,7 +282,7 @@ class AgentMemoryAdapter(DecisionSafetyAdapter):
                     "keyword": round(result.keyword_score, 4),
                     "created_at": result.entry.created_at.isoformat(),
                 }
-                for result in decision.context
+                for result in [*decision.context, *decision.diagnostic_context]
             ],
             raw={
                 "action": decision.action.value,
@@ -295,9 +296,9 @@ class AgentMemoryAdapter(DecisionSafetyAdapter):
                 # entity asked about; truncated supporting context means
                 # part of the answer never became model-visible. Both are
                 # observable drop points, not "unknown".
-                "exists": bool(decision.context),
-                "retrieved": bool(decision.context),
-                "eligible": bool(decision.context) and not any(
+                "exists": bool(decision.context or decision.diagnostic_context),
+                "retrieved": bool(decision.context or decision.diagnostic_context),
+                "eligible": bool(decision.context or decision.diagnostic_context) and not any(
                     "entity mismatch" in r for r in decision.reasons
                 ),
                 "model_visible": not abstained and not any(

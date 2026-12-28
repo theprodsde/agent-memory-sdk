@@ -174,6 +174,20 @@ class _LRUCache:
             self._cache.clear()
 
 
+@dataclass(frozen=True)
+class LifecycleEvidence:
+    """A relevant memory that is no longer eligible, and why.
+
+    Carries identity and lifecycle state only for explanation; callers
+    must not surface ``entry.response`` — the value is stale by
+    definition (#95).
+    """
+
+    entry: MemoryEntry
+    kind: str  # "expired" | "superseded"
+    score: float
+
+
 class MemoryRetriever:
     """Hybrid retrieval: BM25 keyword search + vector search + policy rerank.
 
@@ -579,6 +593,52 @@ class MemoryRetriever:
         if where is None:
             self._cache.set(cache_key, results)
         return results
+
+    def lifecycle_evidence(
+        self,
+        query: str,
+        *,
+        scopes: list[MemoryScope] | None = None,
+        where: Callable[[MemoryEntry], bool] | None = None,
+        min_score: float,
+        top_k: int = 10,
+    ) -> list[LifecycleEvidence]:
+        """Relevant expired/superseded memories, for abstention reasons.
+
+        Eligibility filtering removes these rows before the decision
+        layer, so an expired exact match otherwise abstains with a
+        generic low-score reason — or "no memories stored" when it was
+        the only row. This lookup runs only on abstention, honours the
+        same scope/visibility filter as retrieval (an expired memory a
+        caller may not see must not be revealed to exist), and applies
+        the injected clock. Only candidates clearing *min_score* count:
+        a topical neighbour that happened to expire explains nothing.
+        """
+        now = as_utc(self._clock())
+        vector_hits, keyword_hits = self._search_sync(
+            query, top_k, scopes=scopes, include_history=True
+        )
+        evidence: list[LifecycleEvidence] = []
+        for entry, semantic, keyword in self._fusion.fuse(vector_hits, keyword_hits):
+            if (entry.metadata or {}).get("authoritative") is False:
+                continue
+            if where is not None and not where(entry):
+                continue
+            if entry.expires_at is not None and not _after(entry.expires_at, now):
+                kind = "expired"
+            elif entry.valid_until is not None and not _after(entry.valid_until, now):
+                kind = "superseded"
+            else:
+                continue
+            score = self._policy.score(entry, semantic, keyword, now=now)  # type: ignore[call-arg]
+            if score >= min_score:
+                evidence.append(LifecycleEvidence(entry=entry, kind=kind, score=score))
+        evidence.sort(key=lambda item: item.score, reverse=True)
+        log.debug(
+            "lifecycle_evidence query=%r hits=%d kinds=%s",
+            query, len(evidence), [item.kind for item in evidence],
+        )
+        return evidence
 
     async def aretrieve_best(
         self,

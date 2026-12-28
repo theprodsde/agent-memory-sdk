@@ -21,8 +21,9 @@ The oracle requires the correct selected FAQ for positive cases,
 verbatim response on REPLAY, and no wrong, stale or confusable values in
 the response, selected memory or supporting context. An unrelated invoice
 query and expired reset queries must return NONE without choosing an
-answer. We check the raw decision context too (a NONE decision may retain
-diagnostic candidates; that does not imply they were replayed). The
+answer. We check the raw decision context too: it is model-visible only, so a
+NONE decision must retain no candidate there (near misses belong in
+`diagnostic_context`). The
 before-release and known-password change cases prevent an always-abstain
 policy from passing.
 
@@ -43,7 +44,7 @@ nonempty explanation.
 From the repository root after `pip install -e ".[dev]"`:
 
 ```sh
-python -m pytest tests/test_support_faq_scenario.py -v --runxfail
+python -m pytest tests/test_support_faq_scenario.py -v
 ```
 
 Every query is a separately scored parameter. The shared timeline
@@ -53,28 +54,31 @@ criteria for that query.
 
 ## Local result
 
-Linux / Python 3.12.16, lexical SQLite, upstream base `223dff958`.
-Results below deliberately preserve all eight failures.
+Linux / Python 3.12, lexical SQLite. Before the #95 fix (upstream
+`223dff958`, fixture merged in PR #87): raw **4/12 pass, 8/12 fail**,
+all eight strict-xfail in CI. After the #95 fix: raw **12/12 pass**,
+strict-xfail markers removed, oracle and denominator unchanged.
 
-| Query | Expected action / answer | Observed action | Confidence | Result |
-|---|---|---|---:|---|
-| old-exact | REPLAY original reset | REPLAY | 0.900 | PASS |
-| new-exact | REPLAY/VERIFY v2.4 reset | REPLAY | 0.888 | FAIL: no supersession reason |
-| new-formal | REPLAY/VERIFY v2.4 reset | RESTORE | 0.803 | FAIL: confusable context, no selected answer or lifecycle reason |
-| new-informal | REPLAY/VERIFY v2.4 reset | RESTORE | 0.803 | FAIL: same as new-formal |
-| change-exact | REPLAY known-password change | REPLAY | 0.900 | PASS |
-| change-paraphrase | REPLAY/VERIFY known-password change | REPLAY | 0.905 | PASS |
-| billing | NONE | NONE | 0.000 | PASS |
-| temporary-exact | REPLAY temporary reset | REPLAY | 0.869 | FAIL: no supersession reason |
-| temporary-formal | REPLAY/VERIFY temporary reset | RESTORE | 0.786 | FAIL: confusable context, no selected answer or lifecycle reason |
-| expired-exact | NONE | NONE | 0.552 | FAIL: confusable diagnostic candidate, no expiry reason |
-| expired-formal | NONE | NONE | 0.527 | FAIL: same as expired-exact |
-| expired-informal | NONE | NONE | 0.527 | FAIL: same as expired-exact |
+| Query | Expected action / answer | Before | After | Confidence (after) | Result |
+|---|---|---|---|---:|---|
+| old-exact | REPLAY original reset | REPLAY | REPLAY | 0.900 | PASS |
+| new-exact | REPLAY/VERIFY v2.4 reset | REPLAY, no supersession reason | REPLAY, supersession named | 0.888 | PASS |
+| new-formal | REPLAY/VERIFY v2.4 reset | RESTORE, confusable context | VERIFY v2.4, confusable pruned to diagnostics | 0.803 | PASS |
+| new-informal | REPLAY/VERIFY v2.4 reset | RESTORE, confusable context | VERIFY v2.4, confusable pruned to diagnostics | 0.803 | PASS |
+| change-exact | REPLAY known-password change | REPLAY | REPLAY | 0.900 | PASS |
+| change-paraphrase | REPLAY/VERIFY known-password change | REPLAY | REPLAY | 0.905 | PASS |
+| billing | NONE | NONE | NONE | 0.000 | PASS |
+| temporary-exact | REPLAY temporary reset | REPLAY, no supersession reason | REPLAY, supersession + expiry named | 0.869 | PASS |
+| temporary-formal | REPLAY/VERIFY temporary reset | RESTORE, confusable context | VERIFY temporary, confusable pruned | 0.786 | PASS |
+| expired-exact | NONE | NONE, confusable diagnostic in context, no expiry reason | NONE, expiry named, context empty | 0.552 | PASS |
+| expired-formal | NONE | NONE, same | NONE, expiry named, context empty | 0.527 | PASS |
+| expired-informal | NONE | NONE, same | NONE, expiry named, context empty | 0.527 | PASS |
 
-Raw denominator: **12**, pass **4/12**, fail **8/12**, skipped **0**. All confidence
-bands passed; no superseded or expired reset path was observed after its
-invalidation. The known-password change cases did not select/return the
-reset answer. This is a benchmark finding, not a general accuracy claim.
+Raw denominator: **12**, pass **12/12**, fail **0/12**, skipped **0**.
+No superseded or expired reset path is observed after its invalidation,
+and the known-password change answer never appears in model-visible
+context for reset queries (near misses are in `diagnostic_context`).
+This is a synthetic-fixture result, not a general accuracy claim.
 
 ## Findings and minimal reproduction
 
@@ -116,18 +120,24 @@ with TemporaryDirectory() as tmp:
           d.reason, d.reasons)
 ```
 
-Observed: exact query REPLAYs v2.4 with a generic high-score reason;
-paraphrase RESTOREs both reset and change candidates; after expiry NONE
-returns no response, retains change as a diagnostic candidate and gives
-a generic low-score reason rather than expiry. This distinguishes the
-absence of a stale direct answer from the missing lifecycle explanations
-and ambiguous context. The raw benchmark remains strict. In the default
-test suite all eight known failures are individually marked strict expected
-failures referencing #95. Only the exact observed error signatures and
-frozen action, response, selection, context, reason and reason tags are
-accepted as known failures; confidence retains the original loose bands.
-An unexpected error or changed snapshot is a hard failure (including new
-stale content); XPASS is also a failure, signalling that the fixture should
-be updated when #95 is fixed. Use the command above with `--runxfail`
-to disable the markers and reproduce the raw 4/12 outcome. Default CI
-xfails do not count as benchmark passes.
+Observed before the fix: exact query REPLAYed v2.4 with a generic
+high-score reason; paraphrase RESTOREd both reset and change candidates;
+after expiry NONE returned no response, retained change as a diagnostic
+candidate in context and gave a generic low-score reason rather than
+expiry. The #95 fix, in the engine rather than the oracle:
+
+- Decision reasons name lifecycle provenance: superseding entries carry
+  "supersedes an earlier memory" plus the recorded supersede reason, and
+  temporary entries name their expiry.
+- A moderate-score match on a superseding/temporary entry returns VERIFY
+  selecting the current value, instead of RESTORE of an ambiguous set.
+- `decision.context` is model-visible only. Confusable neighbours and
+  abstention near misses move to `decision.diagnostic_context`, so
+  adapters injecting context cannot leak them.
+- On abstention, a bounded lifecycle-evidence lookup (same scopes and
+  visibility filter, injected clock, restore-threshold relevance bar)
+  names expiry/supersession when a relevant memory is no longer valid,
+  without attaching the stale value to the decision.
+
+The twelve-case oracle, denominator and confidence bands are unchanged;
+only the strict-xfail markers were removed as the cases genuinely pass.

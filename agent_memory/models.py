@@ -235,7 +235,13 @@ class MemoryDecision(BaseModel):
     confidence: float
     response: str | None = None
     memory: MemoryEntry | None = None
+    # Model-visible candidates only: what an agent may inject as context.
+    # Near misses that were considered but not selected (below the restore
+    # bar, confusable neighbours, entity mismatches) live in
+    # diagnostic_context instead, so abstentions and pruned candidates
+    # cannot leak into a prompt through context (#95).
     context: list[RetrievalResult] = Field(default_factory=list)
+    diagnostic_context: list[RetrievalResult] = Field(default_factory=list)
     reason: str = ""
     matched: list[str] = Field(default_factory=list)
     reasons: list[str] = Field(default_factory=list)

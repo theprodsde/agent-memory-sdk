@@ -245,6 +245,22 @@ class DefaultPolicy(DecisionPolicy):
             )
 
         if score >= restore_threshold:
+            # A superseding or temporary value is where stale-reuse risk
+            # lives: an exact match may replay, but a moderate lexical
+            # match must select the current value for verification rather
+            # than restore an ambiguous candidate set (#95).
+            if entry.supersedes or entry.expires_at is not None:
+                lifecycle = (
+                    "it superseded an earlier value"
+                    if entry.supersedes
+                    else "it is temporary and expires"
+                )
+                return (
+                    MemoryAction.VERIFY,
+                    score,
+                    "Moderate score on lifecycle-sensitive memory — "
+                    f"verify before reuse; {lifecycle}.",
+                )
             if self._should_verify(entry, score, verify_threshold):
                 return (
                     MemoryAction.VERIFY,

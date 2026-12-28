@@ -48,6 +48,18 @@ def build_reasons(result: RetrievalResult, policy: DecisionPolicy) -> list[str]:
     if result.entry.requires_verification:
         reasons.append("requires verification")
 
+    # Lifecycle provenance is part of the explanation, not decoration:
+    # a value that replaced an earlier one (or will expire) is exactly
+    # where stale-reuse risk lives, so name it (#95).
+    if result.entry.supersedes:
+        reasons.append("supersedes an earlier memory")
+        if result.entry.supersede_reason:
+            reasons.append(f"supersede reason: {result.entry.supersede_reason}")
+    if result.entry.expires_at is not None:
+        reasons.append(
+            f"temporary memory, expires at {result.entry.expires_at.isoformat()}"
+        )
+
     if result.entry.type.value in {"fact", "tool_output", "workflow"}:
         reasons.append("freshness-sensitive type")
 
@@ -62,12 +74,22 @@ def enrich_decision(
     restore_threshold: float,
 ) -> MemoryDecision:
     """Attach matched IDs, reason tags, and score breakdown to a decision."""
-    if not decision.context:
+    # Score tags describe the best candidate considered, which on an
+    # abstention may live in diagnostic_context (near miss, not handed
+    # to the model). matched stays model-visible context only.
+    best = (
+        decision.context[0]
+        if decision.context
+        else decision.diagnostic_context[0]
+        if decision.diagnostic_context
+        else None
+    )
+    if best is None:
         decision.matched = []
-        decision.reasons = ["no matching memories"]
+        if not decision.reasons:
+            decision.reasons = ["no matching memories"]
         return decision
 
-    best = decision.context[0]
     decision.matched = [r.entry.id for r in decision.context]
     # Preserve decision-layer reasons (entity mismatch, supporting /
     # truncated context): they explain eligibility, which score tags

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import re
 import time
 from collections.abc import Callable, Iterator
@@ -16,7 +17,7 @@ from agent_memory.models import (
     RetrievalResult,
 )
 from agent_memory.policy import DecisionPolicy, DefaultPolicy
-from agent_memory.retriever import MemoryRetriever
+from agent_memory.retriever import LifecycleEvidence, MemoryRetriever
 from agent_memory.streaming import ResolveStreamEvent
 
 log = get_logger(__name__)
@@ -113,9 +114,14 @@ class DecisionEngine:
         results = self._retrieve(
             query, top_k=top_k, scopes=scopes, where=where, as_of=as_of
         )
-        return self._decide_from_results(
+        decision = self._decide_from_results(
             query, results, mode=mode, enable_verify=enable_verify, started=t0
         )
+        if decision.action == MemoryAction.NONE and as_of is None:
+            decision = self._apply_lifecycle(
+                decision, self._lifecycle_evidence(query, scopes=scopes, where=where)
+            )
+        return decision
 
     async def adecide(
         self,
@@ -140,9 +146,15 @@ class DecisionEngine:
             )
         except Exception as exc:
             raise DecisionError(f"Retrieval failed during decide: {exc}") from exc
-        return self._decide_from_results(
+        decision = self._decide_from_results(
             query, results, mode=mode, enable_verify=enable_verify, started=t0
         )
+        if decision.action == MemoryAction.NONE and as_of is None:
+            evidence = await asyncio.to_thread(
+                self._lifecycle_evidence, query, scopes=scopes, where=where
+            )
+            decision = self._apply_lifecycle(decision, evidence)
+        return decision
 
     def decide_stream(
         self,
@@ -180,6 +192,10 @@ class DecisionEngine:
         decision = self._decide_from_results(
             query, results, mode=mode, enable_verify=enable_verify, started=t0
         )
+        if decision.action == MemoryAction.NONE and as_of is None:
+            decision = self._apply_lifecycle(
+                decision, self._lifecycle_evidence(query, scopes=scopes, where=where)
+            )
         yield ResolveStreamEvent.decision_event(decision)
 
     def _retrieve(
@@ -233,7 +249,7 @@ class DecisionEngine:
                 action=MemoryAction.NONE,
                 query=query,
                 confidence=0.0,
-                context=results,
+                diagnostic_context=results,
                 reason="No memory for the entity asked about.",
                 reasons=[reason],
             )
@@ -289,66 +305,151 @@ class DecisionEngine:
             action = MemoryAction.RESTORE
             reason = "Verification disabled — restoring memory as context instead."
         if action == MemoryAction.RESTORE:
+            context, diagnostic, reasons = self._supporting_context(query, results)
             return MemoryDecision(
                 action=MemoryAction.RESTORE,
                 query=query,
                 confidence=confidence,
-                context=results,
+                context=context,
+                diagnostic_context=diagnostic,
                 reason=reason,
+                reasons=reasons,
             )
 
-        return MemoryDecision(
-            action=MemoryAction.NONE,
-            query=query,
-            confidence=confidence,
-            context=results,
-            reason=reason,
-        )
+        return self._none_decision(query, confidence, results, reason)
 
     def _decide_replay(self, query: str, best: RetrievalResult) -> MemoryDecision:
         if best.decision_score >= self.replay_threshold:
             return self._finalize_replay(query, best, "Replay mode — match found.", [best])
-        return MemoryDecision(
-            action=MemoryAction.NONE,
-            query=query,
-            confidence=best.decision_score,
-            context=[best],
-            reason="Replay mode — no match above replay threshold.",
+        return self._none_decision(
+            query, best.decision_score, [best],
+            "Replay mode — no match above replay threshold.",
         )
 
     def _decide_restore(self, query: str, results: list[RetrievalResult]) -> MemoryDecision:
         best = results[0]
         if best.decision_score >= self.restore_threshold:
+            context, diagnostic, reasons = self._supporting_context(query, results)
             return MemoryDecision(
                 action=MemoryAction.RESTORE,
                 query=query,
                 confidence=best.decision_score,
-                context=results,
+                context=context,
+                diagnostic_context=diagnostic,
                 reason="Restore mode — returning relevant memories as context.",
+                reasons=reasons,
             )
-        return MemoryDecision(
-            action=MemoryAction.NONE,
-            query=query,
-            confidence=best.decision_score,
-            context=results,
-            reason="Restore mode — no match above restore threshold.",
+        return self._none_decision(
+            query, best.decision_score, results,
+            "Restore mode — no match above restore threshold.",
         )
 
     def _decide_verify(self, query: str, results: list[RetrievalResult]) -> MemoryDecision:
         best = results[0]
         if best.decision_score >= self.restore_threshold:
             return self._finalize_verify(query, best, "Verify mode — memory requires validation.", results)
+        return self._none_decision(
+            query, best.decision_score, results,
+            "Verify mode — no match above restore threshold.",
+        )
+
+    def _none_decision(
+        self,
+        query: str,
+        confidence: float,
+        results: list[RetrievalResult],
+        reason: str,
+    ) -> MemoryDecision:
+        """Abstain without handing near misses to the model (#95).
+
+        Candidates that did not clear the bar are diagnostics, not
+        context: adapters inject ``context`` into prompts, so a
+        confusable neighbour retained there leaks on an abstention.
+        """
         return MemoryDecision(
             action=MemoryAction.NONE,
             query=query,
-            confidence=best.decision_score,
-            context=results,
-            reason="Verify mode — no match above restore threshold.",
+            confidence=confidence,
+            diagnostic_context=results,
+            reason=reason,
+            reasons=(
+                ["confusable context pruned below restore threshold"]
+                if results
+                else []
+            ),
         )
+
+    def _lifecycle_evidence(
+        self,
+        query: str,
+        *,
+        scopes: list[MemoryScope] | None,
+        where: Callable[[MemoryEntry], bool] | None,
+    ) -> list[LifecycleEvidence]:
+        # Explanation lookup must never break the abstention itself:
+        # a failed history search quarantines to the generic reason.
+        try:
+            return self._retriever.lifecycle_evidence(
+                query, scopes=scopes, where=where,
+                min_score=self.restore_threshold,
+            )
+        except Exception:
+            log.warning(
+                "lifecycle evidence lookup failed query=%r", query, exc_info=True
+            )
+            return []
+
+    @staticmethod
+    def _apply_lifecycle(
+        decision: MemoryDecision, evidence: list[LifecycleEvidence]
+    ) -> MemoryDecision:
+        """Name expiry/supersession when it explains an abstention.
+
+        The stale value itself is never attached to the decision —
+        only the lifecycle fact and when it took effect.
+        """
+        if not evidence or any(
+            "entity mismatch" in reason for reason in decision.reasons
+        ):
+            return decision
+        # Expiry outranks supersession: a temporary rollout that expired
+        # also superseded its predecessor, but expiry is why nothing
+        # current remains.
+        chosen = next(
+            (item for item in evidence if item.kind == "expired"), evidence[0]
+        )
+        entry = chosen.entry
+        if chosen.kind == "expired":
+            when = entry.expires_at.isoformat() if entry.expires_at else "unknown"
+            decision.reason = (
+                "Matching memory expired — no current memory applied."
+            )
+            lifecycle_reason = (
+                f"expired memory matched but is no longer valid "
+                f"(expired at {when})"
+            )
+        else:
+            when = entry.valid_until.isoformat() if entry.valid_until else "unknown"
+            decision.reason = (
+                "Matching memory was superseded — no current memory applied."
+            )
+            lifecycle_reason = (
+                f"superseded memory matched but is no longer current "
+                f"(superseded at {when})"
+            )
+        decision.reasons = [lifecycle_reason] + [
+            reason
+            for reason in decision.reasons
+            if reason not in {"no memories stored", "no matching memories"}
+        ]
+        log.debug(
+            "decide NONE lifecycle=%s entry=%s", chosen.kind, entry.id[:8]
+        )
+        return decision
 
     def _supporting_context(
         self, query: str, results: list[RetrievalResult]
-    ) -> tuple[list[RetrievalResult], list[str]]:
+    ) -> tuple[list[RetrievalResult], list[RetrievalResult], list[str]]:
         """Best hit plus candidates answering other parts of the query.
 
         VERIFY/REPLAY used to truncate context to the single best hit, so a
@@ -359,10 +460,12 @@ class DecisionEngine:
         named in the query and it clears a lower relevance floor — the
         attribute mention is the evidence it answers part of the question.
         Attribute-named candidates below the floor are reported as
-        truncated context instead of vanishing silently.
+        truncated context instead of vanishing silently. Every other
+        candidate is a confusable neighbour: it moves to
+        diagnostic_context, never model-visible context (#95).
         """
         if not results:
-            return [], []
+            return [], [], []
         query_tokens = {
             t.lower() for t in re.findall(r"[a-z0-9][a-z0-9\-]*", query.lower())
         }
@@ -371,6 +474,7 @@ class DecisionEngine:
             str((results[0].entry.metadata or {}).get("attribute") or "")
         }
         truncated = False
+        diagnostic: list[RetrievalResult] = []
         for result in results[1:]:
             attribute = str((result.entry.metadata or {}).get("attribute") or "")
             attribute_named = bool(attribute) and any(
@@ -378,6 +482,7 @@ class DecisionEngine:
                 for token in attribute.split() if len(token) > 2
             )
             if attribute and attribute in seen_attributes:
+                diagnostic.append(result)
                 continue
             # Score alone is not enough: a high-scoring neighbour can be
             # an inverted/stale-shaped fact about the same topic, and
@@ -386,20 +491,26 @@ class DecisionEngine:
             if attribute_named and result.final_score >= 0.35:
                 context.append(result)
                 seen_attributes.add(attribute)
-            elif attribute_named:
-                truncated = True
+            else:
+                diagnostic.append(result)
+                if attribute_named:
+                    truncated = True
         reasons: list[str] = []
         if len(context) > 1:
             reasons.append("supporting context included for compound query")
         if truncated:
             reasons.append("context truncated: attribute candidate below floor")
-        return context, reasons
+        if diagnostic:
+            reasons.append(
+                "confusable context pruned: candidate not answering the query"
+            )
+        return context, diagnostic, reasons
 
     def _finalize_replay(
         self, query: str, best: RetrievalResult, reason: str,
         results: list[RetrievalResult],
     ) -> MemoryDecision:
-        context, reasons = self._supporting_context(query, results)
+        context, diagnostic, reasons = self._supporting_context(query, results)
         updated = self._retriever.record_access(best.entry)
         best.entry = updated
         log.debug(
@@ -413,6 +524,7 @@ class DecisionEngine:
             response=updated.response,
             memory=updated,
             context=context,
+            diagnostic_context=diagnostic,
             reason=reason,
             reasons=reasons,
         )
@@ -421,7 +533,7 @@ class DecisionEngine:
         self, query: str, best: RetrievalResult, reason: str,
         results: list[RetrievalResult],
     ) -> MemoryDecision:
-        context, reasons = self._supporting_context(query, results)
+        context, diagnostic, reasons = self._supporting_context(query, results)
         log.debug(
             "VERIFY  conf=%.2f  matched=%r  type=%s",
             best.decision_score, best.entry.query[:60], best.entry.type.value,
@@ -432,6 +544,7 @@ class DecisionEngine:
             confidence=best.decision_score,
             memory=best.entry,
             context=context,
+            diagnostic_context=diagnostic,
             reason=reason,
             reasons=reasons,
         )

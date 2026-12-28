@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Lifecycle reasons and confusable context (#95).** Decisions on
+  superseding/temporary memories now name supersession (with the recorded
+  reason) and expiry; a moderate-score paraphrase of such a memory returns
+  `VERIFY` selecting the current value instead of `RESTORE` of an ambiguous
+  set. `decision.context` is model-visible only — confusable neighbours and
+  abstention near misses move to the new `decision.diagnostic_context` — and
+  an abstention explained by an expired/superseded match names that lifecycle
+  event without exposing the stale value. Support-FAQ scenario: raw 4/12 →
+  12/12, oracle unchanged. Behaviour change: code reading near misses from
+  `decision.context` on `NONE`/`RESTORE` should read `diagnostic_context`.
+
 ## [0.2.0] - 2026-12-27
 
 First release since 0.1.5 (2026-09-22). This is a minor bump, not a

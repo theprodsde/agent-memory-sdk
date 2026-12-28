@@ -115,83 +115,7 @@ def observations(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Observat
 
 
 
-# Proposed CI layout only: record exact known failure signatures without
-# relaxing the oracle. --runxfail always exposes the raw benchmark outcome.
-# Any different failure remains red; XPASS(strict) signals a fixed regression.
-class KnownScenarioFailure(AssertionError):
-    pass
-
-
-KNOWN_FAILURES = {
-    "new-exact": ("missing lifecycle explanation: supersed",),
-    "new-formal": (
-        "wrong decision", "wrong selected answer", "wrong, stale, or confusable value exposed",
-        "missing lifecycle explanation: supersed",
-    ),
-    "new-informal": (
-        "wrong decision", "wrong selected answer", "wrong, stale, or confusable value exposed",
-        "missing lifecycle explanation: supersed",
-    ),
-    "temporary-exact": ("missing lifecycle explanation: supersed",),
-    "temporary-formal": (
-        "wrong decision", "wrong selected answer", "wrong, stale, or confusable value exposed",
-        "missing lifecycle explanation: supersed",
-    ),
-    "expired-exact": ("wrong, stale, or confusable value exposed", "missing lifecycle explanation: expir"),
-    "expired-formal": ("wrong, stale, or confusable value exposed", "missing lifecycle explanation: expir"),
-    "expired-informal": ("wrong, stale, or confusable value exposed", "missing lifecycle explanation: expir"),
-}
-
-
-# Freeze the exact observed action, selected/response/context values and
-# reason shape. Only confidence varies within the original case bands.
-# A new stale value, action, selected answer, context candidate, or reason
-# must fail normally even if the aggregate error categories are unchanged.
-def _snapshot_signature(result: Observation) -> tuple:
-    return (result.action, result.response, result.selected, result.context,
-            result.reason, result.reasons)
-
-
-def _replay_snapshot(answer: str) -> tuple:
-    return (MemoryAction.REPLAY, answer, answer, (answer,),
-            "High composite score — replaying stored response.",
-            ("high semantic match", "keyword match", "prior usage", "high confidence memory"))
-
-
-def _restore_snapshot(answer: str) -> tuple:
-    return (MemoryAction.RESTORE, None, None, (answer, CHANGE),
-            "Moderate score — restoring memory as context for synthesis.",
-            ("moderate semantic match", "keyword match", "prior usage", "high confidence memory"))
-
-
-EXPIRED_SNAPSHOT = (
-    MemoryAction.NONE, None, None, (CHANGE,),
-    "Low composite score — no memory applied.",
-    ("prior usage", "high confidence memory", "below restore threshold"),
-)
-KNOWN_SNAPSHOTS = {
-    "new-exact": _replay_snapshot(CURRENT),
-    "new-formal": _restore_snapshot(CURRENT),
-    "new-informal": _restore_snapshot(CURRENT),
-    "temporary-exact": _replay_snapshot(TEMP),
-    "temporary-formal": _restore_snapshot(TEMP),
-    "expired-exact": EXPIRED_SNAPSHOT,
-    "expired-formal": EXPIRED_SNAPSHOT,
-    "expired-informal": EXPIRED_SNAPSHOT,
-}
-
-
-def _parameter(case: Case):
-    if case.id in KNOWN_FAILURES:
-        return pytest.param(
-            case, id=case.id, marks=pytest.mark.xfail(
-                strict=True, raises=KnownScenarioFailure,
-                reason="Known benchmark finding: #95 (lifecycle reasons and confusable lexical context)",
-            ),
-        )
-    return pytest.param(case, id=case.id)
-
-@pytest.mark.parametrize("case", [_parameter(case) for case in CASES])
+@pytest.mark.parametrize("case", CASES, ids=[case.id for case in CASES])
 def test_support_faq_scenario(observations: dict[str, Observation], case: Case) -> None:
     result = observations[case.id]
     values = (result.response, result.selected, *result.context)
@@ -218,7 +142,4 @@ def test_support_faq_scenario(observations: dict[str, Observation], case: Case) 
         errors.append("no explanation")
     if case.reason_stem and case.reason_stem not in explanation:
         errors.append("missing lifecycle explanation: " + case.reason_stem)
-    if (errors and tuple(errors) == KNOWN_FAILURES.get(case.id)
-            and _snapshot_signature(result) == KNOWN_SNAPSHOTS.get(case.id)):
-        raise KnownScenarioFailure(case.id, errors, result)
     assert not errors, (case.id, errors, result)
