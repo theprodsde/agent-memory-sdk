@@ -1,0 +1,276 @@
+# PR format check — friendly, actionable errors for contributors.
+# Security: pull_request_target is used ONLY to comment on fork PRs.
+# This workflow never checks out or executes PR code; it reads PR
+# metadata (title/body/changed file names) through the API only.
+name: PR Check
+
+on:
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  pr-check:
+    name: PR format check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate PR title, description and changed files
+        uses: actions/github-script@v7
+        with:
+          script: |
+            // PR format validation — pure functions, no I/O, so the same logic is
+            // unit-tested locally and inlined into .github/workflows/pr-check.yml.
+            // Every error is written for a first-time contributor: what is wrong,
+            // the exact expected format with a copy-paste example, and where to fix it.
+
+            const TITLE_PATTERN =
+              /^(feat|fix|docs|test|refactor|chore|perf|build|ci)(\([a-z0-9][a-z0-9-]*\))?: .{10,}$/;
+            const TITLE_MAX_LENGTH = 72;
+            const MIN_SECTION_CHARS = 40;
+
+            function stripComments(text) {
+              return (text || "").replace(/<!--[\s\S]*?-->/g, "");
+            }
+
+            // Return the text under "## <heading>" up to the next "## " heading.
+            function section(body, heading) {
+              const pattern = new RegExp(
+                `^##\\s+${heading}\\s*$([\\s\\S]*?)(?=^##\\s|(?![\\s\\S]))`,
+                "im",
+              );
+              const match = stripComments(body).match(pattern);
+              return match ? match[1].trim() : null;
+            }
+
+            function validateTitle(title, errors, warnings) {
+              if (!TITLE_PATTERN.test(title || "")) {
+                errors.push({
+                  title: "PR title format",
+                  wrong: `Your title is \`${title || "(empty)"}\`. It must start with a type, a colon, then a short description (10+ characters).`,
+                  example:
+                    "fix(decision): NONE reason for non-empty store (#89)\n" +
+                    "Allowed types: feat, fix, docs, test, refactor, chore, perf, build, ci. " +
+                    "The (scope) part is optional.",
+                  where:
+                    "Edit the title: open your PR → **Edit** button next to the title → save. The check re-runs automatically.",
+                });
+              } else if (title.length > TITLE_MAX_LENGTH) {
+                warnings.push({
+                  title: "PR title is long",
+                  wrong: `Title is ${title.length} characters; ${TITLE_MAX_LENGTH} or fewer reads better in lists and changelogs.`,
+                  example: "fix(decision): NONE reason for non-empty store (#89)",
+                  where: "Optional: shorten via the **Edit** button next to the title.",
+                });
+              }
+            }
+
+            function validateBody(body, errors) {
+              const whatWhy = section(body, "What and why");
+              if (!whatWhy || whatWhy.length < MIN_SECTION_CHARS) {
+                errors.push({
+                  title: "“What and why” section is missing or too short",
+                  wrong:
+                    "Reviewers need 2–5 sentences: what this changes and why. " +
+                    "The template comment alone does not count.",
+                  example:
+                    "## What and why\n\n" +
+                    "The NONE reason said “No memories stored yet” even when the store " +
+                    "had entries, which misleads debugging. This returns a generic " +
+                    "no-match reason for non-empty stores instead.",
+                  where:
+                    "Edit the description: PR page → **⋯** menu on the description → **Edit** → fill the section → **Update comment**.",
+                });
+              }
+
+              const linked = section(body, "Linked issue");
+              if (!linked || !/#\d+/.test(linked)) {
+                errors.push({
+                  title: "No linked issue",
+                  wrong:
+                    "The “Linked issue” section must reference an issue number so the " +
+                    "work is traceable and the issue closes on merge.",
+                  example:
+                    "## Linked issue\n\nFixes #89\n\n(Use `Refs #89` instead if this PR does not fully close it. " +
+                    "No issue yet? Open one first, or write `Refs #78` for the parent validation issue.)",
+                  where: "Edit the description (⋯ → Edit) and add the issue reference.",
+                });
+              }
+
+              const type = section(body, "Type of change");
+              if (!type || !/- \[x\]/i.test(type)) {
+                errors.push({
+                  title: "Type of change not selected",
+                  wrong: "Tick exactly one type so reviewers know what to expect.",
+                  example: "- [x] Bug fix\n- [ ] New feature",
+                  where:
+                    "Edit the description and change `[ ]` to `[x]` on one line — or click the checkbox directly on the PR page.",
+                });
+              }
+
+              const evidence = section(body, "Test evidence");
+              const evidenceClean = (evidence || "")
+                .replace(/```[a-z]*|```/g, "")
+                .replace(/\(commands \+ results here\)/g, "")
+                .trim();
+              if (evidenceClean.length < MIN_SECTION_CHARS) {
+                errors.push({
+                  title: "Test evidence is missing",
+                  wrong:
+                    "Paste the exact commands you ran and their results. " +
+                    "“Tests pass” without commands/results cannot be verified.",
+                  example:
+                    "## Test evidence\n\n```text\n" +
+                    "python -m pytest tests/test_decision_quality.py -q\n" +
+                    "12 passed in 4.52s\n```\n\n" +
+                    "Could not run tests? Say why here instead — that also passes this check.",
+                  where: "Edit the description (⋯ → Edit) and paste your terminal output.",
+                });
+              }
+
+              const checklist = section(body, "Checklist");
+              const unticked = checklist
+                ? (checklist.match(/- \[ \]/g) || []).length
+                : null;
+              if (checklist === null || unticked > 0) {
+                errors.push({
+                  title: "Checklist not completed",
+                  wrong:
+                    checklist === null
+                      ? "The template checklist section is missing."
+                      : `${unticked} checklist item(s) are still unticked. Each one is a real review criterion here (real/useful tests, changelog, no static word-list hacks or magic numbers, clean code/SOLID).`,
+                  example: "- [x] Tests added/updated, and they look real and useful …",
+                  where:
+                    "Click each checkbox on the PR page, or edit the description and change `[ ]` to `[x]`. " +
+                    "If an item truly does not apply, tick it and note why in “What and why”.",
+                });
+              }
+            }
+
+            function validateFiles(files, body, errors) {
+              const names = files || [];
+              const touchesSource = names.some(
+                (f) => f.startsWith("agent_memory/") || f.startsWith("mcp_server/"),
+              );
+              const touchesTests = names.some((f) => f.startsWith("tests/"));
+              const touchesChangelog = names.includes("CHANGELOG.md");
+              const docsOnly = names.every(
+                (f) => f.endsWith(".md") || f.startsWith(".github/"),
+              );
+              const bodyText = stripComments(body).toLowerCase();
+              const explainsNoTests = /no tests? (needed|required)|tests? not (needed|applicable)/.test(bodyText);
+              const explainsNoChangelog = /no changelog|changelog not (needed|applicable|required)/.test(bodyText);
+
+              if (touchesSource && !touchesTests && !explainsNoTests) {
+                errors.push({
+                  title: "Source changed but no tests changed",
+                  wrong:
+                    "Files under `agent_memory/` or `mcp_server/` changed, but nothing under `tests/`. " +
+                    "Behaviour changes need a test that would fail without the change.",
+                  example:
+                    "Add a test in tests/ (realistic data, assert the decision and its reason), then:\n" +
+                    "git add tests/ && git commit -m \"test: cover <behaviour>\" && git push",
+                  where:
+                    "Push a new commit to the same branch — the PR updates itself. " +
+                    "Genuinely no test needed? Write “No tests needed because …” in the description instead.",
+                });
+              }
+
+              if (!touchesChangelog && !docsOnly && !explainsNoChangelog) {
+                errors.push({
+                  title: "CHANGELOG.md not updated",
+                  wrong:
+                    "User-visible changes get a line under `## [Unreleased]` in CHANGELOG.md, " +
+                    "so the next release notes write themselves.",
+                  example:
+                    "## [Unreleased]\n\n### Fixed\n- NONE reason no longer claims the store is empty when it has entries (#89).",
+                  where:
+                    "Edit CHANGELOG.md, commit, and push to the same branch. " +
+                    "Docs-only or internal-only change? Write “No changelog needed because …” in the description.",
+                });
+              }
+            }
+
+            function validatePr({ title, body, files }) {
+              const errors = [];
+              const warnings = [];
+              validateTitle(title, errors, warnings);
+              validateBody(body || "", errors);
+              validateFiles(files, body || "", errors);
+              return { errors, warnings };
+            }
+
+            function formatComment({ errors, warnings }) {
+              const marker = "<!-- pr-check-bot -->";
+              if (errors.length === 0) {
+                let text =
+                  `${marker}\n✅ **PR format check passed** — title, description, ` +
+                  `linked issue, test evidence and checklist all look good. ` +
+                  `CI still needs to run and go green before merge. Thanks for contributing!`;
+                if (warnings.length > 0) {
+                  text += "\n\n**Optional improvements**\n" + warnings.map(formatItem).join("\n");
+                }
+                return text;
+              }
+              return (
+                `${marker}\n👋 **Thanks for the PR! A few format items need fixing before review** ` +
+                `(${errors.length} must-fix). Each item below says exactly what to change, ` +
+                `with a copy-paste example. Fix them and this comment updates itself — ` +
+                `no need to open a new PR.\n\n` +
+                `## ❌ Must fix\n\n` +
+                errors.map(formatItem).join("\n") +
+                (warnings.length > 0
+                  ? `\n## ⚠️ Optional improvements\n\n` + warnings.map(formatItem).join("\n")
+                  : "") +
+                `\n\nStuck on any item? Reply here and a maintainer will help — ` +
+                `guidance on your PR is part of the deal, especially for first-time contributors.`
+              );
+            }
+
+            function formatItem(item, index) {
+              return (
+                `### ${index + 1}. ${item.title}\n` +
+                `**What's wrong:** ${item.wrong}\n\n` +
+                `**Copy-paste example:**\n\`\`\`\n${item.example}\n\`\`\`\n` +
+                `**Where to fix:** ${item.where}\n`
+              );
+            }
+
+            const pr = context.payload.pull_request;
+            const files = await github.paginate(
+              github.rest.pulls.listFiles,
+              { owner: context.repo.owner, repo: context.repo.repo, pull_number: pr.number, per_page: 100 },
+            );
+            const result = validatePr({
+              title: pr.title,
+              body: pr.body || "",
+              files: files.map((f) => f.filename),
+            });
+            const comment = formatComment(result);
+
+            // Update our previous comment instead of spamming new ones.
+            const comments = await github.paginate(
+              github.rest.issues.listComments,
+              { owner: context.repo.owner, repo: context.repo.repo, issue_number: pr.number, per_page: 100 },
+            );
+            const ours = comments.find((c) => c.body && c.body.includes("<!-- pr-check-bot -->"));
+            if (ours) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner, repo: context.repo.repo,
+                comment_id: ours.id, body: comment,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner, repo: context.repo.repo,
+                issue_number: pr.number, body: comment,
+              });
+            }
+
+            if (result.errors.length > 0) {
+              core.setFailed(
+                `PR format check: ${result.errors.length} must-fix item(s). ` +
+                `See the bot comment on the PR — each item has a copy-paste example and where to fix it.`,
+              );
+            }
