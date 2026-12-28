@@ -56,6 +56,51 @@ Guidelines:
   for scoring, `tests/test_scale.py` for performance regressions,
   `tests/test_mcp_server.py` for the MCP reply contract.
 
+## PR title and description (bot-checked)
+
+A bot checks every PR's format and comments with exact, copy-paste fixes
+if anything is missing. Editing the title/description or pushing a commit
+re-runs the check and updates that same comment. Nothing is auto-closed
+for formatting — fix the items and review proceeds.
+
+**Title:** `type(scope): short description (#issue)` — type is one of
+`feat, fix, docs, test, refactor, chore, perf, build, ci`; scope optional.
+Example: `fix(decision): NONE reason for non-empty store (#89)`
+
+**Description:** fill in the template that appears when you open the PR —
+what and why, linked issue (`Fixes #123`), type of change, test evidence
+(exact commands + results), and the checklist. Source changes need tests;
+user-visible changes need a `CHANGELOG.md` line under `[Unreleased]`
+(or a one-line explanation in the description of why not).
+
+**Self-check before opening** (30 seconds, saves a bot round-trip):
+
+1. Title matches the format above and is 72 characters or fewer.
+2. Every template section is filled — no leftover `<!-- comments -->`
+   or `(commands + results here)` placeholders.
+3. Linked issue number is present; one type box and every checklist
+   box is ticked (`[x]`).
+4. `git diff --stat origin/main` — if `agent_memory/` or `mcp_server/`
+   changed, `tests/` changed too; `CHANGELOG.md` updated or explained.
+5. Test evidence pasted from your terminal, not paraphrased.
+
+**Review and merge rules:**
+
+- CI must actually run and go green before anything merges to `main`.
+  First-time fork PRs may sit at 0 check runs until a maintainer approves
+  the workflow runs in the Actions tab — ping us if yours is stuck.
+- Contributor PRs are merged with a merge commit so your authorship and
+  contribution credit count properly, with a thank-you comment.
+- Core-functionality fixes (decision engine correctness) are maintainer
+  work; contributor-friendly work is labelled `good first issue` /
+  `help wanted`. If you offer help on an issue, we assign it to you and
+  review your PR with feedback rather than implementing it ourselves.
+- Tests must look real and useful: realistic questions/data, meaningful
+  assertions on the decision and its reason, failures reported honestly.
+- No static word-list hacks or magic numbers: constants are named,
+  documented with why, and configurable where sensible. Code follows
+  clean-code / SOLID with why-comments and handled errors.
+
 ## Release process
 
 Maintainers: push a `v*` tag; the release workflow builds, tests, publishes

@@ -1,0 +1,31 @@
+name: Bug report
+description: Something behaves incorrectly — a wrong/stale decision, a crash, a broken example
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: Smallest runnable code/commands that show the bug. Realistic data, please.
+      render: python
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version / commit
+      description: e.g. agent-memory-sdk 0.2.0, Python 3.12, lexical or semantic mode
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Actual output / decision + reason
+      description: Paste decision action, confidence and reason if relevant.
