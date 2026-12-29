@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Tail-latency benchmark percentiles.** Perf output and plots now
+  report p99/p99.9/p99.99/max with sample/exceedance counts and
+  reliability flags by default; `perf.py --tail-samples 10000` and
+  `run_benchmark.py --with-perf` (10k warm-uncached samples/arm by
+  default) measure the tail instead of p50 alone. At n=10,024/arm
+  on a throttled shared VM: decision p99 195.0 ms, p99.9 247.7 ms,
+  p99.99 282.7 ms (near-max, ~1 exceedance, flagged unreliable);
+  naive retrieval p99 69.3 ms, p99.9 96.9 ms, p99.99 183.2 ms.
 - **Past-intent serving.** Temporal intent (current / previous /
   comparative) is classified by closed-class grammar in injected
   `DecisionConfig`, shared with the LongMemEval answer-aware metric.
