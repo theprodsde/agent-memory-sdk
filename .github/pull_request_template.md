@@ -38,11 +38,16 @@ Fixes #
 
 ## Checklist
 
-- [ ] Tests added/updated, and they look real and useful — realistic
-      questions/data, meaningful assertions on the decision and its
-      reason, failures reported honestly (not generic filler)
-- [ ] `CHANGELOG.md` updated under `[Unreleased]` (or explained above
-      why not, e.g. docs-only)
+<!-- Tick each item, or leave it unticked and add "n/a — reason" on the
+     same line (e.g. docs-only PRs). Never tick falsely: the bot checks
+     ticks against the diff. -->
+
+- [ ] Tests added/updated (or mark n/a with reason), and they look real
+      and useful — realistic questions/data, meaningful assertions on
+      the decision and its reason, failures reported honestly (not
+      generic filler)
+- [ ] `CHANGELOG.md` updated under `[Unreleased]` (or mark n/a with
+      reason, e.g. docs-only)
 - [ ] Docs updated if behaviour or usage changed (or not applicable)
 - [ ] No static word-list hacks or magic numbers — constants are named,
       documented with why, and injected/configurable where sensible
