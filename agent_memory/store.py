@@ -114,9 +114,18 @@ def _normalize_token(token: str) -> str:
     return token
 
 
-def _content_tokens(text: str) -> set[str]:
-    tokens = {_normalize_token(t) for t in _tokenize(text) if t not in STOP_WORDS}
-    return tokens
+def content_tokens(text: str) -> set[str]:
+    """Content words of *text*: tokenised, stop words removed, plural-folded.
+
+    The single tokenisation/stop-word definition for the SDK — retrieval
+    coverage, dynamic stop words, and decision-layer similarity all use
+    this rather than carrying their own word lists.
+    """
+    return {_normalize_token(t) for t in _tokenize(text) if t not in STOP_WORDS}
+
+
+# Backwards-compatible private alias (internal callers predate the public name).
+_content_tokens = content_tokens
 
 
 def query_coverage(query: str, document: str) -> float:

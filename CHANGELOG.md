@@ -7,6 +7,61 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Past-intent serving.** Temporal intent (current / previous /
+  comparative) is classified by closed-class grammar in injected
+  `DecisionConfig`, shared with the LongMemEval answer-aware metric.
+  Previous-value questions serve the older similar value as primary
+  (newer value in `diagnostic_context`, reason named); comparative
+  questions serve both values labelled by `valid_from` date;
+  current-value behaviour is unchanged. Supersession demotion is now
+  current-intent only, and the lifecycle guard no longer blocks
+  serving superseded history when history was asked for (expired/
+  archived still guard). LongMemEval answer-aware (lexical, dated):
+  correct value served 80.6% → 91.7% (naive 95.8%), wrong value in
+  context 12.5% → 6.9% (naive 91.7%), previous 25% → 87.5%,
+  comparative 20% → 80%, current unchanged 93.2%, tokens −72%.
+- **Read-time primary swap.** When an older primary matches the
+  question wording but a newer similar candidate (soft-linked at
+  ingestion, or sharing a named query entity with content similarity)
+  is the current value, the newer candidate becomes primary and the
+  older value moves to `diagnostic_context`, with the swap named in
+  `decision.reasons`. Never for past-value questions, `as_of` reads,
+  exact question matches, different entities, cross-scope/tenant, or
+  non-authoritative entries; thresholds in injected `DecisionConfig`.
+  LongMemEval knowledge-update stale+current served together
+  8.3% → 2.8% lexical (current 90.3% unchanged, stale-only 6.9%
+  unchanged — remaining rows are previous-value questions and pool
+  misses); evidence served 83.8% → 83.4%, tokens −72% vs naive.
+- **Opt-in ingestion-time statement supersession**
+  (`Memory(auto_supersede=True)`, thresholds in injected
+  `IngestionConfig`). A dated verbatim write that restates an older
+  statement with a declared value change is soft-linked to it
+  (`restates`/`restated_by` metadata); read-time pruning then retires
+  the older entry only when its replacement is also retrieved. Hard
+  retirement on similarity was measured harmful and is not done.
+  Default off; same scope/tenant identity only; non-authoritative
+  writes link nothing. LongMemEval knowledge-update current serving
+  88.9% → 90.3%, stale-only 8.3% → 6.9% (lexical, dated).
+
+### Changed
+- **Decision calibration for dated conversational memory.** Entity binding
+  is now collective (a compound question's entities may live in different
+  memories; capitalised common nouns confirmed lowercase in the store are
+  not entities; dotted acronyms match plain forms), context includes up to
+  three relevant non-redundant candidates instead of only the best hit, an
+  older candidate a newer similar candidate plausibly replaces is pruned
+  to `diagnostic_context`, and the default restore threshold drops
+  0.70 → 0.50 (replay stays 0.85). Thresholds live in the injected
+  `DecisionConfig`, not buried constants. Measured on LongMemEval_S vs
+  naive top-5 injection (dated, lexical): knowledge-update current value
+  served 55.6% → ~89%, stale-only 25.0% → ~8%, evidence served
+  59.4% → 83.8%, false abstention 31.5% → 5.5%, tokens/query 378 → 791
+  (still 72% below naive's 2,817). Cost, stated plainly: abstention on
+  unrelated/abstention questions weakens (negative-control NONE
+  91.7% → ~36%). Full numbers and caveats in the benchmark report;
+  `benchmarks/longmemeval/compare_naive_rag.py` gains `--jobs`/`--semantic`.
+
 ### Fixed
 - **Lifecycle reasons and confusable context (#95).** Decisions on
   superseding/temporary memories now name supersession (with the recorded

@@ -12,6 +12,7 @@ from agent_memory.benchmarks.harness import (
 from agent_memory.clock import ManualClock
 from agent_memory.confidence import ConfidenceEvent, ConfidenceLearner, ConfidenceUpdate
 from agent_memory.decision import DecisionEngine
+from agent_memory.decision_context import DecisionConfig
 from agent_memory.entity_extractor import EntityExtractor, ExtractedMemory
 from agent_memory.eval import EvalDataset, EvalResult, format_eval_report, run_eval, run_eval_suite
 from agent_memory.exceptions import (
@@ -26,6 +27,7 @@ from agent_memory.exceptions import (
     RetrievalError,
 )
 from agent_memory.graph import MemoryEdge, MemoryGraph
+from agent_memory.ingestion import IngestionConfig
 from agent_memory.knowledge_graph import (
     CompositeExtractionStrategy,
     EntityExtractionStrategy,
@@ -104,11 +106,13 @@ __all__ = [
     "ConfidenceEvent",
     "ConfidenceLearner",
     "ConfidenceUpdate",
+    "DecisionConfig",
     "DecisionEngine",
     "DecisionPolicy",
     "DefaultPolicy",
     "EvalDataset",
     "EvalResult",
+    "IngestionConfig",
     "IsolationMode",
     "Memory",
     "MemoryAction",

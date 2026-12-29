@@ -331,17 +331,22 @@ class MemoryRetriever:
     # ------------------------------------------------------------------
 
     @staticmethod
-    def _store_kwargs(include_history: bool) -> dict[str, Any]:
+    def _store_kwargs(include_history: bool, include_archived: bool = False) -> dict[str, Any]:
         # A point-in-time read needs history rows the current-state path
         # filters out (superseded, since-expired), so it asks the store
         # for them and applies the interval filter in the pipeline.
         # Eligibility is decided against the injected clock, so the store
         # must not pre-filter by wall time first.
-        return (
+        kwargs: dict[str, Any] = (
             {"include_superseded": True, "include_expired": True}
             if include_history
             else {}
         )
+        if include_archived:
+            # Lifecycle evidence only: archived rows must never enter
+            # the eligible pool, they only explain an abstention.
+            kwargs["include_archived"] = True
+        return kwargs
 
     def _search_sync(
         self,
@@ -350,8 +355,9 @@ class MemoryRetriever:
         *,
         scopes: list[MemoryScope] | None,
         include_history: bool,
+        include_archived: bool = False,
     ) -> tuple[HitList, HitList]:
-        kwargs = self._store_kwargs(include_history)
+        kwargs = self._store_kwargs(include_history, include_archived)
         keyword: HitList | Exception
         try:
             keyword = self._store.keyword_search(
@@ -613,7 +619,7 @@ class MemoryRetriever:
         min_score: float,
         top_k: int = 10,
     ) -> list[LifecycleEvidence]:
-        """Relevant expired/superseded memories, for abstention reasons.
+        """Relevant expired/superseded/archived memories, for abstention reasons.
 
         Eligibility filtering removes these rows before the decision
         layer, so an expired exact match otherwise abstains with a
@@ -626,7 +632,8 @@ class MemoryRetriever:
         """
         now = as_utc(self._clock())
         vector_hits, keyword_hits = self._search_sync(
-            query, top_k, scopes=scopes, include_history=True
+            query, top_k, scopes=scopes, include_history=True,
+            include_archived=True,
         )
         evidence: list[LifecycleEvidence] = []
         for entry, semantic, keyword in self._fusion.fuse(vector_hits, keyword_hits):
@@ -634,7 +641,9 @@ class MemoryRetriever:
                 continue
             if where is not None and not where(entry):
                 continue
-            if entry.expires_at is not None and not _after(entry.expires_at, now):
+            if entry.archived:
+                kind = "archived"
+            elif entry.expires_at is not None and not _after(entry.expires_at, now):
                 kind = "expired"
             elif entry.valid_until is not None and not _after(entry.valid_until, now):
                 kind = "superseded"

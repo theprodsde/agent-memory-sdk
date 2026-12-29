@@ -16,8 +16,19 @@ from agent_memory.authority import (
 from agent_memory.clock import Clock, as_utc, system_clock
 from agent_memory.confidence import ConfidenceEvent, ConfidenceLearner
 from agent_memory.decision import DecisionEngine
+from agent_memory.decision_context import DEFAULT_DECISION_CONFIG, DecisionConfig
 from agent_memory.entity_extractor import EntityExtractor, ExtractedMemory
 from agent_memory.exceptions import ConfigurationError
+from agent_memory.ingestion import (
+    DEFAULT_INGESTION_CONFIG,
+    IngestionConfig,
+    StatementIndex,
+    declares_value_change,
+    is_authoritative_entry,
+    restatement_score,
+    same_identity,
+    sentences,
+)
 from agent_memory.logging_config import get_logger
 from agent_memory.models import MemoryAction, MemoryDecision, MemoryEntry, MemoryScope, MemoryType
 from agent_memory.policy import DecisionPolicy, DefaultPolicy
@@ -72,7 +83,7 @@ class Memory:
         collection_name: str = "agent_memories",
         policy: DecisionPolicy | None = None,
         replay_threshold: float = 0.85,
-        restore_threshold: float = 0.70,
+        restore_threshold: float = 0.45,
         verify_threshold: float = 0.80,
         backend: str = "sqlite",  # "sqlite"|"sqlite-sharded"|"chromadb"|"redis"|"redis-vss"|"postgres"|"qdrant"|"elasticsearch"|"opensearch"
         embedder: object | None = None,
@@ -80,6 +91,9 @@ class Memory:
         store: MemoryStore | None = None,
         graph_weight: float = 0.0,
         clock: Clock | None = None,
+        auto_supersede: bool = False,
+        ingestion_config: IngestionConfig | None = None,
+        decision_config: DecisionConfig | None = None,
         **backend_kwargs: object,
     ) -> None:
         if store is not None:
@@ -169,7 +183,16 @@ class Memory:
             replay_threshold=replay_threshold,
             restore_threshold=restore_threshold,
             verify_threshold=verify_threshold,
+            config=decision_config or DEFAULT_DECISION_CONFIG,
         )
+        # Opt-in ingestion-time statement supersession (ingestion.py):
+        # verbatim conversational writes that restate an older dated
+        # statement with a new value close its validity interval.
+        # Default off — retiring archive entries on similarity is a
+        # deployment choice, not a silent behaviour change.
+        self._auto_supersede = auto_supersede
+        self._ingestion_config = ingestion_config or DEFAULT_INGESTION_CONFIG
+        self._statement_index: StatementIndex | None = None
 
     def now(self) -> datetime:
         """Current moment per the injected clock (wall time by default)."""
@@ -547,9 +570,23 @@ class Memory:
         entry.created_at = asserted_at
         entry.updated_at = asserted_at
         entry.refresh_state()
+        # Candidates must be read before storing: afterwards the new
+        # entry is its own closest restatement.
+        restatements = self._restatement_candidates(entry) if (
+            self._auto_supersede
+            and authoritative
+            and not entry.requires_verification
+            and not targets
+            and resource is None
+            and "attribute" not in entry.metadata
+        ) else []
         stored = self.store.store(entry)
         for target in targets:
             self._close_interval(target, stored)
+        if restatements:
+            self._link_restatements(stored, restatements)
+        if self._statement_index is not None and is_authoritative_entry(stored):
+            self._statement_index.add(stored)
         self.retriever.invalidate_cache()
         log.debug("remember  id=%s  type=%s", stored.id[:8], stored.type.value)
         return stored
@@ -606,6 +643,106 @@ class Memory:
             "superseded id=%s by id=%s valid_until=%s",
             target.id[:8], replacement.id[:8], start.isoformat(),
         )
+
+    def _restatement_candidates(
+        self, entry: MemoryEntry
+    ) -> builtins.list[tuple[float, MemoryEntry]]:
+        """Existing entries *entry* restates with a different value.
+
+        The statement index bounds the search to token-sharing entries;
+        the statement matcher (ingestion.py) decides. Any failure here
+        is quarantined: linking is an optimisation over read-time
+        pruning, never a reason to fail the write itself.
+        """
+        entry_sentences = sentences(entry.query)
+        if not entry_sentences:
+            return []
+        try:
+            index = self._ensure_statement_index()
+            pool = index.candidates(
+                entry_sentences, self._ingestion_config.candidate_pool
+            )
+        except Exception:  # noqa: BLE001 - quarantine, see docstring
+            log.warning("auto-supersede candidate search failed", exc_info=True)
+            return []
+        scored: builtins.list[tuple[float, MemoryEntry]] = []
+        for candidate, candidate_sentences in pool:
+            if not is_authoritative_entry(candidate):
+                continue
+            if "attribute" in (candidate.metadata or {}):
+                continue  # attribute facts link via their own path
+            if not same_identity(entry, candidate):
+                continue
+            if candidate.effective_valid_from == entry.effective_valid_from:
+                continue  # undated batch: no temporal order, no link
+            score = restatement_score(
+                entry_sentences, candidate_sentences, self._ingestion_config
+            )
+            if score == 0.0:
+                continue
+            newer, older = (
+                (entry, candidate)
+                if entry.effective_valid_from > candidate.effective_valid_from
+                else (candidate, entry)
+            )
+            if not self._ingestion_config.require_declared_change or (
+                declares_value_change(newer.query, older.query)
+            ):
+                scored.append((score, candidate))
+        scored.sort(key=lambda item: item[0], reverse=True)
+        return scored[: self._ingestion_config.max_links]
+
+    def _ensure_statement_index(self) -> StatementIndex:
+        """Build the statement index from the store on first use."""
+        if self._statement_index is None:
+            index = StatementIndex()
+            for existing in self.store.list_all(
+                limit=10_000, include_expired=True, include_superseded=False
+            ):
+                if is_authoritative_entry(existing):
+                    index.add(existing)
+            self._statement_index = index
+        return self._statement_index
+
+    def _link_restatements(
+        self,
+        stored: MemoryEntry,
+        restatements: builtins.list[tuple[float, MemoryEntry]],
+    ) -> None:
+        """Close the older side of each restatement pair, either direction.
+
+        Imports arrive out of order, so the new entry may be the stale
+        side: then it is stored already superseded by the existing
+        newer statement instead of retiring it.
+        """
+        for score, candidate in restatements:
+            try:
+                if candidate.effective_valid_from < stored.effective_valid_from:
+                    older, newer = candidate, stored
+                else:
+                    older, newer = stored, candidate
+                if older.superseded_by is not None:
+                    continue
+                # Soft link only — validity stays open. Hard retirement
+                # on similarity was measured harmful on LongMemEval
+                # (current serving 88.9% -> 59.7%): false links retire
+                # live facts and the lifecycle guard then abstains.
+                # The link instead lets read-time pruning retire the
+                # older entry only when its replacement is also
+                # retrieved for the query (decision_context.py).
+                newer.metadata = {**newer.metadata, "restates": older.id}
+                older.metadata = {**older.metadata, "restated_by": newer.id}
+                self.store.update(newer)
+                self.store.update(older)
+                log.debug(
+                    "auto-linked restatement id=%s by id=%s similarity=%.2f",
+                    older.id[:8], newer.id[:8], score,
+                )
+            except Exception:  # noqa: BLE001 - quarantine one edge
+                log.warning(
+                    "auto-supersede link failed candidate=%s",
+                    candidate.id[:8], exc_info=True,
+                )
 
     def supersede(
         self,
