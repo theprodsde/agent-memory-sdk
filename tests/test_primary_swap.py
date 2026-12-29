@@ -157,3 +157,109 @@ def test_templated_neighbours_do_not_supersede_paraphrase_match(tmp_path):
     )
     assert decision.context
     assert decision.context[0].entry.id == match.id
+
+
+def test_untagged_templated_neighbours_do_not_supersede_match(tmp_path):
+    """Template structure alone (no tags) marks distinct instances."""
+    memory = _memory(tmp_path)
+    match = memory.remember(
+        "How do I handle postgres task number 12?",
+        "Run the migration in migrations/12.sql inside a transaction.",
+        valid_from=MAR,
+    )
+    memory.remember(
+        "How do I handle onboarding task number 12?",
+        "New hire task 12 is tracked in the onboarding board.",
+        valid_from=JUN,
+    )
+    memory.remember(
+        "How do I handle postgres task number 24?",
+        "Run the migration in migrations/24.sql inside a transaction.",
+        valid_from=JUN,
+    )
+    decision = memory.resolve(
+        "What's the process for postgres task 12?", top_k=5
+    )
+    assert decision.context
+    assert decision.context[0].entry.id == match.id
+
+
+def test_reworded_update_supersedes_despite_low_query_coverage(tmp_path):
+    """A genuine update reworded around a long turn covers few of the
+    question's tokens ("many/currently/own") — that is not a templated
+    neighbour, so the coverage gate must not protect the stale value.
+    LongMemEval 2026-12-29: the unconditional gate flipped six
+    knowledge-update rows stale (KU correct 94.4% -> 88.9%)."""
+    memory = _memory(tmp_path)
+    stale = memory.remember(
+        "I currently own three bikes: a road bike for century rides, "
+        "a mountain bike for trail rides, and a commuter bike for "
+        "daily rides to work, and I ride each of them every week.",
+        "Three bikes, each with a purpose: road, mountain, commuter.",
+        valid_from=MAR,
+    )
+    current = memory.remember(
+        "Thanks for the route tips. My new hybrid bike joins the road "
+        "bike, mountain bike and commuter bike I already own and ride "
+        "on trails, century rides and daily commutes, so I will have "
+        "four bikes with me on the trip.",
+        "Four bikes now: road, mountain, commuter and the new hybrid.",
+        valid_from=JUN,
+    )
+    decision = memory.resolve(
+        "How many bikes do I currently own?", top_k=5
+    )
+    served = [r.entry.id for r in decision.context]
+    assert served and served[0] == current.id
+    assert stale.id not in served
+
+
+def test_same_instance_templated_update_still_supersedes(tmp_path):
+    """Near-duplicate stored question, same slot values, newer answer:
+    a real update to the same instance must still retire the old one."""
+    memory = _memory(tmp_path)
+    stale = memory.remember(
+        "How do I handle postgres task number 12?",
+        "Run the migration in migrations/12.sql inside a transaction.",
+        tags=["postgres"],
+        valid_from=MAR,
+    )
+    current = memory.remember(
+        "How do I handle postgres task number 12?",
+        "Use the new runner: pg-migrate apply 12, then verify checksums.",
+        tags=["postgres"],
+        valid_from=JUN,
+    )
+    decision = memory.resolve(
+        "What's the process for postgres task 12?", top_k=5
+    )
+    served = [r.entry.id for r in decision.context]
+    assert served and served[0] == current.id
+    assert stale.id not in served
+
+
+def test_templated_update_at_exact_coverage_boundary_supersedes(tmp_path):
+    """Same question frame, same trip, newer plan: coverage retained
+    is exactly the 0.8 bar (4 of 6 query tokens vs 5 of 6), which
+    must pass — not fail on floating-point representation."""
+    memory = _memory(tmp_path)
+    stale = memory.remember(
+        "I am planning a birthday trip to Hawaii and I was wondering "
+        "if you could recommend some good hiking trails on Kauai?",
+        "Kauai hiking trails: Kalalau, Waimea Canyon, Sleeping Giant.",
+        valid_from=MAR,
+    )
+    current = memory.remember(
+        "I am planning a birthday trip to Hawaii in October and I was "
+        "wondering if you could recommend some good snorkeling spots "
+        "on the island? I am actually planning to stay on Oahu.",
+        "Oahu snorkeling: Hanauma Bay and Shark's Cove.",
+        valid_from=JUN,
+    )
+    decision = memory.resolve(
+        "Where am I planning to stay for my birthday trip to Hawaii?",
+        top_k=5,
+    )
+    served = [r.entry.id for r in decision.context]
+    assert current.id in served
+    assert stale.id not in served

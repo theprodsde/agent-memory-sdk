@@ -152,15 +152,28 @@ class DecisionConfig:
     # against topical neighbours retiring a strong match.
     supersede_relevance_margin: float = 0.55
     # Fraction of the older candidate's query-token coverage a newer
-    # candidate must retain to retire it (read-time supersession and
-    # primary swap share the bar). A replacement answers the same
-    # question, so it covers nearly the same query vocabulary; a
-    # templated neighbour answering a different domain/instance
-    # ("onboarding task 12" / "postgres task 24" for "postgres task
-    # 12") covers materially less and must not demote the match
-    # (PR #101 CI, 2026-12-29). 0.8 allows rewording to drop one
-    # query token in five.
+    # candidate must retain to retire it. Primary swap applies the
+    # bar always (promoting a primary is the expensive error);
+    # read-time supersession applies it only to templated neighbours
+    # (below). A templated neighbour answering a different
+    # domain/instance ("onboarding task 12" / "postgres task 24" for
+    # "postgres task 12") covers materially less of the query than
+    # the match and must not demote it (PR #101 CI, 2026-12-29).
+    # Applied unconditionally it also blocked genuine reworded
+    # updates, which cover few question tokens by construction
+    # ("many/currently/own" absent from the update turn):
+    # LongMemEval KU correct 94.4% -> 88.9%, wrong 5.6% -> 13.9%.
+    # 0.8 allows rewording to drop one query token in five.
     supersede_coverage_ratio: float = 0.8
+    # Stored-question Jaccard at/above which two candidates are the
+    # same question frame with different slot values — a templated
+    # neighbour pair, distinct instances rather than an update.
+    # 0.5: the majority of the stored-question vocabulary is shared,
+    # so the differing minority tokens are the instance
+    # discriminators (domain, number). Conversational updates are
+    # long, differently-worded turns and sit far below this; only
+    # templated pairs get the coverage/numeric discriminator gates.
+    templated_query_jaccard: float = 0.5
     # A supporting context candidate must itself be relevant to the
     # query, not merely present in the retrieved pool.
     supporting_relevance_floor: float = 0.30
@@ -366,6 +379,22 @@ def _query_coverage(query: str, result: RetrievalResult) -> float:
     )
 
 
+def _coverage_retained(
+    query: str,
+    replacement: RetrievalResult,
+    retired: RetrievalResult,
+    config: DecisionConfig,
+) -> bool:
+    """Replacement retains at least the configured fraction of the
+    retired candidate's query-token coverage. The epsilon matters:
+    coverage is a ratio of small token counts, so an exact-boundary
+    pair (4/6 retained of 5/6 at a 0.8 bar) must pass, not fail on
+    binary floating-point representation."""
+    return _query_coverage(query, replacement) + 1e-9 >= (
+        config.supersede_coverage_ratio * _query_coverage(query, retired)
+    )
+
+
 def _superseded_similar(
     results: list[RetrievalResult],
     config: DecisionConfig = DEFAULT_DECISION_CONFIG,
@@ -383,6 +412,23 @@ def _superseded_similar(
     but unrelated memory supersedes nothing.
     """
     token_sets = {r.entry.id: _entry_content_tokens(r.entry) for r in results}
+    # Stored-question vocabulary and writer-declared tags: the
+    # structural evidence that separates a templated neighbour
+    # (same question frame, different slot values) from a reworded
+    # conversational update (long, differently-worded turn).
+    stored_query_tokens = {
+        r.entry.id: set(content_tokens(r.entry.query or ""))
+        for r in results
+    }
+    tag_sets = {
+        r.entry.id: {t.lower() for t in (r.entry.tags or [])}
+        for r in results
+    }
+    stored_query_numbers = {
+        r.entry.id: set(re.findall(r"\d+(?:\.\d+)?", r.entry.query or ""))
+        for r in results
+    }
+    query_numbers = set(re.findall(r"\d+(?:\.\d+)?", query))
     # Candidates naming different query entities are complementary parts
     # of a compound question ("Hawaii compared to Tokyo"), however
     # similar their wording: neither supersedes the other.
@@ -434,16 +480,43 @@ def _superseded_similar(
                 _relevance(candidate) - config.supersede_relevance_margin
             ):
                 continue
-            # The replacement must answer this query nearly as well
-            # as the candidate it retires, in query-token coverage —
-            # the same gate primary swap applies. Without it, newer
-            # templated neighbours (different domain or instance,
-            # near-duplicate wording) demoted the actual match.
-            if query and _query_coverage(query, other) < (
-                config.supersede_coverage_ratio
-                * _query_coverage(query, candidate)
+            # Writer-declared domains that do not overlap are
+            # different things, however similar the wording — the
+            # tag analogue of disjoint query entities above. An
+            # untagged candidate carries no such evidence either way.
+            if (
+                tag_sets[candidate.entry.id]
+                and tag_sets[other.entry.id]
+                and tag_sets[candidate.entry.id].isdisjoint(
+                    tag_sets[other.entry.id]
+                )
             ):
                 continue
+            # Templated neighbours: stored questions sharing the
+            # majority of their vocabulary are one question frame
+            # with different slot values (domain/instance), not an
+            # update. Only there must the replacement answer this
+            # query nearly as well as the candidate it retires, and
+            # only there is a numeric slot a discriminator: the
+            # query names instance 12, the candidate's frame carries
+            # 12, the neighbour's frame carries a different number.
+            # A reworded conversational update is not a template
+            # pair, so neither gate protects its stale predecessor.
+            if query and _jaccard(
+                stored_query_tokens[other.entry.id],
+                stored_query_tokens[candidate.entry.id],
+            ) >= config.templated_query_jaccard:
+                if not _coverage_retained(query, other, candidate, config):
+                    continue
+                if (
+                    query_numbers
+                    & stored_query_numbers[candidate.entry.id]
+                    and stored_query_numbers[other.entry.id]
+                    and stored_query_numbers[other.entry.id].isdisjoint(
+                        query_numbers
+                    )
+                ):
+                    continue
             if _jaccard(
                 token_sets[other.entry.id], token_sets[candidate.entry.id]
             ) >= config.supersede_jaccard:
@@ -595,10 +668,7 @@ def _primary_swap(
             continue
         if candidate.decision_score < min_target_score:
             continue
-        if _query_coverage(query, candidate) < (
-            config.supersede_coverage_ratio
-            * _query_coverage(query, primary)
-        ):
+        if not _coverage_retained(query, candidate, primary, config):
             continue
         if _relevance(candidate) < config.swap_relevance_floor:
             continue

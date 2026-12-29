@@ -71,6 +71,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `benchmarks/longmemeval/compare_naive_rag.py` gains `--jobs`/`--semantic`.
 
 ### Fixed
+- **Supersession coverage gate scoped to templated neighbours.** The
+  read-time supersession coverage gate (PR #101) applied to every
+  pair, so genuine reworded updates — which cover few question
+  tokens by construction — no longer retired their stale
+  predecessor (LongMemEval KU correct 94.4% → 88.9%, wrong
+  5.6% → 13.9%). The gate, plus a numeric-instance discriminator,
+  now applies only when the stored questions are the same frame
+  with different slot values (`templated_query_jaccard`, default
+  0.5: majority-shared stored-question vocabulary); disjoint
+  writer-declared tags also block supersession. Exact-boundary
+  coverage (retaining exactly the configured fraction) passes
+  instead of failing on floating-point representation. KU restored
+  to 94.4% correct / 5.6% wrong; templated-neighbour paraphrase
+  protection unchanged.
 - **Lifecycle reasons and confusable context (#95).** Decisions on
   superseding/temporary memories now name supersession (with the recorded
   reason) and expiry; a moderate-score paraphrase of such a memory returns
