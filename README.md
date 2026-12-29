@@ -206,6 +206,37 @@ doesn't test), and negative results are in the
 **[benchmark report](benchmarks/longmemeval/REPORT.md)**. Reproduce the semantic
 `_S` result with `uv run python benchmarks/longmemeval/run_retrieval.py --semantic`.
 
+### Decision layer vs naive RAG injection (answer-aware)
+
+Same store, same retrieval, same top-5 budget; naive injects all five,
+the decision layer serves only what `resolve()` approves. Full 500
+LongMemEval_S, lexical, dated ingestion, knowledge-update questions
+(n=72), intent-aware scoring (current / previous / comparative):
+
+| Metric | Decision layer | Naive top-5 injection |
+|---|---:|---:|
+| Correct value served | **94.4%** | 95.8% |
+| Wrong (stale/other) value also in context | **5.6%** | 91.7% |
+| Current / previous / comparative correct | 94.9% / 87.5% / 100% | — |
+| Mean context tokens (answerable) | **810 (−71%)** | 2,817 |
+
+Honest reading: near-naive correctness with far less stale-value
+contamination and 71% fewer tokens — **not** "correct more often than
+RAG". Cost: abstention on unrelated questions is weaker than the
+pre-calibration build (negative-control NONE ~36%), and decision
+latency tail is higher than plain retrieval (below). Served context
+is measured, not generated answers; no LLM judge.
+
+One command reproduces it (pinned MIT dataset, SHA-256 verified,
+never vendored):
+
+```bash
+python benchmarks/longmemeval/run_benchmark.py              # lexical full 500
+python benchmarks/longmemeval/run_benchmark.py --with-perf  # + tail latency
+```
+
+Methodology, plots, schema: [benchmarks/longmemeval/README-benchmark.md](benchmarks/longmemeval/README-benchmark.md).
+
 ### Real software, not a prototype
 
 Every claim below is reproducible from this repo:
@@ -214,7 +245,7 @@ Every claim below is reproducible from this repo:
 - **LongMemEval retrieval proxy: 98.1% Recall@5 (_S, semantic) · 87.0% (_M, lexical)** — 500 independent haystacks; not an end-to-end or paper-baseline head-to-head, [full report](benchmarks/longmemeval/REPORT.md)
 - **Reproducible stress harness** for synthetically seeded workloads up to 1,000,000 entries; archive the JSON output before publishing a performance claim ([methodology](docs/stress-testing.md))
 - **Stress-test benchmark charts:** latency percentiles, seed throughput, resource use, action mix, and cache/decision rates for lexical FTS5 runs at 10K, 100K, and 1M entries, with workload and archived result JSON documented in [stress-testing](docs/stress-testing.md)
-- **43 test modules** — decision quality, concurrency, backends, MCP server, adapters, benchmark contracts — run in [CI](https://github.com/TheProdSDE/agent-memory-sdk/actions) on every push
+- **53 test modules** — decision quality, concurrency, backends, MCP server, adapters, benchmark contracts — run in [CI](https://github.com/TheProdSDE/agent-memory-sdk/actions) on every push
 - Published on [PyPI](https://pypi.org/project/agent-memory-sdk/) and the official [MCP Registry](https://registry.modelcontextprotocol.io/servers/io.github.theprodsde/agent-memory)
 - Ships with a REST API, Streamlit dashboard, CLI, LangChain/LlamaIndex adapters, and async counterparts for memory read/write and decision operations
 
@@ -253,6 +284,19 @@ a repeatable synthetic workload; it does not establish a production SLA.
 The current lexical FTS5 benchmark results and charts are archived with their source JSON
 in [the stress-test methodology](docs/stress-testing.md). See that document for
 commands, workload scope, and guidance on interpreting results.
+
+Decision-layer tail latency (lexical, warm-uncached, n=10,024/arm,
+throttled shared VM — rerun on target hardware before quoting):
+
+| Arm | p50 | p99 | p99.9 | p99.99 |
+|---|---:|---:|---:|---:|
+| `resolve()` decision | 57.9 ms | 195.0 ms | 247.7 ms | 282.7 ms* |
+| Naive retrieval only | 30.4 ms | 69.3 ms | 96.9 ms | 183.2 ms |
+
+\* At n=10,024, p99.99 has ~1 exceedance — a near-max estimate, flagged
+unreliable in the output; p99/p99.9 are meaningful. The decision layer
+costs roughly +126 ms at p99 over plain retrieval on this VM; that is
+the price of the contamination/token numbers above, stated plainly.
 
 ---
 
@@ -496,7 +540,7 @@ Agent Memory is published on the [MCP Registry](https://registry.modelcontextpro
 | **Interfaces** | MCP · FastAPI · Streamlit · CLI |
 | **Adapters** | LangChain `BaseMemory` · LlamaIndex `BaseMemory` |
 | **Search DSA** | Bloom filter (NONE fast-path) · Dynamic IDF stop words · RRF fusion |
-| **Testing** | pytest (43 test modules) · ruff · mypy |
+| **Testing** | pytest (53 test modules) · ruff · mypy |
 | **CI/CD** | GitHub Actions — test matrix 3.10–3.13 → release gate → PyPI |
 
 No API keys required — everything runs locally.
@@ -525,7 +569,14 @@ No API keys required — everything runs locally.
 
 ## Status & Roadmap
 
-Current release: **0.2.0** (2026-12-27). Next up is proof, not features: validating the claimed use cases (#78), a day-to-day usage guide (#79), and measured time/token savings (#80).
+Current release: **0.2.0** (2026-12-27). Unreleased on `main` since then:
+decision calibration + past-intent serving, the answer-aware LongMemEval
+benchmark package (94.4% correct / 5.6% wrong / −71% tokens vs naive
+injection, above), tail-latency percentiles, and PR format enforcement.
+Installing from PyPI today does **not** yet include those — they ship in
+the next release. Next up is proof, not features: validating the claimed
+use cases (#78), a day-to-day usage guide (#79), and measured time/token
+savings on real workloads (#80).
 Track what's next on the **[GitHub Project →](https://github.com/users/theprodsde/projects/2)**
 
 → **[docs/roadmap.md](docs/roadmap.md)**

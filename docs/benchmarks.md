@@ -44,12 +44,47 @@ Example trap case that must return `none`:
 > Query: "Does the platform **support** two-factor authentication?"
 > Expected: `none` (a naive top-1 retriever replays the payment answer)
 
+## Decision layer vs naive RAG (LongMemEval, answer-aware)
+
+Paired, same store/retrieval/top-5: naive injects all five entries;
+the decision layer serves only approved context. Full 500
+LongMemEval_S, lexical, dated ingestion, knowledge-update n=72,
+intent-aware (current/previous/comparative) scoring:
+
+| Metric | Decision | Naive |
+|---|---:|---:|
+| Correct value served | 94.4% | 95.8% |
+| Wrong value also in context | 5.6% | 91.7% |
+| Current / previous / comparative | 94.9 / 87.5 / 100% | — |
+| Mean tokens (answerable) | 810 (−71%) | 2,817 |
+| Evidence served | 86.6% | 91.7% |
+
+Claim supported: near-naive correctness, far less contamination,
+71% fewer tokens. Not supported: correct more often than RAG.
+Weakness, published: negative-control NONE ~36% after calibration.
+Served context measured, not generated answers; no LLM judge.
+
+```bash
+python benchmarks/longmemeval/run_benchmark.py              # full 500
+python benchmarks/longmemeval/run_benchmark.py --with-perf  # + tail latency
+python benchmarks/longmemeval/run_benchmark.py --quick 50   # smoke
+```
+
+Pinned MIT dataset, SHA-256 verified, never vendored; deterministic;
+results schema + plots in
+[benchmarks/longmemeval/README-benchmark.md](../benchmarks/longmemeval/README-benchmark.md).
+
 ## Latency
 
 Latency and write cost depend on corpus shape, query terms, cache state,
 embedding mode, batch size, machine, and operating system. The reproducible
 stress harness records p50/p75/p90/p95/p99 latency, CPU, RSS, and seed rate for
-the exact workload; see [stress-testing](stress-testing.md). CI uses a
+the exact workload; the LongMemEval perf harness reports
+p50/p95/p99/p99.9/p99.99/max with exceedance counts and reliability
+flags (decision p99 195.0 ms, p99.9 247.7 ms, p99.99 282.7 ms
+near-max at n=10,024/arm on a throttled shared VM; naive retrieval
+p99 69.3 ms). Tail numbers, not p50 alone, are the headline; see
+[stress-testing](stress-testing.md). CI uses a
 regression bound rather than treating one machine's measurements as a portable
 performance guarantee.
 

@@ -21,6 +21,30 @@ print(decision.explain())  # per-component score breakdown
 
 ---
 
+## Temporal intent & diagnostic context
+
+`resolve()` classifies temporal intent — current, previous, or
+comparative — from closed-class grammar in the injected
+`DecisionConfig`:
+
+- **Current** ("what is my plan now?"): the newest value is primary;
+  a stale similar value is demoted to `decision.diagnostic_context`
+  (never model-visible), with the reason named. Supersession demotion
+  is scoped: templated neighbours (same stored-question frame,
+  different slot/domain) cannot retire a paraphrase match.
+- **Previous** ("what was my plan before?"): the older value is
+  primary, the newer one diagnostic — asking for history is not
+  contamination.
+- **Comparative** ("how did my plan change?"): both values served,
+  labelled by `valid_from` date.
+
+`decision.context` is model-visible only; near misses and confusable
+neighbours live in `decision.diagnostic_context`. Opt-in
+`Memory(auto_supersede=True)` soft-links dated restatements at
+ingestion so read-time pruning can retire the older entry when its
+replacement is also retrieved (hard retirement on similarity was
+measured harmful and is not done).
+
 ## Hybrid Retrieval Pipeline
 
 ```mermaid

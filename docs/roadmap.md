@@ -4,6 +4,13 @@ Track live progress on the **[GitHub Project board →](https://github.com/users
 
 ## Current version: v0.2.0 (2026-12-27)
 
+Unreleased on `main`: decision calibration, past-intent serving,
+answer-aware LongMemEval benchmark package (94.4% correct / 5.6%
+wrong / −71% tokens vs naive injection), tail-latency percentiles,
+templated-neighbour supersession gate, PR format enforcement
+(advisory on forks — see CONTRIBUTING). PyPI installs do not include
+these until the next release.
+
 ## ✅ Shipped
 
 ### Core
@@ -76,7 +83,6 @@ Dev infrastructure: `docker-compose.dev.yml` spins up Redis + Postgres with one 
 | Validate claimed use cases in realistic scenarios (#78) | Proof the README claims hold, failures filed and fixed |
 | Day-to-day usage guide (#79) | Use it perfectly: TTL, provenance, VERIFY/NONE handling |
 | Measure time/token savings (#80) | Numbers before any savings claim |
-| Example smoke tests in CI (#91) | Examples can't rot silently |
 | Live-cluster backend verification | Scale backends are fake-tested only today |
 | Dashboard graph explorer tab | Graph visualisation inside the Streamlit dashboard |
 | Memory compression | Auto-summarise old sessions to reduce store size |

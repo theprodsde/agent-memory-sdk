@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Documentation brought current with `main`.** README now carries the
+  answer-aware decision-vs-naive LongMemEval numbers (94.4% correct /
+  5.6% wrong / −71% tokens, with the not-more-correct-than-RAG caveat),
+  tail-latency percentiles, the one-command benchmark, and an explicit
+  "PyPI 0.2.0 does not include unreleased work" note; test-module count
+  corrected 43 → 53. `docs/benchmarks.md`, `docs/roadmap.md`,
+  `docs/features.md` and CONTRIBUTING (eval is 34/36 fail-safe, not
+  100%; PR-check fork caveat) updated to match. `SECURITY.md` and
+  `CODE_OF_CONDUCT.md` added (#92).
+- **NONE decisions distinguish an empty store from a retrieval miss**
+  (#89, PR #97 by @naninetha05 — thank you!). `resolve()` on an empty
+  store now names that reason instead of reporting a generic no-match,
+  so "nothing stored yet" and "stored, but nothing matched" are
+  distinguishable in `decision.reasons` / `explain()`.
 - **Tail-latency benchmark percentiles.** Perf output and plots now
   report p99/p99.9/p99.99/max with sample/exceedance counts and
   reliability flags by default; `perf.py --tail-samples 10000` and

@@ -39,7 +39,7 @@ All four must pass — CI enforces them (mypy is not advisory):
 ruff check agent_memory/ mcp_server/ tests/
 mypy agent_memory/ mcp_server/
 python -m pytest tests/
-agent-memory --data-dir /tmp/eval eval   # decision quality must stay at 100%
+agent-memory --data-dir /tmp/eval eval   # decision quality: 34/36, misses fail safe to VERIFY, never wrong REPLAY
 ```
 
 Guidelines:
@@ -61,7 +61,13 @@ Guidelines:
 A bot checks every PR's format and comments with exact, copy-paste fixes
 if anything is missing. Editing the title/description or pushing a commit
 re-runs the check and updates that same comment. Nothing is auto-closed
-for formatting — fix the items and review proceeds.
+for formatting — fix the items and review proceeds. Caveat: the check
+currently runs on the `pull_request` event (GitHub blocks
+`pull_request_target` by default in public repos), so on fork PRs the
+token is read-only and guidance lands in the job summary instead of a
+comment; the check itself still passes/fails correctly. It is advisory
+until the scoped `pull_request_target` policy is enabled — do not make
+it a required branch-protection check in this form.
 
 **Title:** `type(scope): short description (#issue)` — type is one of
 `feat, fix, docs, test, refactor, chore, perf, build, ci`; scope optional.
