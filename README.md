@@ -569,12 +569,10 @@ No API keys required — everything runs locally.
 
 ## Status & Roadmap
 
-Current release: **0.2.0** (2026-12-27). Unreleased on `main` since then:
-decision calibration + past-intent serving, the answer-aware LongMemEval
-benchmark package (94.4% correct / 5.6% wrong / −71% tokens vs naive
-injection, above), tail-latency percentiles, and PR format enforcement.
-Installing from PyPI today does **not** yet include those — they ship in
-the next release. Next up is proof, not features: validating the claimed
+Current release: **0.3.0** (2026-12-30): decision calibration +
+past-intent serving, the answer-aware LongMemEval benchmark package
+(94.4% correct / 5.6% wrong / −71% tokens vs naive injection, above),
+tail-latency percentiles, and PR format enforcement. Next up is proof, not features: validating the claimed
 use cases (#78), a day-to-day usage guide (#79), and measured time/token
 savings on real workloads (#80).
 Track what's next on the **[GitHub Project →](https://github.com/users/theprodsde/projects/2)**
