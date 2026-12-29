@@ -151,6 +151,16 @@ class DecisionConfig:
     # The Jaccard bar and coverage-gain guard carry the protection
     # against topical neighbours retiring a strong match.
     supersede_relevance_margin: float = 0.55
+    # Fraction of the older candidate's query-token coverage a newer
+    # candidate must retain to retire it (read-time supersession and
+    # primary swap share the bar). A replacement answers the same
+    # question, so it covers nearly the same query vocabulary; a
+    # templated neighbour answering a different domain/instance
+    # ("onboarding task 12" / "postgres task 24" for "postgres task
+    # 12") covers materially less and must not demote the match
+    # (PR #101 CI, 2026-12-29). 0.8 allows rewording to drop one
+    # query token in five.
+    supersede_coverage_ratio: float = 0.8
     # A supporting context candidate must itself be relevant to the
     # query, not merely present in the retrieved pool.
     supporting_relevance_floor: float = 0.30
@@ -424,6 +434,16 @@ def _superseded_similar(
                 _relevance(candidate) - config.supersede_relevance_margin
             ):
                 continue
+            # The replacement must answer this query nearly as well
+            # as the candidate it retires, in query-token coverage —
+            # the same gate primary swap applies. Without it, newer
+            # templated neighbours (different domain or instance,
+            # near-duplicate wording) demoted the actual match.
+            if query and _query_coverage(query, other) < (
+                config.supersede_coverage_ratio
+                * _query_coverage(query, candidate)
+            ):
+                continue
             if _jaccard(
                 token_sets[other.entry.id], token_sets[candidate.entry.id]
             ) >= config.supersede_jaccard:
@@ -576,7 +596,8 @@ def _primary_swap(
         if candidate.decision_score < min_target_score:
             continue
         if _query_coverage(query, candidate) < (
-            0.8 * _query_coverage(query, primary)
+            config.supersede_coverage_ratio
+            * _query_coverage(query, primary)
         ):
             continue
         if _relevance(candidate) < config.swap_relevance_floor:

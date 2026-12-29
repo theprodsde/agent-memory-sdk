@@ -121,3 +121,39 @@ def test_non_authoritative_newer_candidate_never_swaps(tmp_path):
     served = [r.entry.id for r in decision.context]
     assert served and served[0] == old.id
     assert not any("primary swap" in r for r in decision.reasons)
+
+
+def test_templated_neighbours_do_not_supersede_paraphrase_match(tmp_path):
+    """Near-duplicate templates are distinct instances, not updates.
+
+    "postgres task 12" paraphrased must not be demoted as superseded by
+    newer templated neighbours that answer a different domain
+    ("onboarding task 12") or a different instance ("postgres task
+    24"): neither covers the query as well as the match itself, so
+    neither is evidence of an updated value (CI 2026-12-29, PR #101:
+    onboarding served for a postgres question).
+    """
+    memory = _memory(tmp_path)
+    match = memory.remember(
+        "How do I handle postgres task number 12?",
+        "Run the migration in migrations/12.sql inside a transaction.",
+        tags=["postgres"],
+        valid_from=MAR,
+    )
+    memory.remember(
+        "How do I handle onboarding task number 12?",
+        "New hire task 12 is tracked in the onboarding board.",
+        tags=["onboarding"],
+        valid_from=JUN,
+    )
+    memory.remember(
+        "How do I handle postgres task number 24?",
+        "Run the migration in migrations/24.sql inside a transaction.",
+        tags=["postgres"],
+        valid_from=JUN,
+    )
+    decision = memory.resolve(
+        "What's the process for postgres task 12?", top_k=5
+    )
+    assert decision.context
+    assert decision.context[0].entry.id == match.id
