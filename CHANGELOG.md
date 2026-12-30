@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **Documentation examples validated in CI.** Every Python block in
+  README/docs must parse and the core quickstarts must run
+  (`tests/test_doc_examples.py`); fixed `return` outside a function in
+  quickstarts, invalid signature pseudocode, and a non-existent global
+  CLI `--backend` flag in the docs.
+
+### Fixed
 - **Eval/paired-benchmark hardening (danielfullsite follow-up).** A
   zero-case eval dataset now fails loudly: `EvalDataset.load` raises and
   `agent-memory eval` exits 1 (also for a mixed empty+passing suite),

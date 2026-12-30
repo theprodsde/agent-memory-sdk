@@ -4,7 +4,7 @@
 
 ```bash
 agent-memory --help
-agent-memory --data-dir PATH --backend sqlite COMMAND
+agent-memory --data-dir PATH COMMAND  # --backend is per-command where supported (eval)
 ```
 
 ### remember
