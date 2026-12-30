@@ -1,0 +1,22 @@
+[
+["2026-12-04T09:00:00Z","release","Which SoloPup release should a DSH Go tester install?","0.30.0"],
+["2026-12-04T09:05:00Z","phone","Has the Android package been validated on a physical phone?","No. Physical Android testing remains outstanding."],
+["2026-12-04T09:10:00Z","node","What is the minimum plugin-host Node.js version?","24.9"],
+["2026-12-04T09:15:00Z","preferred_app","Which DSH Go Android app version is preferred for physical-device testing?","No specific preferred app version is stated in the original testing notice."],
+["2026-12-04T09:20:00Z","release","Which SoloPup release should a DSH Go tester install?","0.30.0"],
+["2026-12-18T12:00:00Z","release","Which SoloPup release should a DSH Go tester install?","0.32.0"],
+["2026-12-18T12:05:00Z","release","Which version of the plugin should I test on DSH Go now?","0.32.0"],
+["2026-12-18T12:10:00Z","phone","Has the Android package been validated on a physical phone?","No. Android 13 ARM64 emulator verification is not physical-device validation."],
+["2026-12-18T12:15:00Z","node","What is the minimum plugin-host Node.js version?","24.9"],
+["2026-12-18T12:20:00Z","emulator","What has the Android local-engine verification actually demonstrated?","DSH Go 1.9.2 with DSH 0.3.0-rc.1: Android 13 ARM64 emulator import, tool load and cold start."],
+["2026-12-20T12:00:00Z","web","Has the independent Web smoke test been reported?","Yes. npm 0.32.0 with DSH 0.3.0-rc.2 passed l5-web-smoke; neither mobile nor semantic validation."],
+["2026-12-20T12:05:00Z","web_phone","What does the Web result prove about Android physical devices?","Nothing. It does not establish a physical Android test."],
+["2026-12-23T14:49:00Z","rc5","Does DSH 0.3.0-rc.5 pass the official version gate?","Yes. The offline official evaluator accepts it; full host and phone verification remain untested."],
+["2026-12-23T14:50:00Z","final030","Does final DSH 0.3.0 pass the official version gate?","No. No compatibility exemption."],
+["2026-12-23T14:51:00Z","rc4","Has the isolated rc.4 Web host actually started and registered tools?","Yes. Offline install, start, restart and all 14 tools registered; not phone or live-model validation."],
+["2026-12-24T12:00:00Z","release","Which SoloPup release should a DSH Go tester install?","0.32.0"],
+["2026-12-24T12:05:00Z","preferred_app","Which DSH Go Android app version is preferred for physical-device testing?","2.3.3; reports for 2.2.0 and 2.3.0 are also welcome."],
+["2026-12-24T12:10:00Z","preferred_app","Which Android app version should I prioritize for real phone testing?","2.3.3; reports for 2.2.0 and 2.3.0 are also welcome."],
+["2026-12-24T12:15:00Z","phone","Has the Android package been validated on a physical phone?","No. APK and physical phone verification for 2.2.0, 2.3.0 and 2.3.3 remain outstanding."],
+["2026-12-24T12:20:00Z","node","What is the minimum plugin-host Node.js version?","24.9"]
+]

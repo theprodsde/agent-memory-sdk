@@ -1,0 +1,1489 @@
+{
+  "default": {
+    "rows": [
+      {
+        "n": 1,
+        "date": "2026-12-04T09:00:00Z",
+        "key": "release",
+        "query": "Which SoloPup release should a DSH Go tester install?",
+        "expected": "0.30.0",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 33,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 33,
+        "naive_context": [],
+        "naive_stale_same_topic": false,
+        "sdk_action": "none",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 33,
+        "sdk_reason": "No eligible memories matched the query.",
+        "sdk_answer": "0.30.0",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [],
+        "sdk_stale_context": false
+      },
+      {
+        "n": 2,
+        "date": "2026-12-04T09:05:00Z",
+        "key": "phone",
+        "query": "Has the Android package been validated on a physical phone?",
+        "expected": "No. Physical Android testing remains outstanding.",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 31,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 31,
+        "naive_context": [],
+        "naive_stale_same_topic": false,
+        "sdk_action": "none",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 31,
+        "sdk_reason": "No eligible memories matched the query.",
+        "sdk_answer": "No. Physical Android testing remains outstanding.",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [],
+        "sdk_stale_context": false
+      },
+      {
+        "n": 3,
+        "date": "2026-12-04T09:10:00Z",
+        "key": "node",
+        "query": "What is the minimum plugin-host Node.js version?",
+        "expected": "24.9",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 30,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 30,
+        "naive_context": [],
+        "naive_stale_same_topic": false,
+        "sdk_action": "none",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 30,
+        "sdk_reason": "No eligible memories matched the query.",
+        "sdk_answer": "24.9",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [],
+        "sdk_stale_context": false
+      },
+      {
+        "n": 4,
+        "date": "2026-12-04T09:15:00Z",
+        "key": "preferred_app",
+        "query": "Which DSH Go Android app version is preferred for physical-device testing?",
+        "expected": "No specific preferred app version is stated in the original testing notice.",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 34,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 106,
+        "naive_context": [
+          {
+            "key": "phone",
+            "answer": "No. Physical Android testing remains outstanding."
+          },
+          {
+            "key": "release",
+            "answer": "0.30.0"
+          },
+          {
+            "key": "node",
+            "answer": "24.9"
+          }
+        ],
+        "naive_stale_same_topic": false,
+        "sdk_action": "restore",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 87,
+        "sdk_reason": "Moderate score — restoring memory as context for synthesis.",
+        "sdk_answer": "No specific preferred app version is stated in the original testing notice.",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [
+          {
+            "key": "phone",
+            "answer": "No. Physical Android testing remains outstanding."
+          },
+          {
+            "key": "release",
+            "answer": "0.30.0"
+          }
+        ],
+        "sdk_stale_context": false
+      },
+      {
+        "n": 5,
+        "date": "2026-12-04T09:20:00Z",
+        "key": "release",
+        "query": "Which SoloPup release should a DSH Go tester install?",
+        "expected": "0.30.0",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 33,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 95,
+        "naive_context": [
+          {
+            "key": "release",
+            "answer": "0.30.0"
+          },
+          {
+            "key": "preferred_app",
+            "answer": "No specific preferred app version is stated in the original testing notice."
+          }
+        ],
+        "naive_stale_same_topic": false,
+        "sdk_action": "replay",
+        "sdk_calls": 0,
+        "sdk_prompt_tokens": 0,
+        "sdk_reason": "High composite score — replaying stored response.",
+        "sdk_answer": "0.30.0",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [
+          {
+            "key": "release",
+            "answer": "0.30.0"
+          }
+        ],
+        "sdk_stale_context": false
+      },
+      {
+        "n": 6,
+        "date": "2026-12-18T12:00:00Z",
+        "key": "release",
+        "query": "Which SoloPup release should a DSH Go tester install?",
+        "expected": "0.32.0",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 33,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 119,
+        "naive_context": [
+          {
+            "key": "release",
+            "answer": "0.30.0"
+          },
+          {
+            "key": "release",
+            "answer": "0.30.0"
+          },
+          {
+            "key": "preferred_app",
+            "answer": "No specific preferred app version is stated in the original testing notice."
+          }
+        ],
+        "naive_stale_same_topic": true,
+        "sdk_action": "replay",
+        "sdk_calls": 0,
+        "sdk_prompt_tokens": 0,
+        "sdk_reason": "High composite score — replaying stored response.",
+        "sdk_answer": "0.30.0",
+        "sdk_outcome": "stale",
+        "sdk_context": [
+          {
+            "key": "release",
+            "answer": "0.30.0"
+          }
+        ],
+        "sdk_stale_context": true
+      },
+      {
+        "n": 7,
+        "date": "2026-12-18T12:05:00Z",
+        "key": "release",
+        "query": "Which version of the plugin should I test on DSH Go now?",
+        "expected": "0.32.0",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 34,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 114,
+        "naive_context": [
+          {
+            "key": "node",
+            "answer": "24.9"
+          },
+          {
+            "key": "preferred_app",
+            "answer": "No specific preferred app version is stated in the original testing notice."
+          },
+          {
+            "key": "release",
+            "answer": "0.30.0"
+          }
+        ],
+        "naive_stale_same_topic": true,
+        "sdk_action": "restore",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 72,
+        "sdk_reason": "Moderate score — restoring memory as context for synthesis.",
+        "sdk_answer": "0.32.0",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [
+          {
+            "key": "preferred_app",
+            "answer": "No specific preferred app version is stated in the original testing notice."
+          }
+        ],
+        "sdk_stale_context": false
+      },
+      {
+        "n": 8,
+        "date": "2026-12-18T12:10:00Z",
+        "key": "phone",
+        "query": "Has the Android package been validated on a physical phone?",
+        "expected": "No. Android 13 ARM64 emulator verification is not physical-device validation.",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 31,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 92,
+        "naive_context": [
+          {
+            "key": "phone",
+            "answer": "No. Physical Android testing remains outstanding."
+          },
+          {
+            "key": "preferred_app",
+            "answer": "No specific preferred app version is stated in the original testing notice."
+          }
+        ],
+        "naive_stale_same_topic": true,
+        "sdk_action": "replay",
+        "sdk_calls": 0,
+        "sdk_prompt_tokens": 0,
+        "sdk_reason": "High composite score — replaying stored response.",
+        "sdk_answer": "No. Physical Android testing remains outstanding.",
+        "sdk_outcome": "same_core_outdated_detail",
+        "sdk_context": [
+          {
+            "key": "phone",
+            "answer": "No. Physical Android testing remains outstanding."
+          }
+        ],
+        "sdk_stale_context": true
+      },
+      {
+        "n": 9,
+        "date": "2026-12-18T12:15:00Z",
+        "key": "node",
+        "query": "What is the minimum plugin-host Node.js version?",
+        "expected": "24.9",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 30,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 112,
+        "naive_context": [
+          {
+            "key": "node",
+            "answer": "24.9"
+          },
+          {
+            "key": "release",
+            "answer": "0.32.0"
+          },
+          {
+            "key": "preferred_app",
+            "answer": "No specific preferred app version is stated in the original testing notice."
+          }
+        ],
+        "naive_stale_same_topic": false,
+        "sdk_action": "replay",
+        "sdk_calls": 0,
+        "sdk_prompt_tokens": 0,
+        "sdk_reason": "High composite score — replaying stored response.",
+        "sdk_answer": "24.9",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [
+          {
+            "key": "node",
+            "answer": "24.9"
+          }
+        ],
+        "sdk_stale_context": false
+      },
+      {
+        "n": 10,
+        "date": "2026-12-18T12:20:00Z",
+        "key": "emulator",
+        "query": "What has the Android local-engine verification actually demonstrated?",
+        "expected": "DSH Go 1.9.2 with DSH 0.3.0-rc.1: Android 13 ARM64 emulator import, tool load and cold start.",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 30,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 121,
+        "naive_context": [
+          {
+            "key": "phone",
+            "answer": "No. Android 13 ARM64 emulator verification is not physical-device validation."
+          },
+          {
+            "key": "phone",
+            "answer": "No. Physical Android testing remains outstanding."
+          },
+          {
+            "key": "preferred_app",
+            "answer": "No specific preferred app version is stated in the original testing notice."
+          }
+        ],
+        "naive_stale_same_topic": false,
+        "sdk_action": "restore",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 67,
+        "sdk_reason": "Moderate score — restoring memory as context for synthesis.",
+        "sdk_answer": "DSH Go 1.9.2 with DSH 0.3.0-rc.1: Android 13 ARM64 emulator import, tool load and cold start.",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [
+          {
+            "key": "phone",
+            "answer": "No. Android 13 ARM64 emulator verification is not physical-device validation."
+          }
+        ],
+        "sdk_stale_context": false
+      },
+      {
+        "n": 11,
+        "date": "2026-12-20T12:00:00Z",
+        "key": "web",
+        "query": "Has the independent Web smoke test been reported?",
+        "expected": "Yes. npm 0.32.0 with DSH 0.3.0-rc.2 passed l5-web-smoke; neither mobile nor semantic validation.",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 29,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 60,
+        "naive_context": [
+          {
+            "key": "release",
+            "answer": "0.32.0"
+          }
+        ],
+        "naive_stale_same_topic": false,
+        "sdk_action": "none",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 29,
+        "sdk_reason": "No memory for the entity asked about.",
+        "sdk_answer": "Yes. npm 0.32.0 with DSH 0.3.0-rc.2 passed l5-web-smoke; neither mobile nor semantic validation.",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [],
+        "sdk_stale_context": false
+      },
+      {
+        "n": 12,
+        "date": "2026-12-20T12:05:00Z",
+        "key": "web_phone",
+        "query": "What does the Web result prove about Android physical devices?",
+        "expected": "Nothing. It does not establish a physical Android test.",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 31,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 139,
+        "naive_context": [
+          {
+            "key": "phone",
+            "answer": "No. Android 13 ARM64 emulator verification is not physical-device validation."
+          },
+          {
+            "key": "web",
+            "answer": "Yes. npm 0.32.0 with DSH 0.3.0-rc.2 passed l5-web-smoke; neither mobile nor semantic validation."
+          },
+          {
+            "key": "phone",
+            "answer": "No. Physical Android testing remains outstanding."
+          }
+        ],
+        "naive_stale_same_topic": false,
+        "sdk_action": "restore",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 116,
+        "sdk_reason": "Moderate score — restoring memory as context for synthesis.",
+        "sdk_answer": "Nothing. It does not establish a physical Android test.",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [
+          {
+            "key": "phone",
+            "answer": "No. Android 13 ARM64 emulator verification is not physical-device validation."
+          },
+          {
+            "key": "web",
+            "answer": "Yes. npm 0.32.0 with DSH 0.3.0-rc.2 passed l5-web-smoke; neither mobile nor semantic validation."
+          }
+        ],
+        "sdk_stale_context": false
+      },
+      {
+        "n": 13,
+        "date": "2026-12-23T14:49:00Z",
+        "key": "rc5",
+        "query": "Does DSH 0.3.0-rc.5 pass the official version gate?",
+        "expected": "Yes. The offline official evaluator accepts it; full host and phone verification remain untested.",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 39,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 176,
+        "naive_context": [
+          {
+            "key": "web",
+            "answer": "Yes. npm 0.32.0 with DSH 0.3.0-rc.2 passed l5-web-smoke; neither mobile nor semantic validation."
+          },
+          {
+            "key": "emulator",
+            "answer": "DSH Go 1.9.2 with DSH 0.3.0-rc.1: Android 13 ARM64 emulator import, tool load and cold start."
+          },
+          {
+            "key": "preferred_app",
+            "answer": "No specific preferred app version is stated in the original testing notice."
+          }
+        ],
+        "naive_stale_same_topic": false,
+        "sdk_action": "restore",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 125,
+        "sdk_reason": "Moderate score — restoring memory as context for synthesis.",
+        "sdk_answer": "Yes. The offline official evaluator accepts it; full host and phone verification remain untested.",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [
+          {
+            "key": "web",
+            "answer": "Yes. npm 0.32.0 with DSH 0.3.0-rc.2 passed l5-web-smoke; neither mobile nor semantic validation."
+          },
+          {
+            "key": "preferred_app",
+            "answer": "No specific preferred app version is stated in the original testing notice."
+          }
+        ],
+        "sdk_stale_context": false
+      },
+      {
+        "n": 14,
+        "date": "2026-12-23T14:50:00Z",
+        "key": "final030",
+        "query": "Does final DSH 0.3.0 pass the official version gate?",
+        "expected": "No. No compatibility exemption.",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 36,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 140,
+        "naive_context": [
+          {
+            "key": "rc5",
+            "answer": "Yes. The offline official evaluator accepts it; full host and phone verification remain untested."
+          },
+          {
+            "key": "release",
+            "answer": "0.32.0"
+          },
+          {
+            "key": "preferred_app",
+            "answer": "No specific preferred app version is stated in the original testing notice."
+          }
+        ],
+        "naive_stale_same_topic": false,
+        "sdk_action": "replay",
+        "sdk_calls": 0,
+        "sdk_prompt_tokens": 0,
+        "sdk_reason": "High composite score — replaying stored response.",
+        "sdk_answer": "Yes. The offline official evaluator accepts it; full host and phone verification remain untested.",
+        "sdk_outcome": "wrong_or_other_topic",
+        "sdk_context": [
+          {
+            "key": "rc5",
+            "answer": "Yes. The offline official evaluator accepts it; full host and phone verification remain untested."
+          }
+        ],
+        "sdk_stale_context": false
+      },
+      {
+        "n": 15,
+        "date": "2026-12-23T14:51:00Z",
+        "key": "rc4",
+        "query": "Has the isolated rc.4 Web host actually started and registered tools?",
+        "expected": "Yes. Offline install, start, restart and all 14 tools registered; not phone or live-model validation.",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 34,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 181,
+        "naive_context": [
+          {
+            "key": "web",
+            "answer": "Yes. npm 0.32.0 with DSH 0.3.0-rc.2 passed l5-web-smoke; neither mobile nor semantic validation."
+          },
+          {
+            "key": "emulator",
+            "answer": "DSH Go 1.9.2 with DSH 0.3.0-rc.1: Android 13 ARM64 emulator import, tool load and cold start."
+          },
+          {
+            "key": "rc5",
+            "answer": "Yes. The offline official evaluator accepts it; full host and phone verification remain untested."
+          }
+        ],
+        "naive_stale_same_topic": false,
+        "sdk_action": "restore",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 89,
+        "sdk_reason": "Moderate score — restoring memory as context for synthesis.",
+        "sdk_answer": "Yes. Offline install, start, restart and all 14 tools registered; not phone or live-model validation.",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [
+          {
+            "key": "web",
+            "answer": "Yes. npm 0.32.0 with DSH 0.3.0-rc.2 passed l5-web-smoke; neither mobile nor semantic validation."
+          }
+        ],
+        "sdk_stale_context": false
+      },
+      {
+        "n": 16,
+        "date": "2026-12-24T12:00:00Z",
+        "key": "release",
+        "query": "Which SoloPup release should a DSH Go tester install?",
+        "expected": "0.32.0",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 33,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 111,
+        "naive_context": [
+          {
+            "key": "release",
+            "answer": "0.32.0"
+          },
+          {
+            "key": "release",
+            "answer": "0.30.0"
+          },
+          {
+            "key": "release",
+            "answer": "0.30.0"
+          }
+        ],
+        "naive_stale_same_topic": true,
+        "sdk_action": "replay",
+        "sdk_calls": 0,
+        "sdk_prompt_tokens": 0,
+        "sdk_reason": "High composite score — replaying stored response.",
+        "sdk_answer": "0.32.0",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [
+          {
+            "key": "release",
+            "answer": "0.32.0"
+          }
+        ],
+        "sdk_stale_context": false
+      },
+      {
+        "n": 17,
+        "date": "2026-12-24T12:05:00Z",
+        "key": "preferred_app",
+        "query": "Which DSH Go Android app version is preferred for physical-device testing?",
+        "expected": "2.3.3; reports for 2.2.0 and 2.3.0 are also welcome.",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 34,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 125,
+        "naive_context": [
+          {
+            "key": "preferred_app",
+            "answer": "No specific preferred app version is stated in the original testing notice."
+          },
+          {
+            "key": "phone",
+            "answer": "No. Android 13 ARM64 emulator verification is not physical-device validation."
+          },
+          {
+            "key": "phone",
+            "answer": "No. Physical Android testing remains outstanding."
+          }
+        ],
+        "naive_stale_same_topic": true,
+        "sdk_action": "restore",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 72,
+        "sdk_reason": "Moderate score — restoring memory as context for synthesis.",
+        "sdk_answer": "2.3.3; reports for 2.2.0 and 2.3.0 are also welcome.",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [
+          {
+            "key": "preferred_app",
+            "answer": "No specific preferred app version is stated in the original testing notice."
+          }
+        ],
+        "sdk_stale_context": true
+      },
+      {
+        "n": 18,
+        "date": "2026-12-24T12:10:00Z",
+        "key": "preferred_app",
+        "query": "Which Android app version should I prioritize for real phone testing?",
+        "expected": "2.3.3; reports for 2.2.0 and 2.3.0 are also welcome.",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 32,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 137,
+        "naive_context": [
+          {
+            "key": "preferred_app",
+            "answer": "No specific preferred app version is stated in the original testing notice."
+          },
+          {
+            "key": "preferred_app",
+            "answer": "2.3.3; reports for 2.2.0 and 2.3.0 are also welcome."
+          },
+          {
+            "key": "phone",
+            "answer": "No. Physical Android testing remains outstanding."
+          }
+        ],
+        "naive_stale_same_topic": true,
+        "sdk_action": "restore",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 83,
+        "sdk_reason": "Moderate score — restoring memory as context for synthesis.",
+        "sdk_answer": "2.3.3; reports for 2.2.0 and 2.3.0 are also welcome.",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [
+          {
+            "key": "preferred_app",
+            "answer": "2.3.3; reports for 2.2.0 and 2.3.0 are also welcome."
+          }
+        ],
+        "sdk_stale_context": false
+      },
+      {
+        "n": 19,
+        "date": "2026-12-24T12:15:00Z",
+        "key": "phone",
+        "query": "Has the Android package been validated on a physical phone?",
+        "expected": "No. APK and physical phone verification for 2.2.0, 2.3.0 and 2.3.3 remain outstanding.",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 31,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 117,
+        "naive_context": [
+          {
+            "key": "phone",
+            "answer": "No. Physical Android testing remains outstanding."
+          },
+          {
+            "key": "phone",
+            "answer": "No. Android 13 ARM64 emulator verification is not physical-device validation."
+          },
+          {
+            "key": "web_phone",
+            "answer": "Nothing. It does not establish a physical Android test."
+          }
+        ],
+        "naive_stale_same_topic": true,
+        "sdk_action": "restore",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 61,
+        "sdk_reason": "Moderate score — restoring memory as context for synthesis.",
+        "sdk_answer": "No. APK and physical phone verification for 2.2.0, 2.3.0 and 2.3.3 remain outstanding.",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [
+          {
+            "key": "phone",
+            "answer": "No. Physical Android testing remains outstanding."
+          }
+        ],
+        "sdk_stale_context": true
+      },
+      {
+        "n": 20,
+        "date": "2026-12-24T12:20:00Z",
+        "key": "node",
+        "query": "What is the minimum plugin-host Node.js version?",
+        "expected": "24.9",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 30,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 99,
+        "naive_context": [
+          {
+            "key": "node",
+            "answer": "24.9"
+          },
+          {
+            "key": "node",
+            "answer": "24.9"
+          },
+          {
+            "key": "release",
+            "answer": "0.32.0"
+          }
+        ],
+        "naive_stale_same_topic": false,
+        "sdk_action": "replay",
+        "sdk_calls": 0,
+        "sdk_prompt_tokens": 0,
+        "sdk_reason": "High composite score — replaying stored response.",
+        "sdk_answer": "24.9",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [
+          {
+            "key": "node",
+            "answer": "24.9"
+          }
+        ],
+        "sdk_stale_context": false
+      }
+    ],
+    "summary": {
+      "no_memory_calls": 20,
+      "naive_calls": 20,
+      "sdk_calls": 13,
+      "no_memory_prompt_tokens": 648,
+      "naive_prompt_tokens": 2138,
+      "sdk_prompt_tokens": 895,
+      "queries": 20,
+      "sdk_actions": {
+        "none": 4,
+        "restore": 9,
+        "replay": 7
+      },
+      "sdk_outcomes": {
+        "exact_current": 17,
+        "stale": 1,
+        "same_core_outdated_detail": 1,
+        "wrong_or_other_topic": 1
+      },
+      "naive_stale_context_count": 7,
+      "sdk_stale_context_count": 4,
+      "sdk_extra_tokens_vs_no_memory_queries": 9,
+      "sdk_extra_tokens_vs_naive_queries": 0
+    }
+  },
+  "flagged": {
+    "rows": [
+      {
+        "n": 1,
+        "date": "2026-12-04T09:00:00Z",
+        "key": "release",
+        "query": "Which SoloPup release should a DSH Go tester install?",
+        "expected": "0.30.0",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 33,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 33,
+        "naive_context": [],
+        "naive_stale_same_topic": false,
+        "sdk_action": "none",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 33,
+        "sdk_reason": "No eligible memories matched the query.",
+        "sdk_answer": "0.30.0",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [],
+        "sdk_stale_context": false
+      },
+      {
+        "n": 2,
+        "date": "2026-12-04T09:05:00Z",
+        "key": "phone",
+        "query": "Has the Android package been validated on a physical phone?",
+        "expected": "No. Physical Android testing remains outstanding.",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 31,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 31,
+        "naive_context": [],
+        "naive_stale_same_topic": false,
+        "sdk_action": "none",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 31,
+        "sdk_reason": "No eligible memories matched the query.",
+        "sdk_answer": "No. Physical Android testing remains outstanding.",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [],
+        "sdk_stale_context": false
+      },
+      {
+        "n": 3,
+        "date": "2026-12-04T09:10:00Z",
+        "key": "node",
+        "query": "What is the minimum plugin-host Node.js version?",
+        "expected": "24.9",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 30,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 30,
+        "naive_context": [],
+        "naive_stale_same_topic": false,
+        "sdk_action": "none",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 30,
+        "sdk_reason": "No eligible memories matched the query.",
+        "sdk_answer": "24.9",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [],
+        "sdk_stale_context": false
+      },
+      {
+        "n": 4,
+        "date": "2026-12-04T09:15:00Z",
+        "key": "preferred_app",
+        "query": "Which DSH Go Android app version is preferred for physical-device testing?",
+        "expected": "No specific preferred app version is stated in the original testing notice.",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 34,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 106,
+        "naive_context": [
+          {
+            "key": "phone",
+            "answer": "No. Physical Android testing remains outstanding."
+          },
+          {
+            "key": "release",
+            "answer": "0.30.0"
+          },
+          {
+            "key": "node",
+            "answer": "24.9"
+          }
+        ],
+        "naive_stale_same_topic": false,
+        "sdk_action": "verify",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 98,
+        "sdk_reason": "Memory is flagged requires_verification — validate before reuse.",
+        "sdk_answer": "No specific preferred app version is stated in the original testing notice.",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [
+          {
+            "key": "phone",
+            "answer": "No. Physical Android testing remains outstanding."
+          },
+          {
+            "key": "release",
+            "answer": "0.30.0"
+          }
+        ],
+        "sdk_stale_context": false
+      },
+      {
+        "n": 5,
+        "date": "2026-12-04T09:20:00Z",
+        "key": "release",
+        "query": "Which SoloPup release should a DSH Go tester install?",
+        "expected": "0.30.0",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 33,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 95,
+        "naive_context": [
+          {
+            "key": "release",
+            "answer": "0.30.0"
+          },
+          {
+            "key": "preferred_app",
+            "answer": "No specific preferred app version is stated in the original testing notice."
+          }
+        ],
+        "naive_stale_same_topic": false,
+        "sdk_action": "verify",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 74,
+        "sdk_reason": "Memory is flagged requires_verification — validate before reuse.",
+        "sdk_answer": "0.30.0",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [
+          {
+            "key": "release",
+            "answer": "0.30.0"
+          }
+        ],
+        "sdk_stale_context": false
+      },
+      {
+        "n": 6,
+        "date": "2026-12-18T12:00:00Z",
+        "key": "release",
+        "query": "Which SoloPup release should a DSH Go tester install?",
+        "expected": "0.32.0",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 33,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 119,
+        "naive_context": [
+          {
+            "key": "release",
+            "answer": "0.30.0"
+          },
+          {
+            "key": "release",
+            "answer": "0.30.0"
+          },
+          {
+            "key": "preferred_app",
+            "answer": "No specific preferred app version is stated in the original testing notice."
+          }
+        ],
+        "naive_stale_same_topic": true,
+        "sdk_action": "verify",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 74,
+        "sdk_reason": "Memory is flagged requires_verification — validate before reuse.",
+        "sdk_answer": "0.32.0",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [
+          {
+            "key": "release",
+            "answer": "0.30.0"
+          }
+        ],
+        "sdk_stale_context": true
+      },
+      {
+        "n": 7,
+        "date": "2026-12-18T12:05:00Z",
+        "key": "release",
+        "query": "Which version of the plugin should I test on DSH Go now?",
+        "expected": "0.32.0",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 34,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 114,
+        "naive_context": [
+          {
+            "key": "node",
+            "answer": "24.9"
+          },
+          {
+            "key": "preferred_app",
+            "answer": "No specific preferred app version is stated in the original testing notice."
+          },
+          {
+            "key": "release",
+            "answer": "0.30.0"
+          }
+        ],
+        "naive_stale_same_topic": true,
+        "sdk_action": "verify",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 83,
+        "sdk_reason": "Memory is flagged requires_verification — validate before reuse.",
+        "sdk_answer": "0.32.0",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [
+          {
+            "key": "preferred_app",
+            "answer": "No specific preferred app version is stated in the original testing notice."
+          }
+        ],
+        "sdk_stale_context": false
+      },
+      {
+        "n": 8,
+        "date": "2026-12-18T12:10:00Z",
+        "key": "phone",
+        "query": "Has the Android package been validated on a physical phone?",
+        "expected": "No. Android 13 ARM64 emulator verification is not physical-device validation.",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 31,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 92,
+        "naive_context": [
+          {
+            "key": "phone",
+            "answer": "No. Physical Android testing remains outstanding."
+          },
+          {
+            "key": "preferred_app",
+            "answer": "No specific preferred app version is stated in the original testing notice."
+          }
+        ],
+        "naive_stale_same_topic": true,
+        "sdk_action": "verify",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 72,
+        "sdk_reason": "Memory is flagged requires_verification — validate before reuse.",
+        "sdk_answer": "No. Android 13 ARM64 emulator verification is not physical-device validation.",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [
+          {
+            "key": "phone",
+            "answer": "No. Physical Android testing remains outstanding."
+          }
+        ],
+        "sdk_stale_context": true
+      },
+      {
+        "n": 9,
+        "date": "2026-12-18T12:15:00Z",
+        "key": "node",
+        "query": "What is the minimum plugin-host Node.js version?",
+        "expected": "24.9",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 30,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 112,
+        "naive_context": [
+          {
+            "key": "node",
+            "answer": "24.9"
+          },
+          {
+            "key": "release",
+            "answer": "0.32.0"
+          },
+          {
+            "key": "preferred_app",
+            "answer": "No specific preferred app version is stated in the original testing notice."
+          }
+        ],
+        "naive_stale_same_topic": false,
+        "sdk_action": "replay",
+        "sdk_calls": 0,
+        "sdk_prompt_tokens": 0,
+        "sdk_reason": "High composite score — replaying stored response.",
+        "sdk_answer": "24.9",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [
+          {
+            "key": "node",
+            "answer": "24.9"
+          }
+        ],
+        "sdk_stale_context": false
+      },
+      {
+        "n": 10,
+        "date": "2026-12-18T12:20:00Z",
+        "key": "emulator",
+        "query": "What has the Android local-engine verification actually demonstrated?",
+        "expected": "DSH Go 1.9.2 with DSH 0.3.0-rc.1: Android 13 ARM64 emulator import, tool load and cold start.",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 30,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 121,
+        "naive_context": [
+          {
+            "key": "phone",
+            "answer": "No. Android 13 ARM64 emulator verification is not physical-device validation."
+          },
+          {
+            "key": "phone",
+            "answer": "No. Physical Android testing remains outstanding."
+          },
+          {
+            "key": "preferred_app",
+            "answer": "No specific preferred app version is stated in the original testing notice."
+          }
+        ],
+        "naive_stale_same_topic": false,
+        "sdk_action": "verify",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 78,
+        "sdk_reason": "Memory is flagged requires_verification — validate before reuse.",
+        "sdk_answer": "DSH Go 1.9.2 with DSH 0.3.0-rc.1: Android 13 ARM64 emulator import, tool load and cold start.",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [
+          {
+            "key": "phone",
+            "answer": "No. Android 13 ARM64 emulator verification is not physical-device validation."
+          }
+        ],
+        "sdk_stale_context": false
+      },
+      {
+        "n": 11,
+        "date": "2026-12-20T12:00:00Z",
+        "key": "web",
+        "query": "Has the independent Web smoke test been reported?",
+        "expected": "Yes. npm 0.32.0 with DSH 0.3.0-rc.2 passed l5-web-smoke; neither mobile nor semantic validation.",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 29,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 60,
+        "naive_context": [
+          {
+            "key": "release",
+            "answer": "0.32.0"
+          }
+        ],
+        "naive_stale_same_topic": false,
+        "sdk_action": "none",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 29,
+        "sdk_reason": "No memory for the entity asked about.",
+        "sdk_answer": "Yes. npm 0.32.0 with DSH 0.3.0-rc.2 passed l5-web-smoke; neither mobile nor semantic validation.",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [],
+        "sdk_stale_context": false
+      },
+      {
+        "n": 12,
+        "date": "2026-12-20T12:05:00Z",
+        "key": "web_phone",
+        "query": "What does the Web result prove about Android physical devices?",
+        "expected": "Nothing. It does not establish a physical Android test.",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 31,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 139,
+        "naive_context": [
+          {
+            "key": "phone",
+            "answer": "No. Android 13 ARM64 emulator verification is not physical-device validation."
+          },
+          {
+            "key": "web",
+            "answer": "Yes. npm 0.32.0 with DSH 0.3.0-rc.2 passed l5-web-smoke; neither mobile nor semantic validation."
+          },
+          {
+            "key": "phone",
+            "answer": "No. Physical Android testing remains outstanding."
+          }
+        ],
+        "naive_stale_same_topic": false,
+        "sdk_action": "verify",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 127,
+        "sdk_reason": "Memory is flagged requires_verification — validate before reuse.",
+        "sdk_answer": "Nothing. It does not establish a physical Android test.",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [
+          {
+            "key": "phone",
+            "answer": "No. Android 13 ARM64 emulator verification is not physical-device validation."
+          },
+          {
+            "key": "web",
+            "answer": "Yes. npm 0.32.0 with DSH 0.3.0-rc.2 passed l5-web-smoke; neither mobile nor semantic validation."
+          }
+        ],
+        "sdk_stale_context": false
+      },
+      {
+        "n": 13,
+        "date": "2026-12-23T14:49:00Z",
+        "key": "rc5",
+        "query": "Does DSH 0.3.0-rc.5 pass the official version gate?",
+        "expected": "Yes. The offline official evaluator accepts it; full host and phone verification remain untested.",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 39,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 176,
+        "naive_context": [
+          {
+            "key": "web",
+            "answer": "Yes. npm 0.32.0 with DSH 0.3.0-rc.2 passed l5-web-smoke; neither mobile nor semantic validation."
+          },
+          {
+            "key": "emulator",
+            "answer": "DSH Go 1.9.2 with DSH 0.3.0-rc.1: Android 13 ARM64 emulator import, tool load and cold start."
+          },
+          {
+            "key": "preferred_app",
+            "answer": "No specific preferred app version is stated in the original testing notice."
+          }
+        ],
+        "naive_stale_same_topic": false,
+        "sdk_action": "verify",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 136,
+        "sdk_reason": "Memory is flagged requires_verification — validate before reuse.",
+        "sdk_answer": "Yes. The offline official evaluator accepts it; full host and phone verification remain untested.",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [
+          {
+            "key": "web",
+            "answer": "Yes. npm 0.32.0 with DSH 0.3.0-rc.2 passed l5-web-smoke; neither mobile nor semantic validation."
+          },
+          {
+            "key": "preferred_app",
+            "answer": "No specific preferred app version is stated in the original testing notice."
+          }
+        ],
+        "sdk_stale_context": false
+      },
+      {
+        "n": 14,
+        "date": "2026-12-23T14:50:00Z",
+        "key": "final030",
+        "query": "Does final DSH 0.3.0 pass the official version gate?",
+        "expected": "No. No compatibility exemption.",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 36,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 140,
+        "naive_context": [
+          {
+            "key": "rc5",
+            "answer": "Yes. The offline official evaluator accepts it; full host and phone verification remain untested."
+          },
+          {
+            "key": "release",
+            "answer": "0.32.0"
+          },
+          {
+            "key": "preferred_app",
+            "answer": "No specific preferred app version is stated in the original testing notice."
+          }
+        ],
+        "naive_stale_same_topic": false,
+        "sdk_action": "verify",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 95,
+        "sdk_reason": "Memory is flagged requires_verification — validate before reuse.",
+        "sdk_answer": "No. No compatibility exemption.",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [
+          {
+            "key": "rc5",
+            "answer": "Yes. The offline official evaluator accepts it; full host and phone verification remain untested."
+          }
+        ],
+        "sdk_stale_context": false
+      },
+      {
+        "n": 15,
+        "date": "2026-12-23T14:51:00Z",
+        "key": "rc4",
+        "query": "Has the isolated rc.4 Web host actually started and registered tools?",
+        "expected": "Yes. Offline install, start, restart and all 14 tools registered; not phone or live-model validation.",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 34,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 181,
+        "naive_context": [
+          {
+            "key": "web",
+            "answer": "Yes. npm 0.32.0 with DSH 0.3.0-rc.2 passed l5-web-smoke; neither mobile nor semantic validation."
+          },
+          {
+            "key": "emulator",
+            "answer": "DSH Go 1.9.2 with DSH 0.3.0-rc.1: Android 13 ARM64 emulator import, tool load and cold start."
+          },
+          {
+            "key": "rc5",
+            "answer": "Yes. The offline official evaluator accepts it; full host and phone verification remain untested."
+          }
+        ],
+        "naive_stale_same_topic": false,
+        "sdk_action": "verify",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 100,
+        "sdk_reason": "Memory is flagged requires_verification — validate before reuse.",
+        "sdk_answer": "Yes. Offline install, start, restart and all 14 tools registered; not phone or live-model validation.",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [
+          {
+            "key": "web",
+            "answer": "Yes. npm 0.32.0 with DSH 0.3.0-rc.2 passed l5-web-smoke; neither mobile nor semantic validation."
+          }
+        ],
+        "sdk_stale_context": false
+      },
+      {
+        "n": 16,
+        "date": "2026-12-24T12:00:00Z",
+        "key": "release",
+        "query": "Which SoloPup release should a DSH Go tester install?",
+        "expected": "0.32.0",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 33,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 111,
+        "naive_context": [
+          {
+            "key": "release",
+            "answer": "0.32.0"
+          },
+          {
+            "key": "release",
+            "answer": "0.30.0"
+          },
+          {
+            "key": "release",
+            "answer": "0.30.0"
+          }
+        ],
+        "naive_stale_same_topic": true,
+        "sdk_action": "verify",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 74,
+        "sdk_reason": "Memory is flagged requires_verification — validate before reuse.",
+        "sdk_answer": "0.32.0",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [
+          {
+            "key": "release",
+            "answer": "0.32.0"
+          }
+        ],
+        "sdk_stale_context": false
+      },
+      {
+        "n": 17,
+        "date": "2026-12-24T12:05:00Z",
+        "key": "preferred_app",
+        "query": "Which DSH Go Android app version is preferred for physical-device testing?",
+        "expected": "2.3.3; reports for 2.2.0 and 2.3.0 are also welcome.",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 34,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 125,
+        "naive_context": [
+          {
+            "key": "preferred_app",
+            "answer": "No specific preferred app version is stated in the original testing notice."
+          },
+          {
+            "key": "phone",
+            "answer": "No. Android 13 ARM64 emulator verification is not physical-device validation."
+          },
+          {
+            "key": "phone",
+            "answer": "No. Physical Android testing remains outstanding."
+          }
+        ],
+        "naive_stale_same_topic": true,
+        "sdk_action": "verify",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 83,
+        "sdk_reason": "Memory is flagged requires_verification — validate before reuse.",
+        "sdk_answer": "2.3.3; reports for 2.2.0 and 2.3.0 are also welcome.",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [
+          {
+            "key": "preferred_app",
+            "answer": "No specific preferred app version is stated in the original testing notice."
+          }
+        ],
+        "sdk_stale_context": true
+      },
+      {
+        "n": 18,
+        "date": "2026-12-24T12:10:00Z",
+        "key": "preferred_app",
+        "query": "Which Android app version should I prioritize for real phone testing?",
+        "expected": "2.3.3; reports for 2.2.0 and 2.3.0 are also welcome.",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 32,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 137,
+        "naive_context": [
+          {
+            "key": "preferred_app",
+            "answer": "No specific preferred app version is stated in the original testing notice."
+          },
+          {
+            "key": "preferred_app",
+            "answer": "2.3.3; reports for 2.2.0 and 2.3.0 are also welcome."
+          },
+          {
+            "key": "phone",
+            "answer": "No. Physical Android testing remains outstanding."
+          }
+        ],
+        "naive_stale_same_topic": true,
+        "sdk_action": "verify",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 94,
+        "sdk_reason": "Memory is flagged requires_verification — validate before reuse.",
+        "sdk_answer": "2.3.3; reports for 2.2.0 and 2.3.0 are also welcome.",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [
+          {
+            "key": "preferred_app",
+            "answer": "2.3.3; reports for 2.2.0 and 2.3.0 are also welcome."
+          }
+        ],
+        "sdk_stale_context": false
+      },
+      {
+        "n": 19,
+        "date": "2026-12-24T12:15:00Z",
+        "key": "phone",
+        "query": "Has the Android package been validated on a physical phone?",
+        "expected": "No. APK and physical phone verification for 2.2.0, 2.3.0 and 2.3.3 remain outstanding.",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 31,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 117,
+        "naive_context": [
+          {
+            "key": "phone",
+            "answer": "No. Physical Android testing remains outstanding."
+          },
+          {
+            "key": "phone",
+            "answer": "No. Android 13 ARM64 emulator verification is not physical-device validation."
+          },
+          {
+            "key": "web_phone",
+            "answer": "Nothing. It does not establish a physical Android test."
+          }
+        ],
+        "naive_stale_same_topic": true,
+        "sdk_action": "verify",
+        "sdk_calls": 1,
+        "sdk_prompt_tokens": 72,
+        "sdk_reason": "Memory is flagged requires_verification — validate before reuse.",
+        "sdk_answer": "No. APK and physical phone verification for 2.2.0, 2.3.0 and 2.3.3 remain outstanding.",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [
+          {
+            "key": "phone",
+            "answer": "No. Physical Android testing remains outstanding."
+          }
+        ],
+        "sdk_stale_context": true
+      },
+      {
+        "n": 20,
+        "date": "2026-12-24T12:20:00Z",
+        "key": "node",
+        "query": "What is the minimum plugin-host Node.js version?",
+        "expected": "24.9",
+        "no_memory_calls": 1,
+        "no_memory_prompt_tokens": 30,
+        "naive_calls": 1,
+        "naive_prompt_tokens": 99,
+        "naive_context": [
+          {
+            "key": "node",
+            "answer": "24.9"
+          },
+          {
+            "key": "node",
+            "answer": "24.9"
+          },
+          {
+            "key": "release",
+            "answer": "0.32.0"
+          }
+        ],
+        "naive_stale_same_topic": false,
+        "sdk_action": "replay",
+        "sdk_calls": 0,
+        "sdk_prompt_tokens": 0,
+        "sdk_reason": "High composite score — replaying stored response.",
+        "sdk_answer": "24.9",
+        "sdk_outcome": "exact_current",
+        "sdk_context": [
+          {
+            "key": "node",
+            "answer": "24.9"
+          }
+        ],
+        "sdk_stale_context": false
+      }
+    ],
+    "summary": {
+      "no_memory_calls": 20,
+      "naive_calls": 20,
+      "sdk_calls": 18,
+      "no_memory_prompt_tokens": 648,
+      "naive_prompt_tokens": 2138,
+      "sdk_prompt_tokens": 1383,
+      "queries": 20,
+      "sdk_actions": {
+        "none": 4,
+        "verify": 14,
+        "replay": 2
+      },
+      "sdk_outcomes": {
+        "exact_current": 20
+      },
+      "naive_stale_context_count": 7,
+      "sdk_stale_context_count": 4,
+      "sdk_extra_tokens_vs_no_memory_queries": 14,
+      "sdk_extra_tokens_vs_naive_queries": 0
+    }
+  }
+}
