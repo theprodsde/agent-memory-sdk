@@ -4,7 +4,8 @@
 
 | Version | Supported |
 |---|---|
-| 0.2.x | ✅ |
+| 0.2.x (latest published) | ✅ |
+| `main` (unreleased) | Fixes land here first |
 | < 0.2 | ❌ |
 
 Fixes land on `main` first and ship in the next release; there is no

@@ -6,16 +6,16 @@ Releases are **fully automated by CI** — you push a version tag, tests run, an
 
 ```mermaid
 flowchart TD
-    A[Push version tag\ne.g. git push origin v0.3.0] --> B
+    A["Push version tag<br/>example v0.3.0"] --> B
 
-    subgraph CI["GitHub Actions · release.yml"]
-        B[Test matrix\nPython 3.10 · 3.11 · 3.12 · 3.13] --> C
-        C{All tests\npassed?}
-        C -->|No| FAIL[❌ Pipeline stops\nNothing published]
-        C -->|Yes| D[Test optional extras\nRedis · API · ruff · mypy]
-        D --> E[Build sdist + wheel\ntwine check dist/*]
-        E --> F[Publish to PyPI\nvia twine upload]
-        F --> G[Create GitHub Release\nauto-generated notes\nattach dist/* artifacts]
+    subgraph CI["GitHub Actions release workflow"]
+        B["Test matrix<br/>Python 3.10 to 3.13"] --> C
+        C{"All tests<br/>passed"}
+        C -->|No| FAIL["Pipeline stops<br/>Nothing published"]
+        C -->|Yes| D["Test optional extras<br/>Redis, API, ruff, mypy"]
+        D --> E["Build sdist and wheel<br/>twine check"]
+        E --> F["Publish to PyPI<br/>via twine upload"]
+        F --> G["Create GitHub Release<br/>notes and artifacts"]
     end
 
     style FAIL fill:#b71c1c,color:#fff
