@@ -84,7 +84,7 @@ change follows the deprecation process where practical. Pin a minor version
   `classify_turn`
 - `Tenant`, `TenantRegistry`, `FixedWindowRateLimiter`
 - `AuthError`, `JwtVerifier`, `OidcConfig`
-- Eval: `EvalDataset`, `EvalResult`, `format_eval_report`, `run_eval`,
+- Eval: `EvalDataset`, `EvalFailure`, `EvalResult`, `format_eval_report`, `run_eval`,
   `run_eval_suite`
 - Benchmarks: `BenchmarkDataset`, `BenchmarkHarness`, `BenchmarkResult`,
   `HarnessConfig`, `HarnessResult`, `format_benchmark_report`,

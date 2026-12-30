@@ -16,6 +16,7 @@ def row(qid, evidence, ranked, kind="single-session-user"):
         "question_id": qid,
         "question_type": kind,
         "n_evidence": len(evidence),
+        "n_entries": 48,
         "evidence_session_ids": evidence,
         "ranked_session_ids": ranked,
     }
@@ -96,3 +97,39 @@ def test_same_questions_on_another_haystack_fail():
     assert {r["question_id"] for r in small} == {r["question_id"] for r in large}
     with pytest.raises(ValueError, match="different haystack size"):
         compare_rows(small, large)
+
+
+def test_missing_n_entries_in_both_refused():
+    a, b = row("q", ["x"], ["x"]), row("q", ["x"], ["x"])
+    del a["n_entries"], b["n_entries"]
+    with pytest.raises(ValueError, match="n_entries"):
+        compare_rows([a], [b])
+
+
+def test_same_size_different_haystack_fingerprint_refused():
+    a, b = row("q", ["x"], ["x"]), row("q", ["x"], ["x"])
+    a["haystack_fingerprint"], b["haystack_fingerprint"] = "aaa", "bbb"
+    with pytest.raises(ValueError, match="fingerprint"):
+        compare_rows([a], [b])
+
+
+def test_fingerprint_in_one_run_only_refused():
+    a, b = row("q", ["x"], ["x"]), row("q", ["x"], ["x"])
+    a["haystack_fingerprint"] = "aaa"
+    with pytest.raises(ValueError, match="fingerprint"):
+        compare_rows([a], [b])
+
+
+def test_by_type_and_rank_movement_surface_temporal_loss():
+    a = [row("t1", ["x"], ["x", "y"], "temporal-reasoning"),
+         row("u1", ["x"], ["y", "x"], "single-session-user")]
+    b = [row("t1", ["x"], ["y"] * 6, "temporal-reasoning"),
+         row("u1", ["x"], ["x", "y"], "single-session-user")]
+    for r in a + b:
+        r["haystack_fingerprint"] = "same"
+    by_k = compare_rows(a, b)["by_k"]["5"]
+    assert by_k["by_type"]["temporal-reasoning"]["lost"] == ["t1"]
+    assert by_k["rank_movement"]["t1"] == {
+        "first_evidence_rank_before": 1,
+        "first_evidence_rank_after": None,
+    }

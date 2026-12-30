@@ -134,8 +134,15 @@ def cmd_eval(args: argparse.Namespace) -> int:
         print(f"No datasets found in {datasets_dir}", file=sys.stderr)
         return 1
 
-    results = run_eval_suite(memory, paths)
+    try:
+        results = run_eval_suite(memory, paths)
+    except ValueError as exc:
+        print(f"Invalid eval dataset: {exc}", file=sys.stderr)
+        return 1
     print(format_eval_report(results))
+    if not results or any(result.total == 0 for result in results):
+        print("Eval suite contained a dataset with no cases", file=sys.stderr)
+        return 1
     return 1 if any(result.failures for result in results) else 0
 
 

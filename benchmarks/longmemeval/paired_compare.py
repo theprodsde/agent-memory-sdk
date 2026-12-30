@@ -47,6 +47,15 @@ def _rank_evidence(row: dict, k: int) -> tuple[bool, float] | None:
     return bool(hits), len(hits) / len(evidence)
 
 
+def _first_evidence_rank(row: dict) -> int | None:
+    """1-based rank of first evidence session in ranked list, else None."""
+    evidence = set(row.get("evidence_session_ids") or [])
+    for position, sid in enumerate(row.get("ranked_session_ids") or [], start=1):
+        if sid in evidence:
+            return position
+    return None
+
+
 def compare_rows(before: list[dict], after: list[dict], ks=(5, 10)) -> dict:
     """Report gains, losses and coverage changes at each entry-level cutoff."""
     a, b = _index(before), _index(after)
@@ -58,8 +67,20 @@ def compare_rows(before: list[dict], after: list[dict], ks=(5, 10)) -> dict:
             if field not in old or field not in new or old[field] != new[field]:
                 raise ValueError(f"changed or missing {field}: {qid}")
         # The published _S and _M runs share every question ID but not the haystack.
-        if old.get("n_entries") != new.get("n_entries"):
+        # Missing n_entries in both files must not compare equal.
+        for row in (old, new):
+            if type(row.get("n_entries")) is not int or row["n_entries"] < 0:
+                raise ValueError(f"missing or invalid n_entries: {qid}")
+        if old["n_entries"] != new["n_entries"]:
             raise ValueError(f"different haystack size: {qid}")
+        # Stronger identity when available: ordered-haystack fingerprint.
+        # Present in one run only = unverifiable pairing, refuse.
+        fingerprints = (old.get("haystack_fingerprint"), new.get("haystack_fingerprint"))
+        if any(fp is not None for fp in fingerprints):
+            if not all(isinstance(fp, str) and fp for fp in fingerprints):
+                raise ValueError(f"missing haystack fingerprint: {qid}")
+            if fingerprints[0] != fingerprints[1]:
+                raise ValueError(f"different haystack fingerprint: {qid}")
         if type(old["n_evidence"]) is not int or old["n_evidence"] < 0:
             raise ValueError(f"invalid evidence count: {qid}")
         if "evidence_session_ids" in old and "evidence_session_ids" in new:
@@ -81,6 +102,8 @@ def compare_rows(before: list[dict], after: list[dict], ks=(5, 10)) -> dict:
         if type(k) is not int or k < 1:
             raise ValueError("k must be a positive integer")
         gained, lost, coverage_gained, coverage_lost, no_rank = [], [], [], [], []
+        by_type: dict[str, dict[str, list[str]]] = {}
+        rank_movement: dict[str, dict[str, int | None]] = {}
         hit_before = hit_after = 0
         for qid in sorted(a.keys() - excluded):
             old, new = a[qid], b[qid]
@@ -113,6 +136,23 @@ def compare_rows(before: list[dict], after: list[dict], ks=(5, 10)) -> dict:
                 coverage_lost.append(qid)
             if not (r1 and r2):
                 no_rank.append(qid)
+            bucket = by_type.setdefault(
+                old["question_type"],
+                {"gained": [], "lost": [], "coverage_gained": [], "coverage_lost": []},
+            )
+            if h2 and not h1:
+                bucket["gained"].append(qid)
+            if h1 and not h2:
+                bucket["lost"].append(qid)
+            if c2 > c1:
+                bucket["coverage_gained"].append(qid)
+            if c2 < c1:
+                bucket["coverage_lost"].append(qid)
+            if r1 and r2 and (h1 != h2 or c1 != c2):
+                rank_movement[qid] = {
+                    "first_evidence_rank_before": _first_evidence_rank(old),
+                    "first_evidence_rank_after": _first_evidence_rank(new),
+                }
         result["by_k"][str(k)] = {
             "scored": len(a) - len(excluded),
             "hits_before": hit_before,
@@ -122,6 +162,8 @@ def compare_rows(before: list[dict], after: list[dict], ks=(5, 10)) -> dict:
             "coverage_gained": coverage_gained,
             "coverage_lost": coverage_lost,
             "without_paired_rank_evidence": no_rank,
+            "by_type": by_type,
+            "rank_movement": rank_movement,
         }
     return result
 

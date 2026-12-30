@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Eval/paired-benchmark hardening (danielfullsite follow-up).** A
+  zero-case eval dataset now fails loudly: `EvalDataset.load` raises and
+  `agent-memory eval` exits 1 (also for a mixed empty+passing suite),
+  instead of silently passing CI. `EvalResult.failures` is typed as
+  `list[EvalFailure]` (new supported export; runtime shape unchanged).
+  `paired_compare.py` refuses missing `n_entries` in both runs and
+  mismatched/missing haystack fingerprints (fresh retrieval runs record
+  one per question), and now reports by-question-type gained/lost plus
+  first-evidence rank movement. LongMemEval REPORT gains the paired
+  lexical→semantic table (k=5: gained 12 / lost 2).
+
+
 ### Documentation
 - **What this offers + benchmark headline up front.** README now opens
   with an offers table (decision layer, explainability, stale-fact

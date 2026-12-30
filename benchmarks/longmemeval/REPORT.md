@@ -226,6 +226,22 @@ The semantic peak RSS is the clearest difference: 3,335.83MiB measured here
 against the 9,453.72MiB previously quoted, consistent with the older figure
 coming from the pre-batching harness with an unbounded cross-haystack cache.
 
+Paired per-question comparison (lexical → semantic, 470 scored questions;
+reproduce with `python paired_compare.py results_lexical_500q_final.json
+results_semantic_500q_final.json`). Aggregate gains do not hide losses:
+both k=5 losses are temporal-reasoning and still miss at k=10.
+
+| Cutoff | Gained | Lost | Coverage gained | Coverage lost |
+|---|---:|---:|---:|---:|
+| k=5 | 12 | 2 | 41 | 6 |
+| k=10 | 7 | 4 | 40 | 13 |
+
+These committed artifacts predate ranked-ID capture, so all 470 scored
+questions lack paired rank evidence; gained/lost IDs are valid from stored
+hit/coverage metrics, exact rank movement is unrecoverable for these runs.
+Fresh runs now record a per-question haystack fingerprint, and
+`paired_compare.py` refuses mismatched/missing fingerprints or `n_entries`.
+
 Per question type (Recall@5, lexical → semantic):
 
 | Question type | n | Lexical | Semantic | Coverage@5 (sem.) |

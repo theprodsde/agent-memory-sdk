@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import TypedDict
 
 from agent_memory.manager import Memory
 
@@ -32,6 +33,10 @@ class EvalDataset:
             )
             for c in data.get("cases", [])
         ]
+        if not cases:
+            # An empty dataset silently passing CI is exactly the failure
+            # mode eval exit codes exist to prevent (follow-up to #106).
+            raise ValueError(f"eval dataset has no cases: {path}")
         return cls(
             name=data.get("name", Path(path).stem),
             description=data.get("description", ""),
@@ -40,12 +45,23 @@ class EvalDataset:
         )
 
 
+class EvalFailure(TypedDict):
+    """One failed eval case. A TypedDict (not a dataclass) so the public
+    runtime shape stays a plain dict for existing consumers/JSON."""
+
+    query: str
+    expected: str
+    actual: str
+    confidence: float
+    reasons: list[str]
+
+
 @dataclass
 class EvalResult:
     dataset: str
     total: int = 0
     correct: int = 0
-    failures: list[dict] = field(default_factory=list)
+    failures: list[EvalFailure] = field(default_factory=list)
 
     @property
     def precision(self) -> float:
