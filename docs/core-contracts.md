@@ -55,7 +55,17 @@ Memory(
 Contract points:
 
 - An unknown `backend` raises `ConfigurationError` immediately; it never
-  silently falls back to SQLite.
+  silently falls back to SQLite. A known backend whose extra is not
+  installed (e.g. `backend="chromadb"` without
+  `agent-memory-sdk[chromadb]`) also raises `ConfigurationError` naming
+  the exact install command.
+- Offline contract: `enable_embeddings="auto"` (the default) never
+  downloads a model and never needs the network on first run; it uses an
+  embedding model only if one is already cached locally, otherwise the
+  store is lexical-only. `enable_embeddings=False` forces lexical.
+  `enable_embeddings=True` is the explicit opt-in that may download the
+  model from HuggingFace (logged clearly), and a download failure raises
+  `ConfigurationError` naming the offline opt-out.
 - Threshold and config *defaults* are tuning and may change in a minor
   release with changelogged benchmark evidence (see stability.md). If your
   product depends on exact cut-offs, pass them explicitly.

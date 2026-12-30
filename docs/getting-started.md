@@ -8,6 +8,7 @@ pip install agent-memory-sdk
 
 # Common extras
 pip install "agent-memory-sdk[semantic]"    # vector search (sqlite-vec + fastembed)
+pip install "agent-memory-sdk[chromadb]"    # ChromaDB backend (experimental)
 pip install "agent-memory-sdk[dashboard]"   # Streamlit dashboard
 pip install "agent-memory-sdk[api]"         # FastAPI REST server
 pip install "agent-memory-sdk[langchain]"   # LangChain BaseMemory adapter

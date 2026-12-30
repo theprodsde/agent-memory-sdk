@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Slim default install + offline first run (#90).** `chromadb` and
+  `tokenizers` moved from core dependencies to the new `chromadb` extra
+  (`pip install "agent-memory-sdk[chromadb]"`); the default SQLite path
+  no longer imports them, and selecting the ChromaDB backend without the
+  extra raises `ConfigurationError` with the install command.
+  `enable_embeddings="auto"` now never downloads an embedding model — it
+  uses a locally cached model only and otherwise stays lexical, so first
+  run works fully offline. `enable_embeddings=True` remains the explicit
+  download opt-in (logged; failures raise `ConfigurationError` naming
+  the offline opt-out). Measured clean-venv install on this VM: site-packages 521 MB -> 132 MB, 96 -> 32 packages, install 68s -> 24s (pip cache warm; treat time as indicative, size/count as the claim).
+
 ### Added
 - **Observability: redacted query logs + optional OpenTelemetry seam.**
   Log lines that previously embedded raw query/memory text now log only

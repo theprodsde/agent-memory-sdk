@@ -307,7 +307,7 @@ class SqliteMemoryStore(MemoryStore):
                 ) from None
             return
 
-        resolved = embedder or get_default_embedder()
+        resolved = embedder or get_default_embedder(allow_download=required)
         if resolved is None:
             if required:
                 raise ImportError(

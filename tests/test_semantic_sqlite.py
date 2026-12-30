@@ -15,7 +15,8 @@ pytest.importorskip("sqlite_vec")
 from agent_memory import Memory, MemoryAction  # noqa: E402
 from agent_memory.embeddings import get_default_embedder  # noqa: E402
 
-if get_default_embedder() is None:
+# CI explicitly opts into the model download; the SDK default never does (#90).
+if get_default_embedder(allow_download=True) is None:
     pytest.skip("no embedding model installed", allow_module_level=True)
 
 
