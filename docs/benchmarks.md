@@ -1,5 +1,24 @@
 # Benchmarks & Evaluation
 
+## Results at a glance
+
+| Benchmark | Result | Caveat |
+|---|---|---|
+| Decision layer vs naive RAG, LongMemEval_S full 500, answer-aware KU n=72 | Correct 94.4% vs 95.8% · wrong value in context 5.6% vs 91.7% · tokens 810 vs 2,817 (−71%) | Served context measured, no LLM judge; not correct more often than RAG |
+| LongMemEval_S retrieval, 500 haystacks | Recall@5 98.1% semantic, 96.0% lexical | Retrieval proxy, not end-to-end answer accuracy |
+| LongMemEval_M retrieval, 500 haystacks | Recall@5 87.0% lexical | Cleaned re-release, turn-pair indexing; not comparable to paper baselines |
+| Adversarial decision eval | 34/36 (94.4%), misses fail safe to VERIFY | Internal suite, 36 cases |
+| Decision latency tail, lexical n=10,024/arm | p50 57.9 ms · p99 195.0 · p99.9 247.7 · p99.99 282.7 ms (near-max) | Throttled shared VM; rerun on target hardware |
+| Negative control (unrelated → NONE) | ~36% | Published weakness after calibration |
+
+Plots: [LongMemEval recall by type](assets/longmemeval_recall.png) ·
+[LongMemEval_M context](assets/longmemeval_vs_baselines.png) ·
+full report with per-type tables and negative results:
+[benchmarks/longmemeval/REPORT.md](../benchmarks/longmemeval/REPORT.md).
+One command reproduces the headline:
+`python benchmarks/longmemeval/run_benchmark.py --with-perf`
+(pinned MIT dataset, SHA-256 verified, never vendored).
+
 All numbers below are reproducible from this repository — no synthetic
 baselines. Run them yourself:
 
