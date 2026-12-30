@@ -49,12 +49,12 @@ measured harmful and is not done).
 
 ```mermaid
 flowchart TD
-    A[Query] --> B[BM25 Keyword Search\nFTS5 SQL index]
-    A --> C[Vector Semantic Search\nsqlite-vec / ChromaDB]
-    B --> D[Reciprocal Rank Fusion\nRRF k=60]
+    A["Query"] --> B["BM25 Keyword Search<br/>FTS5 SQL index"]
+    A --> C["Vector Semantic Search<br/>sqlite-vec / ChromaDB"]
+    B --> D["Reciprocal Rank Fusion<br/>RRF k=60"]
     C --> D
-    D --> E[Policy Reranking\nsemantic · recency · confidence · usage]
-    E --> F[Decision Engine\nselects action]
+    D --> E["Policy Reranking<br/>semantic, recency, confidence, usage"]
+    E --> F["Decision Engine<br/>selects action"]
 
     style B fill:#f57f17,color:#fff
     style C fill:#2e7d32,color:#fff

@@ -15,6 +15,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 DOC_FILES = [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]
 BLOCK_RE = re.compile(r"```python\n(.*?)```", re.S)
+MERMAID_RE = re.compile(r"```mermaid\n(.*?)```", re.S)
 
 
 def _blocks(path):
@@ -54,3 +55,15 @@ def test_core_doc_examples_run(rel, index, tmp_path, monkeypatch):
         "query": "How do I reset my password?",
     }
     exec(compile(blocks[index], f"{rel}:{index}", "exec"), env)
+
+
+@pytest.mark.parametrize("path", DOC_FILES, ids=lambda p: p.name)
+def test_mermaid_blocks_render_on_github(path):
+    """GitHub Mermaid does not treat a literal backslash-n as a line
+    break; labels must use <br/> (and be quoted when they contain
+    specials). Regression guard for the raw/unrendered diagrams."""
+    for i, block in enumerate(MERMAID_RE.findall(path.read_text(encoding="utf-8"))):
+        assert r"\n" not in block, (
+            f"{path.name} mermaid block {i} contains a literal \\n; "
+            "use <br/> inside a quoted label instead"
+        )

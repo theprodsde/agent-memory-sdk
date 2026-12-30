@@ -65,10 +65,10 @@ Agent Memory adds a **decision layer**:
 flowchart TD
     A[User Query] --> B[Resolve Memory]
     B --> C[Decision Engine]
-    C -->|High confidence match| D[🔄 Replay — return stored answer]
-    C -->|Moderate match| E[📋 Restore — inject as context]
-    C -->|Needs validation| F[✅ Verify — validate before reuse]
-    C -->|No match| G[❌ None — answer from scratch]
+    C -->|High confidence match| D["Replay - return stored answer"]
+    C -->|Moderate match| E["Restore - inject as context"]
+    C -->|Needs validation| F["Verify - validate before reuse"]
+    C -->|No match| G["None - answer from scratch"]
 
     style D fill:#0d47a1,color:#fff
     style E fill:#e65100,color:#fff
@@ -589,6 +589,7 @@ No API keys required — everything runs locally.
 
 | Doc | Contents |
 |-----|----------|
+| [docs/where-to-use.md](docs/where-to-use.md) | Where to use it, where not to, honest limits |
 | [docs/usage.md](docs/usage.md) | Integration pattern, API reference, MemoryEntry / MemoryDecision fields |
 | [docs/core-contracts.md](docs/core-contracts.md) | Frozen core contracts: correct use of Memory, decisions, scoped views, custom stores |
 | [docs/stability.md](docs/stability.md) | API stability tiers (frozen core / supported / experimental) and deprecation policy |
@@ -610,14 +611,16 @@ No API keys required — everything runs locally.
 
 ## Status & Roadmap
 
-Current release: **0.3.0** (2026-12-30): decision calibration +
+Latest published release: **0.2.0** on PyPI. **0.3.0 is prepared in
+CHANGELOG but not yet tagged or published** — decision calibration +
 past-intent serving, the answer-aware LongMemEval benchmark package
 (94.4% correct / 5.6% wrong / −71% tokens vs naive injection, above),
-tail-latency percentiles, and PR format enforcement. Unreleased on
-`main` since then: slim offline-first install, frozen core API +
-contracts, redacted logging / optional tracing, the support replay
-pilot, and eval/paired-benchmark hardening (see CHANGELOG
-`[Unreleased]`). Next up is proof, not features: validating the claimed
+tail-latency percentiles, and PR format enforcement. Also unreleased on
+`main`: slim offline-first install, frozen core API + contracts,
+redacted logging / optional tracing, the support replay pilot, and
+eval/paired-benchmark hardening (see CHANGELOG `[Unreleased]`).
+Installing from PyPI today does not include that unreleased work.
+Next up is proof, not features: validating the claimed
 use cases (#78), a day-to-day usage guide (#79), and measured time/token
 savings on real workloads (#80).
 Track what's next on the **[GitHub Project →](https://github.com/users/theprodsde/projects/2)**

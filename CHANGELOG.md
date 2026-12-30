@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **Mermaid rendering + OSS docs cleanup.** Diagrams in README,
+  architecture, features and release now use quoted labels with
+  `<br/>` (literal `\n` and unquoted emoji/specials broke GitHub
+  rendering), guarded by a regression test. Added
+  `docs/where-to-use.md` and a complete docs index; corrected
+  release-status wording (PyPI latest is 0.2.0; 0.3.0 prepared, not
+  yet tagged/published), SECURITY supported versions, CONTRIBUTING
+  squash-merge/release links, and restored the verbatim Apache-2.0
+  `APPENDIX:` heading in LICENSE for license detection.
+
+### Fixed
 - **Documentation examples validated in CI.** Every Python block in
   README/docs must parse and the core quickstarts must run
   (`tests/test_doc_examples.py`); fixed `return` outside a function in

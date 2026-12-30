@@ -2,9 +2,9 @@
 
 Track live progress on the **[GitHub Project board →](https://github.com/users/theprodsde/projects/2)**
 
-## Current version: v0.3.0 (2026-12-30, per CHANGELOG)
+## Latest published: v0.2.0; v0.3.0 prepared, not yet tagged/published
 
-Unreleased on `main` since 0.3.0: slim offline-first default install
+Unreleased on `main` (in the prepared 0.3.0 / `[Unreleased]`): slim offline-first default install
 (`chromadb`/`tokenizers` moved to the `[chromadb]` extra, measured
 521 MB → 132 MB clean-venv), frozen core API with stability tiers and
 core contracts, redacted query logging + optional OpenTelemetry

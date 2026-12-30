@@ -12,31 +12,31 @@ flowchart LR
 
     subgraph Retrieval["Retrieval Layer"]
         direction TB
-        BM25["BM25 FTS5\nkeyword search"]
-        VEC["Vector KNN\n(optional)"]
-        RRF["Reciprocal Rank\nFusion"]
+        BM25["BM25 FTS5<br/>keyword search"]
+        VEC["Vector KNN<br/>(optional)"]
+        RRF["Reciprocal Rank<br/>Fusion"]
         BM25 --> RRF
         VEC  --> RRF
     end
 
     subgraph Decision["Decision Layer"]
         direction TB
-        POL["Policy\nscoring"]
-        ENG["Decision\nEngine"]
+        POL["Policy<br/>scoring"]
+        ENG["Decision<br/>Engine"]
         POL --> ENG
     end
 
     subgraph Storage["Storage"]
         direction TB
-        DB[(SQLite / Redis\nPostgres / ChromaDB)]
+        DB[("SQLite / Redis<br/>Postgres / ChromaDB")]
     end
 
     subgraph Output["Output"]
         direction LR
-        REPLAY["REPLAY\nreturn verbatim"]
-        RESTORE["RESTORE\ninject as context"]
-        VERIFY["VERIFY\nvalidate first"]
-        NONE["NONE\nanswer fresh"]
+        REPLAY["REPLAY<br/>return verbatim"]
+        RESTORE["RESTORE<br/>inject as context"]
+        VERIFY["VERIFY<br/>validate first"]
+        NONE["NONE<br/>answer fresh"]
     end
 
     Q --> BM25

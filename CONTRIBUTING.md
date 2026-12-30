@@ -95,8 +95,8 @@ user-visible changes need a `CHANGELOG.md` line under `[Unreleased]`
 - CI must actually run and go green before anything merges to `main`.
   First-time fork PRs may sit at 0 check runs until a maintainer approves
   the workflow runs in the Actions tab — ping us if yours is stuck.
-- Contributor PRs are merged with a merge commit so your authorship and
-  contribution credit count properly, with a thank-you comment.
+- Contributor PRs are squash-merged with authorship/contribution
+  credit preserved, plus a warm thank-you comment.
 - Core-functionality fixes (decision engine correctness) are maintainer
   work; contributor-friendly work is labelled `good first issue` /
   `help wanted`. If you offer help on an issue, we assign it to you and
@@ -110,5 +110,4 @@ user-visible changes need a `CHANGELOG.md` line under `[Unreleased]`
 ## Release process
 
 Maintainers: push a `v*` tag; the release workflow builds, tests, publishes
-to PyPI, and creates the GitHub Release. See the README's Release Process
-section.
+to PyPI, and creates the GitHub Release. See [docs/release.md](docs/release.md).
