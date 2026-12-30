@@ -38,6 +38,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -339,8 +340,15 @@ def run_question(q: dict, *, semantic: bool) -> dict:
         (r.entry.metadata or {}).get("session_id") or None for r in results
     ]
 
+    # Identity fingerprint of the haystack itself (ordered session ids):
+    # paired_compare refuses runs whose haystacks differ even when entry
+    # counts and question ids coincide (the _S/_M trap, generalised).
+    haystack_fingerprint = hashlib.sha256(
+        "\n".join(q["haystack_session_ids"]).encode("utf-8")
+    ).hexdigest()
     row: dict = {
         "question_id": q["question_id"],
+        "haystack_fingerprint": haystack_fingerprint,
         "question_type": "abstention" if is_abstention else q["question_type"],
         "n_entries": n_entries,
         "ingest_s": round(ingest_s, 3),

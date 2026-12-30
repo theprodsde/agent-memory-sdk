@@ -14,7 +14,14 @@ from agent_memory.confidence import ConfidenceEvent, ConfidenceLearner, Confiden
 from agent_memory.decision import DecisionEngine
 from agent_memory.decision_context import DecisionConfig
 from agent_memory.entity_extractor import EntityExtractor, ExtractedMemory
-from agent_memory.eval import EvalDataset, EvalResult, format_eval_report, run_eval, run_eval_suite
+from agent_memory.eval import (
+    EvalDataset,
+    EvalFailure,
+    EvalResult,
+    format_eval_report,
+    run_eval,
+    run_eval_suite,
+)
 from agent_memory.exceptions import (
     AgentMemoryError,
     BackendConnectionError,
@@ -111,6 +118,7 @@ __all__ = [
     "DecisionPolicy",
     "DefaultPolicy",
     "EvalDataset",
+    "EvalFailure",
     "EvalResult",
     "IngestionConfig",
     "IsolationMode",

@@ -81,6 +81,7 @@ SUPPORTED = frozenset(
         "JwtVerifier",
         "OidcConfig",
         "EvalDataset",
+        "EvalFailure",
         "EvalResult",
         "format_eval_report",
         "run_eval",
