@@ -1,13 +1,21 @@
 # Documentation
 
 - [Getting Started](getting-started.md)
+- [Usage](usage.md)
 - [Core Contracts](core-contracts.md)
 - [API Stability and Deprecation Policy](stability.md)
+- [Features](features.md)
 - [Architecture](architecture.md)
 - [Memory Model](memory-model.md)
 - [Policies](policies.md)
+- [Observability](observability.md) — redacted logging, optional OpenTelemetry tracing
+- [CLI & Benchmark Reference](cli.md)
+- [MCP Server](mcp.md)
 - [Streaming Resolve](streaming-resolve.md)
 - [Multi-Tenant Mode](multi-tenant.md)
 - [Benchmarks](benchmarks.md)
+- [Comparison](comparison.md)
+- [Demo](demo.md)
 - [Examples](examples.md)
 - [FAQ](faq.md)
+- [Roadmap](roadmap.md)

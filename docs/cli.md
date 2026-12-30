@@ -69,6 +69,9 @@ agent-memory eval --datasets ./my_datasets/     # custom dataset directory
 
 Exits 0 when every case passes and 1 when any case fails, so it can gate CI.
 Each failing case is listed with its expected and actual action.
+A dataset with zero cases also fails (exit 1) instead of silently
+passing — including an empty dataset mixed into a passing suite.
+Programmatic results type failures as `list[EvalFailure]`.
 
 Sample output:
 
@@ -99,6 +102,7 @@ JSON files in `benchmarks/datasets/` or any directory you point `--datasets` at:
 }
 ```
 
+Each dataset needs at least one case; an empty `cases` list is an error.
 `expected_action` accepts: `replay` · `restore` · `verify` · `none`.
 Flexible matching: `restore` accepts `replay` or `verify`; `verify` accepts `restore`.
 
