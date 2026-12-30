@@ -8,9 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-import chromadb
-from chromadb.config import Settings
-
+from agent_memory.exceptions import ConfigurationError
 from agent_memory.models import MemoryEntry, MemoryScope, MemoryState, MemoryType
 
 
@@ -338,6 +336,15 @@ class ChromaDBStore(MemoryStore):
         persist_dir: str | Path = ".agent_memory",
         collection_name: str = "agent_memories",
     ) -> None:
+        try:
+            import chromadb
+            from chromadb.config import Settings
+        except ImportError:
+            raise ConfigurationError(
+                "backend='chromadb' requires the chromadb extra. "
+                "Install with: pip install 'agent-memory-sdk[chromadb]' "
+                "or use the default SQLite backend (no extra needed)."
+            ) from None
         self.persist_dir = Path(persist_dir)
         self.persist_dir.mkdir(parents=True, exist_ok=True)
 

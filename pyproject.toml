@@ -37,12 +37,6 @@ dependencies = [
     "mcp>=1.0.0",
     "pydantic>=2.0.0",
     "rank-bm25>=0.2.2",
-    "chromadb>=0.5.0",
-    # chromadb's default ONNX embedding function calls
-    # Tokenizer.enable_truncation(), removed in tokenizers 1.0; chromadb
-    # does not cap the transitive dep, so constrain it here until
-    # chromadb ships a compatible release.
-    "tokenizers<1.0",
 ]
 dynamic = ["version"]
 
@@ -53,6 +47,14 @@ Issues = "https://github.com/TheProdSDE/agent-memory-sdk/issues"
 Changelog = "https://github.com/TheProdSDE/agent-memory-sdk/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
+chromadb = [
+    "chromadb>=0.5.0",
+    # chromadb's default ONNX embedding function calls
+    # Tokenizer.enable_truncation(), removed in tokenizers 1.0; chromadb
+    # does not cap the transitive dep, so constrain it here until
+    # chromadb ships a compatible release.
+    "tokenizers<1.0",
+]
 tracing = [
     "opentelemetry-api>=1.20",
 ]
@@ -104,6 +106,9 @@ charts = [
     "matplotlib>=3.8.0",
 ]
 dev = [
+    # Backend tests exercise the optional chromadb extra.
+    "chromadb>=0.5.0",
+    "tokenizers<1.0",
     "pytest>=8.0.0",
     "pytest-asyncio>=0.24.0",
     "ruff>=0.5.0",

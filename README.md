@@ -306,6 +306,15 @@ the price of the contamination/token numbers above, stated plainly.
 pip install agent-memory-sdk
 ```
 
+The default install is lightweight (no chromadb/tokenizers) and the
+quickstart below runs fully offline: `enable_embeddings="auto"` never
+downloads a model — it only uses one already in your local cache, and
+otherwise stays lexical. Semantic search is opt-in:
+`pip install "agent-memory-sdk[semantic]"` plus `enable_embeddings=True`
+(which downloads the embedding model from HuggingFace on first use and
+logs that it is doing so). The ChromaDB backend is likewise an extra:
+`pip install "agent-memory-sdk[chromadb]"`.
+
 ```python
 from agent_memory import Memory, MemoryAction
 
