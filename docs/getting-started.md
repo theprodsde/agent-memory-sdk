@@ -13,7 +13,17 @@ pip install "agent-memory-sdk[dashboard]"   # Streamlit dashboard
 pip install "agent-memory-sdk[api]"         # FastAPI REST server
 pip install "agent-memory-sdk[langchain]"   # LangChain BaseMemory adapter
 pip install "agent-memory-sdk[llamaindex]"  # LlamaIndex BaseMemory adapter
+pip install "agent-memory-sdk[tracing]"     # optional OpenTelemetry seam
 ```
+
+The default install is lightweight and offline-first (SQLite/FTS5, no
+chromadb/tokenizers, no model download, no API keys; measured
+clean-venv 132 MB / 32 packages). `enable_embeddings="auto"` never
+downloads a model — it uses a locally cached one or stays lexical;
+`enable_embeddings=True` is the explicit download opt-in. Selecting
+the ChromaDB backend without `[chromadb]` raises `ConfigurationError`
+naming the install command. Core API contracts and stability tiers:
+[core-contracts.md](core-contracts.md) · [stability.md](stability.md).
 
 ---
 

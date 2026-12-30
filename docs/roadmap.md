@@ -2,14 +2,17 @@
 
 Track live progress on the **[GitHub Project board →](https://github.com/users/theprodsde/projects/2)**
 
-## Current version: v0.2.0 (2026-12-27)
+## Current version: v0.3.0 (2026-12-30, per CHANGELOG)
 
-Unreleased on `main`: decision calibration, past-intent serving,
-answer-aware LongMemEval benchmark package (94.4% correct / 5.6%
-wrong / −71% tokens vs naive injection), tail-latency percentiles,
-templated-neighbour supersession gate, PR format enforcement
-(advisory on forks — see CONTRIBUTING). PyPI installs do not include
-these until the next release.
+Unreleased on `main` since 0.3.0: slim offline-first default install
+(`chromadb`/`tokenizers` moved to the `[chromadb]` extra, measured
+521 MB → 132 MB clean-venv), frozen core API with stability tiers and
+core contracts, redacted query logging + optional OpenTelemetry
+tracing seam (`[tracing]`), offers/benchmark-headline docs, the
+paired support replay pilot (#83), and eval/paired-benchmark
+hardening (zero-case datasets fail, typed `EvalFailure`, haystack
+fingerprints). See CHANGELOG `[Unreleased]`; PyPI installs include
+these only once a release containing them is published.
 
 ## ✅ Shipped
 
@@ -33,7 +36,7 @@ these until the next release.
 |---------|-------|-----------|
 | SQLite (default) | *(none)* | FTS5 BM25 + optional sqlite-vec KNN |
 | SQLite sharding | *(none)* | Per-scope shard files, fan-out merge |
-| ChromaDB | *(bundled)* | Vector embeddings + Python BM25 |
+| ChromaDB | `[chromadb]` | Vector embeddings + Python BM25 |
 | Redis | `[redis]` | Python BM25 (sorted-set index) |
 | Redis VSS | `[redis-vss]` | RediSearch HNSW KNN + TAG prefilters |
 | PostgreSQL/pgvector | `[postgres]` | tsvector FTS + pgvector HNSW KNN |

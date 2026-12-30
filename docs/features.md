@@ -80,7 +80,7 @@ flowchart TD
 |---------|-------|-----------|----------|
 | `sqlite` *(default)* | *(none)* | FTS5 BM25 + coverage scaling | Zero-setup, fast, no server |
 | `sqlite` + vectors | `[semantic]` | sqlite-vec KNN + FTS5 hybrid | Paraphrase robustness without a server |
-| `chromadb` | *(bundled)* | Vector embeddings + Python BM25 | Existing ChromaDB deployments |
+| `chromadb` | `[chromadb]` | Vector embeddings + Python BM25 | Existing ChromaDB deployments |
 | `redis` | `[redis]` | Python BM25 (sorted-set index) | Sub-millisecond reads, shared state |
 | `redis-vss` | `[redis-vss]` + embedder | RediSearch HNSW KNN + Python BM25 | Redis Stack deployments needing native vector search |
 | `qdrant` | `[qdrant]` + embedder | Native HNSW cosine KNN + Python BM25 | Existing Qdrant deployments, large vector corpora |
@@ -215,6 +215,10 @@ decision.scores        # {"semantic": 0.91, "recency": 0.85, …}
 
 print(decision.explain())   # full human-readable score breakdown
 ```
+
+Logging never includes raw query/response text (length + fingerprint
+only), and `resolve()` can emit an optional OpenTelemetry span via
+the `[tracing]` extra — see [observability.md](observability.md).
 
 ---
 

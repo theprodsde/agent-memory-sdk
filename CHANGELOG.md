@@ -21,6 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 
 ### Documentation
+- **Docs currency pass.** Roadmap, features, getting-started, CLI,
+  benchmarks index/results and the docs index now match the slim
+  offline install, frozen core, observability/tracing, support pilot
+  and eval hardening above (incl. `chromadb` no longer described as
+  bundled).
 - **What this offers + benchmark headline up front.** README now opens
   with an offers table (decision layer, explainability, stale-fact
   protection, lightweight offline install, extras, frozen core,
@@ -41,6 +46,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the offline opt-out). Measured clean-venv install on this VM: site-packages 521 MB -> 132 MB, 96 -> 32 packages, install 68s -> 24s (pip cache warm; treat time as indicative, size/count as the claim).
 
 ### Added
+- **Support replay pilot (#83, PR #110 by @OakcoderX — thank you!).**
+  Paired 20-question constructed support workload in
+  `benchmarks/support_replay_pilot/`: SDK default 13/20 simulated
+  calls, 895 input tokens vs 2,138 naive injection (above no-memory
+  648), 17/20 exact with 2 stale direct replays reported honestly.
+  Constructed workload with oracle-by-construction routing — not
+  production traffic or an end-to-end LLM benchmark.
 - **Observability: redacted query logs + optional OpenTelemetry seam.**
   Log lines that previously embedded raw query/memory text now log only
   a `len=<n> sha=<8-hex>` fingerprint (`agent_memory.observability`),

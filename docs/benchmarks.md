@@ -10,6 +10,8 @@
 | Adversarial decision eval | 34/36 (94.4%), misses fail safe to VERIFY | Internal suite, 36 cases |
 | Decision latency tail, lexical n=10,024/arm | p50 57.9 ms · p99 195.0 · p99.9 247.7 · p99.99 282.7 ms (near-max) | Throttled shared VM; rerun on target hardware |
 | Negative control (unrelated → NONE) | ~36% | Published weakness after calibration |
+| Support replay pilot, 20 constructed questions (#83, OakcoderX) | SDK default 13/20 simulated calls, 895 tokens vs 2,138 naive, 17/20 exact, 2 stale direct replays reported | Constructed workload, oracle by construction, not production traffic; above no-memory 648 tokens — [pilot report](../benchmarks/support_replay_pilot/README.md) |
+| Paired lexical → semantic retrieval | k=5 gained 12 / lost 2 (coverage 41/6); k=10 gained 7 / lost 4 | Same haystacks enforced by fingerprint; historical artifacts lack rank evidence — [full report](../benchmarks/longmemeval/REPORT.md) |
 
 Plots: [LongMemEval recall by type](assets/longmemeval_recall.png) ·
 [LongMemEval_M context](assets/longmemeval_vs_baselines.png) ·

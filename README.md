@@ -600,6 +600,7 @@ No API keys required — everything runs locally.
 | [docs/comparison.md](docs/comparison.md) | Feature matrix vs Redis, mem0, Zep, LangMem, LlamaIndex, MemGPT |
 | [docs/stress-testing.md](docs/stress-testing.md) | 10K / 100K / 1M latency benchmarks with methodology |
 | [docs/benchmarks.md](docs/benchmarks.md) | Eval results and reproduce commands |
+| [docs/observability.md](docs/observability.md) | Redacted logging, optional OpenTelemetry tracing, metrics guidance |
 | [docs/why-decision-layer.md](docs/why-decision-layer.md) | The failure mode this project exists to fix |
 | [examples/README.md](examples/README.md) | Index of all runnable examples |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Dev setup, test commands, PR checklist |
@@ -611,7 +612,11 @@ No API keys required — everything runs locally.
 Current release: **0.3.0** (2026-12-30): decision calibration +
 past-intent serving, the answer-aware LongMemEval benchmark package
 (94.4% correct / 5.6% wrong / −71% tokens vs naive injection, above),
-tail-latency percentiles, and PR format enforcement. Next up is proof, not features: validating the claimed
+tail-latency percentiles, and PR format enforcement. Unreleased on
+`main` since then: slim offline-first install, frozen core API +
+contracts, redacted logging / optional tracing, the support replay
+pilot, and eval/paired-benchmark hardening (see CHANGELOG
+`[Unreleased]`). Next up is proof, not features: validating the claimed
 use cases (#78), a day-to-day usage guide (#79), and measured time/token
 savings on real workloads (#80).
 Track what's next on the **[GitHub Project →](https://github.com/users/theprodsde/projects/2)**
