@@ -33,7 +33,7 @@ from agent_memory.api.server import create_app
 
 registry = TenantRegistry(persist_dir=".agent_memory", enable_embeddings=False)
 registry.register("acme", api_key="...", rate_limit_per_minute=120)
-registry.register("globex", api_key="...", backend="postgres", ...)  # per-tenant backend
+registry.register("globex", api_key="...", backend="postgres")  # per-tenant backend
 
 app = create_app(tenants=registry)   # tenant routes only; no root surface
 ```

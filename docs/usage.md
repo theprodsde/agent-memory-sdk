@@ -79,7 +79,7 @@ What Cursor learned this morning is replayable from your Python service this aft
 
 ```python
 # Store
-memory.remember(query, response, *,
+memory.remember(query, response,  # remaining args are keyword-only
     type="conversation", scope="user",
     tags=[], confidence=1.0,
     requires_verification=False,
@@ -87,10 +87,10 @@ memory.remember(query, response, *,
 
 # Retrieve
 entry    = memory.get(memory_id)
-entries  = memory.list(limit=100, offset=0, *, scope, include_archived, type)
+entries  = memory.list(limit=100, offset=0, scope=None, include_archived=False, type=None)
 
 # Decide
-decision = memory.resolve(query, *,
+decision = memory.resolve(query,  # remaining args are keyword-only
     mode="auto",      # "auto" | "replay" | "restore" | "verify"
     top_k=3,
     scope=None,

@@ -45,15 +45,14 @@ memory.remember(
 # 2. Before every LLM call, check memory first
 decision = memory.resolve("I forgot my password")
 
+query = "I forgot my password"
 if decision.action == MemoryAction.REPLAY:
-    return decision.response                    # no LLM call needed
-
-if decision.action == MemoryAction.RESTORE:
+    answer = decision.response                    # no LLM call needed
+elif decision.action == MemoryAction.RESTORE:
     context = memory.format_restore_context(decision)
-    return call_llm(query, system_extra=context)
-
-# NONE — answer from scratch
-return call_llm(query)
+    answer = call_llm(query, system_extra=context)  # your LLM call
+else:  # VERIFY / NONE — validate, or answer from scratch
+    answer = call_llm(query)
 ```
 
 ---

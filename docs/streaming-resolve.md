@@ -104,17 +104,16 @@ These defaults were chosen in implementation and are open to change:
 
 ```python
 memory.stream_resolve(
-    query,
-    *,
+    query,  # remaining args are keyword-only
     mode="auto",          # same modes as resolve()
     top_k=3,
     scope=None,           # scope tiers, as in resolve()
     enable_verify=True,
     where=None,           # visibility filter, applied before scoring
     as_of=None,           # point-in-time read, as in resolve()
-) -> Iterator[ResolveStreamEvent]
+)  # -> Iterator[ResolveStreamEvent]
 
-memory.astream_resolve(...) -> AsyncIterator[ResolveStreamEvent]
+memory.astream_resolve(query)  # -> AsyncIterator[ResolveStreamEvent]
 ```
 
 `ResolveStreamEvent` fields:
