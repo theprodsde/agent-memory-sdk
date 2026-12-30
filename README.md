@@ -8,6 +8,34 @@
 
 **Persistent semantic memory for AI agents with intelligent decision-making.**
 
+## What this offers
+
+One call before your LLM call — `memory.resolve(query)` — decides whether
+a remembered answer may be reused, and explains why:
+
+| You get | What it means |
+|---|---|
+| **REPLAY / RESTORE / VERIFY / NONE decision** | Replay a stored answer with no LLM call, restore it as context, verify a possibly-stale fact first, or inject nothing — never silent injection |
+| **Explainable scores** | `decision.explain()` shows semantic, recency, confidence and usage components for every decision |
+| **Stale-fact protection** | TTL, half-life decay, validity intervals, supersession and temporal authority — old values are refused or flagged, not served blindly |
+| **Lightweight, offline-first install** | `pip install agent-memory-sdk` — SQLite/FTS5 default, no chromadb/tokenizers, no model download, no API keys (measured clean-venv: 132 MB / 32 packages, down from 521 MB / 96) |
+| **Opt-in extras** | `[semantic]` local embeddings, `[chromadb]`, `[redis]`, `[postgres]`, `[dashboard]`, `[tracing]` — pay only for what you use |
+| **Frozen core API** | 24 core exports under a stability/deprecation policy; experimental surfaces labelled as such — [docs/stability.md](docs/stability.md), contracts in [docs/core-contracts.md](docs/core-contracts.md) |
+| **Interfaces** | Python API (sync + async), CLI, MCP server, REST API, Streamlit dashboard, LangChain/LlamaIndex adapters |
+| **Tenancy & provenance** | Namespaces, tenant isolation, who wrote what and when; untrusted writes quarantined until promoted |
+
+**Benchmark headline (honest):** on full LongMemEval_S (500, lexical,
+answer-aware knowledge-update n=72) the decision layer served the correct
+value **94.4%** vs naive top-5 RAG injection **95.8%**, with wrong/stale
+value also in context **5.6% vs 91.7%** and **71% fewer context tokens**
+(810 vs 2,817). Claim: near-naive correctness, far less contamination,
+far fewer tokens — **not** correct more often than RAG. Weakness
+published: negative-control NONE ~36%, decision p99 latency 195 ms vs
+69 ms naive retrieval (throttled VM, n=10,024/arm). Reproduce in one
+command: `python benchmarks/longmemeval/run_benchmark.py --with-perf`.
+Full tables, plots and caveats: [docs/benchmarks.md](docs/benchmarks.md) ·
+[benchmark report](benchmarks/longmemeval/REPORT.md).
+
 ![Agent Memory CLI demo: exact query REPLAYs, paraphrase RESTOREs as context, shared-word trap correctly returns NONE](docs/assets/demo.gif)
 
 ## See it decide

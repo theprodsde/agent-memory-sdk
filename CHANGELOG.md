@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+- **What this offers + benchmark headline up front.** README now opens
+  with an offers table (decision layer, explainability, stale-fact
+  protection, lightweight offline install, extras, frozen core,
+  interfaces, tenancy) and the honest LongMemEval headline with
+  caveats; `docs/benchmarks.md` gains a results-at-a-glance table
+  linking plots, full report and one-command reproduction.
+
 ### Changed
 - **Slim default install + offline first run (#90).** `chromadb` and
   `tokenizers` moved from core dependencies to the new `chromadb` extra
