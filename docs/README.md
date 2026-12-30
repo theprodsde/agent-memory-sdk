@@ -1,6 +1,8 @@
 # Documentation
 
 - [Getting Started](getting-started.md)
+- [Core Contracts](core-contracts.md)
+- [API Stability and Deprecation Policy](stability.md)
 - [Architecture](architecture.md)
 - [Memory Model](memory-model.md)
 - [Policies](policies.md)

@@ -17,6 +17,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `agent_memory.decide` span with bounded attributes only (mode, top_k,
   historical) — never query text or ids; without the extra it is a
   no-op. See `docs/observability.md`.
+- **Core API freeze, stability tiers, and deprecation policy**
+  (`docs/stability.md`, `docs/core-contracts.md`). Every top-level export
+  is now classified frozen core (`Memory`/`MemoryManager`, the decision
+  models and enums, `SqliteMemoryStore` plus the
+  `agent_memory.store.MemoryStore` custom-store interface, injection
+  points, and the exception family), supported, or experimental (graph /
+  knowledge graph, multi-agent, streaming resolve, paged memory,
+  non-default backends, dashboard, framework adapters). Frozen core will
+  not break in a patch or minor release despite the pre-1.0 version;
+  deprecation requires a runtime `DeprecationWarning` for at least one
+  minor release and removal only in the next major. Tuning defaults and
+  decision calibration may still change in minor releases with
+  changelogged evidence. No runtime behaviour or API changed — nothing was
+  removed or moved, and there is no new `experimental` import namespace;
+  `tests/test_core_api_contract.py` pins the tier partition so a new
+  export cannot land unclassified.
 
 ## [0.3.0] - 2026-12-30
 
@@ -98,12 +114,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `benchmarks/longmemeval/compare_naive_rag.py` gains `--jobs`/`--semantic`.
 
 ### Fixed
-- **`agent-memory eval` exits 1 when a case fails and names it (#100).** It
-  printed only a failure count and always exited 0, so the CI eval job
-  stayed green when precision dropped below 100%. The report now lists each
-  failing query with its expected and actual action. Behaviour change:
-  scripts that run `eval` now see a non-zero exit code when any case fails.
-  (PR #106 by @danielfullsite — thank you!)
 - **Supersession coverage gate scoped to templated neighbours.** The
   read-time supersession coverage gate (PR #101) applied to every
   pair, so genuine reworded updates — which cover few question

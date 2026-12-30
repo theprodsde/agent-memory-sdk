@@ -552,6 +552,8 @@ No API keys required — everything runs locally.
 | Doc | Contents |
 |-----|----------|
 | [docs/usage.md](docs/usage.md) | Integration pattern, API reference, MemoryEntry / MemoryDecision fields |
+| [docs/core-contracts.md](docs/core-contracts.md) | Frozen core contracts: correct use of Memory, decisions, scoped views, custom stores |
+| [docs/stability.md](docs/stability.md) | API stability tiers (frozen core / supported / experimental) and deprecation policy |
 | [docs/features.md](docs/features.md) | Decision actions, hybrid retrieval, types, scopes, TTL, graph, multi-agent |
 | [docs/mcp.md](docs/mcp.md) | MCP server setup for Cursor, Claude Code, VS Code; Docker config |
 | [docs/cli.md](docs/cli.md) | CLI commands, REST API server, dashboard launch, eval dataset format |
