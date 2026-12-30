@@ -13,6 +13,7 @@ from agent_memory.clock import Clock, as_utc, system_clock
 from agent_memory.exceptions import RetrievalError
 from agent_memory.logging_config import get_logger
 from agent_memory.models import MemoryEntry, MemoryScope, RetrievalResult
+from agent_memory.observability import query_fingerprint
 from agent_memory.policy import DecisionPolicy, DefaultPolicy
 from agent_memory.store import MemoryStore
 from agent_memory.ttl import is_expired
@@ -434,13 +435,13 @@ class MemoryRetriever:
         if vector_ok:
             log.warning(
                 "retrieve keyword channel failed, serving vector only "
-                "query=%r error=%s", query, keyword,
+                "query=%s error=%s", query_fingerprint(query), keyword,
             )
             return vector, vector  # type: ignore[return-value]
         if keyword_ok:
             log.warning(
                 "retrieve vector channel failed, serving keyword only "
-                "query=%r error=%s", query, vector,
+                "query=%s error=%s", query_fingerprint(query), vector,
             )
             return keyword, keyword  # type: ignore[return-value]
         cause = keyword if isinstance(keyword, BaseException) else None
@@ -484,9 +485,9 @@ class MemoryRetriever:
             # cached list would replay an expired memory even though the store's
             # own read path filters it out, so re-query instead.
             if any(is_expired(result.entry.expires_at, now=as_utc(self._clock())) for result in cached):
-                log.debug("retrieve cache_stale query=%r (expired entry)", query)
+                log.debug("retrieve cache_stale query=%s (expired entry)", query_fingerprint(query))
             else:
-                log.debug("retrieve cache_hit query=%r top_k=%d", query, top_k)
+                log.debug("retrieve cache_hit query=%s top_k=%d", query_fingerprint(query), top_k)
                 return cached  # type: ignore[no-any-return]
 
         # Diversification needs a deeper candidate pool to pick groups from.
@@ -550,7 +551,7 @@ class MemoryRetriever:
         if saturated and len(keyword_hits) < top_k:
             deep_k = max(fetch_k * 10, 1_000)
             log.debug(
-                "retrieve filter_escalate query=%r fetch_k=%d -> %d", query, fetch_k, deep_k
+                "retrieve filter_escalate query=%s fetch_k=%d -> %d", query_fingerprint(query), fetch_k, deep_k
             )
             deep_hits = yield (deep_k, include_history)
             vector_hits, keyword_hits = apply_filter(*deep_hits)
@@ -603,8 +604,8 @@ class MemoryRetriever:
 
         elapsed_ms = (time.perf_counter() - t0) * 1000
         log.debug(
-            "retrieve  %.2fms  query=%r  hits=%d  semantic=%s",
-            elapsed_ms, query, len(results), self._has_semantic_search,
+            "retrieve  %.2fms  query=%s  hits=%d  semantic=%s",
+            elapsed_ms, query_fingerprint(query), len(results), self._has_semantic_search,
         )
         if where is None:
             self._cache.set(cache_key, results)
@@ -654,8 +655,8 @@ class MemoryRetriever:
                 evidence.append(LifecycleEvidence(entry=entry, kind=kind, score=score))
         evidence.sort(key=lambda item: item.score, reverse=True)
         log.debug(
-            "lifecycle_evidence query=%r hits=%d kinds=%s",
-            query, len(evidence), [item.kind for item in evidence],
+            "lifecycle_evidence query=%s hits=%d kinds=%s",
+            query_fingerprint(query), len(evidence), [item.kind for item in evidence],
         )
         return evidence
 

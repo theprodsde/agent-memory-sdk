@@ -12,6 +12,7 @@ from agent_memory.embeddings import Embedder, embedding_dimension, get_default_e
 from agent_memory.exceptions import BackendConnectionError
 from agent_memory.logging_config import get_logger
 from agent_memory.models import MemoryEntry, MemoryScope, MemoryState, MemoryType
+from agent_memory.observability import query_fingerprint
 from agent_memory.search_index import BloomFilter, DynamicStopWords
 from agent_memory.store import (
     MemoryStore,
@@ -699,7 +700,7 @@ class SqliteMemoryStore(MemoryStore):
             # gate when only folded/split forms are stored.
             bloom_query_tokens = _bloom_tokens(" ".join(content_tokens))
             if bloom_query_tokens and not self._bloom.any_of(bloom_query_tokens):
-                log.debug("keyword_search bloom_miss  query=%r", query)
+                log.debug("keyword_search bloom_miss  query=%s", query_fingerprint(query))
                 return []
 
         match_expr = self._fts_match_expression(query)

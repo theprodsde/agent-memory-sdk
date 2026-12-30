@@ -31,6 +31,7 @@ from agent_memory.ingestion import (
 )
 from agent_memory.logging_config import get_logger
 from agent_memory.models import MemoryAction, MemoryDecision, MemoryEntry, MemoryScope, MemoryType
+from agent_memory.observability import query_fingerprint
 from agent_memory.policy import DecisionPolicy, DefaultPolicy
 from agent_memory.provenance import (
     infer_turn_source,
@@ -1322,7 +1323,7 @@ class Memory:
         if kind in NON_ASSERTING_KINDS:
             log.debug(
                 "from_conversation  %s turn stored nothing: %r",
-                kind.value, human[:60],
+                kind.value, query_fingerprint(human),
             )
             return []
 

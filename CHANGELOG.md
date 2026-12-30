@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Observability: redacted query logs + optional OpenTelemetry seam.**
+  Log lines that previously embedded raw query/memory text now log only
+  a `len=<n> sha=<8-hex>` fingerprint (`agent_memory.observability`),
+  and the `agent_memory` root logger gets a `NullHandler` by default.
+  New optional `tracing` extra (`opentelemetry-api`): when installed and
+  the host app configures a provider, `resolve()` emits an
+  `agent_memory.decide` span with bounded attributes only (mode, top_k,
+  historical) — never query text or ids; without the extra it is a
+  no-op. See `docs/observability.md`.
+
 ## [0.3.0] - 2026-12-30
 
 ### Added

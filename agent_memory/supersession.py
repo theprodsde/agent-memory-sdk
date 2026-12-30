@@ -31,6 +31,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 from agent_memory.logging_config import get_logger
+from agent_memory.observability import query_fingerprint
 
 log = get_logger(__name__)
 
@@ -242,7 +243,7 @@ def extract_attribute_facts(human: str, assistant: str = "") -> list[AttributeFa
     """
     kind = classify_turn(human)
     if kind in NON_ASSERTING_KINDS:
-        log.debug("supersession: %s turn asserts nothing: %r", kind.value, human[:60])
+        log.debug("supersession: %s turn asserts nothing: %r", kind.value, query_fingerprint(human))
         return []
 
     facts: list[AttributeFact] = []

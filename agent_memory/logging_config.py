@@ -13,7 +13,7 @@ they like using standard Python logging::
     logging.getLogger("agent_memory").addHandler(logging.StreamHandler())
 
 Log levels used by this package:
-  DEBUG   — per-query details (query text, scores, latency)
+  DEBUG   — per-query details (query length/fingerprint, scores, latency; never query text)
   INFO    — lifecycle events (store initialised, memory stored/forgotten)
   WARNING — degraded-mode notices (no embeddings, fallback BM25)
   ERROR   — operation failures (caught exceptions with full context)
@@ -27,6 +27,7 @@ from contextlib import contextmanager
 from typing import Any
 
 _ROOT = "agent_memory"
+logging.getLogger(_ROOT).addHandler(logging.NullHandler())
 
 
 def get_logger(name: str) -> logging.Logger:

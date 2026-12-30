@@ -33,6 +33,7 @@ from agent_memory.models import (
     MemoryScope,
     RetrievalResult,
 )
+from agent_memory.observability import query_fingerprint, span
 from agent_memory.policy import DecisionPolicy, DefaultPolicy
 from agent_memory.retriever import LifecycleEvidence, MemoryRetriever
 from agent_memory.store import content_tokens
@@ -87,6 +88,11 @@ class DecisionEngine:
         as_of: datetime | None = None,
     ) -> MemoryDecision:
         t0 = time.perf_counter()
+        with span("agent_memory.decide", {"mode": mode, "top_k": top_k, "historical": as_of is not None}):
+            return self._decide_traced(query, mode=mode, top_k=top_k, scopes=scopes, enable_verify=enable_verify, where=where, as_of=as_of, started=t0)
+
+    def _decide_traced(self, query: str, *, mode: str, top_k: int, scopes: list[MemoryScope] | None, enable_verify: bool, where: Callable[[MemoryEntry], bool] | None, as_of: datetime | None, started: float) -> MemoryDecision:
+        t0 = started
         results = self._retrieve(
             query, top_k=top_k, scopes=scopes, where=where, as_of=as_of
         )
@@ -172,7 +178,7 @@ class DecisionEngine:
         )
         bound, _entities = _entity_bound(query, results, self._config)
         log.debug(
-            "decide_stream  candidates=%d  query=%r", len(bound), query
+            "decide_stream  candidates=%d  query=%s", len(bound), query_fingerprint(query)
         )
         yield ResolveStreamEvent.candidates_event(bound)
         decision = self._decide_from_results(
@@ -234,7 +240,7 @@ class DecisionEngine:
                 if store_empty
                 else "No eligible memories matched the query."
             )
-            log.debug("decide  NONE  query=%r  reason=%r", query, reason)
+            log.debug("decide  NONE  query=%s  reason=%r", query_fingerprint(query), reason)
             return MemoryDecision(
                 action=MemoryAction.NONE,
                 query=query,
@@ -253,7 +259,7 @@ class DecisionEngine:
                 + ", ".join(entities)
                 + ", no retrieved memory mentions it"
             )
-            log.debug("decide  NONE  query=%r  reason=%r", query, reason)
+            log.debug("decide  NONE  query=%s  reason=%r", query_fingerprint(query), reason)
             return MemoryDecision(
                 action=MemoryAction.NONE,
                 query=query,
@@ -309,7 +315,7 @@ class DecisionEngine:
                 )
             if swap_reason or intent_reason:
                 log.debug(
-                    "decide  %s  query=%r", swap_reason or intent_reason, query
+                    "decide  %s  query=%s", swap_reason or intent_reason, query_fingerprint(query)
                 )
 
         best = results[0]
@@ -319,7 +325,7 @@ class DecisionEngine:
         ):
             # Topical neighbour, not an answer: shares almost none of
             # the query's vocabulary and no strong semantic match.
-            log.debug("decide  NONE coverage query=%r", query)
+            log.debug("decide  NONE coverage query=%s", query_fingerprint(query))
             return MemoryDecision(
                 action=MemoryAction.NONE,
                 query=query,
@@ -366,11 +372,11 @@ class DecisionEngine:
 
         elapsed_ms = (time.perf_counter() - t0) * 1000
         log.debug(
-            "decide  %.2fms  action=%s  conf=%.2f  query=%r  reasons=%r",
+            "decide  %.2fms  action=%s  conf=%.2f  query=%s  reasons=%r",
             elapsed_ms,
             enriched.action.value,
             enriched.confidence,
-            query,
+            query_fingerprint(query),
             enriched.reasons,
         )
         return enriched
@@ -551,7 +557,7 @@ class DecisionEngine:
             )
         except Exception:
             log.warning(
-                "lifecycle evidence lookup failed query=%r", query, exc_info=True
+                "lifecycle evidence lookup failed query=%s", query_fingerprint(query), exc_info=True
             )
             return []
 
@@ -877,8 +883,8 @@ class DecisionEngine:
         updated = self._retriever.record_access(best.entry)
         best.entry = updated
         log.debug(
-            "REPLAY  conf=%.2f  matched=%r  accesses=%d",
-            best.decision_score, updated.query[:60], updated.access_count,
+            "REPLAY  conf=%.2f  matched=%s  accesses=%d",
+            best.decision_score, query_fingerprint(updated.query), updated.access_count,
         )
         return MemoryDecision(
             action=MemoryAction.REPLAY,
@@ -905,8 +911,8 @@ class DecisionEngine:
             intent=intent, intent_reason=intent_reason,
         )
         log.debug(
-            "VERIFY  conf=%.2f  matched=%r  type=%s",
-            best.decision_score, best.entry.query[:60], best.entry.type.value,
+            "VERIFY  conf=%.2f  matched=%s  type=%s",
+            best.decision_score, query_fingerprint(best.entry.query), best.entry.type.value,
         )
         return MemoryDecision(
             action=MemoryAction.VERIFY,
