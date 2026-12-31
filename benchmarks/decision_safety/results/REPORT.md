@@ -35,9 +35,9 @@ Linux x86_64, Python 3.12.3.
 
 | Config | Retrieval | Abstention gate (`restore_threshold`) |
 |---|---|---|
-| `lexical` | BM25 only, embeddings disabled | 0.70 (SDK default) |
-| `semantic` | hybrid, fastembed `bge-small-en-v1.5` | 0.70 (SDK default) |
-| `semantic-gate045` | hybrid, same embedder | 0.45 |
+| `lexical` | BM25 only, embeddings disabled | 0.70 (safety profile) |
+| `semantic` | hybrid, fastembed `bge-small-en-v1.5` | 0.70 (safety profile) |
+| `semantic-gate045` | hybrid, same embedder | 0.45 (balanced SDK default) |
 
 ## Results
 
@@ -146,8 +146,8 @@ failed control ops fell 29 → 26.
 Its remaining 26 failed ops are `expect_abstain` controls (plus one
 state q9 leak): at a 0.45 restore gate, neighbouring facts answer
 questions that should abstain. That is the measured trade of the low
-gate, published so it is visible. For safety-critical use keep the SDK
-default gate 0.70 (lexical/semantic columns above: abstain controls
+gate, published so it is visible. For safety-critical use set the named
+**safety profile** gate 0.70 (the balanced SDK default is 0.45) (lexical/semantic columns above: abstain controls
 pass, paired recall still 1.00); use 0.45 only where recall is worth
 false answers. No principled code change was found that removes the
 low-gate abstain failures without raising the gate — entity binding
@@ -186,10 +186,10 @@ superseded history too, so deletion cannot leave a resurrectable copy.
    they were regenerated once the model was available locally.
 3. **One run for the lexical configuration.** Latency and resource numbers are
    not reported here, so the RFC's five-run rule does not apply.
-4. **Thresholds are not tuned to the suite.** The lexical configuration uses
-   SDK defaults. `semantic-gate045` is a recall-leaning configuration
+4. **Thresholds are not tuned to the suite.** The lexical/semantic configurations use the safety profile (0.70).
+   `semantic-gate045` is the balanced SDK default (0.45), a recall-leaning configuration
    included to show the trade, not as a recommendation; for
-   safety-critical use keep the default 0.70 gate.
+   safety-critical use set the safety-profile 0.70 gate; the balanced default is 0.45.
 5. **Attribute extraction is heuristic.** Auto-supersession recognises
    common assertion shapes ("X is Y", "X changed to Y", employment/role/
    contact forms); prose it cannot parse falls back to verbatim storage

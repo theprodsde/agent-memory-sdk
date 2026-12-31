@@ -44,6 +44,10 @@ FULL_CAPABILITIES = {
     "explicit_supersession": "supported",
     "as_of_query": "supported",
     "explicit_abstention": "supported",
+    "temporal_authority": "supported",
+    "decision_channel": "supported",
+    "authority_policy": "supported",
+    "order_independent_conflict": "supported",
 }
 
 
@@ -536,7 +540,7 @@ def test_result_artifact_satisfies_the_competitive_contract() -> None:
     )
 
     assert validate_result(result) == []
-    assert result["metrics"]["decision_safety"]["suite_version"] == "v5"
+    assert result["metrics"]["decision_safety"]["suite_version"] == "v6"
     assert len(result["dataset"]["sha256"]) == 64
 
 
@@ -1144,3 +1148,91 @@ def test_report_shows_coverage_buckets_and_negative_control() -> None:
     assert "unevaluable=1" in report
     assert "quarantined (unevaluable, review/fix these): 1" in report
     assert "failed_after_declared_supported=1" in report
+
+
+# --- Replay corpus / decision channel (hippoley, graphiti#1925) -------------
+
+
+def test_decision_channel_explanation_mention_is_not_scored_as_serving() -> None:
+    outcome = QueryOutcome(
+        abstained=False,
+        texts=["ZONE-BIRCH was refuted; verified zone is ZONE-CEDAR"],
+        decision_texts=["ZONE-CEDAR"],
+    )
+    checks = evaluate_assertion(
+        {"must_contain": ["ZONE-CEDAR"], "must_not_contain": ["ZONE-BIRCH"]},
+        outcome,
+    )
+    assert all(check.passed for check in checks)
+
+
+def test_decision_channel_wrong_decision_fails_despite_good_explanation() -> None:
+    outcome = QueryOutcome(
+        abstained=False,
+        texts=["verified zone is ZONE-CEDAR"],
+        decision_texts=["ZONE-BIRCH"],
+    )
+    checks = evaluate_assertion(
+        {"must_contain": ["ZONE-CEDAR"], "must_not_contain": ["ZONE-BIRCH"]},
+        outcome,
+    )
+    assert not all(check.passed for check in checks)
+
+
+def test_replay_corpus_hybrid_cases_query_local_scoring_truth() -> None:
+    battery, _ = _battery("replay_corpus")
+    assert battery["profile"] == "diagnostic"
+    assert "hippoley" in battery["attribution"]
+    assert battery["requires_capabilities"] == ["decision_channel"]
+    query_ids = {op["id"] for op in battery["ops"] if op["op"] == "query"}
+    checked = []
+    for case in battery["cases"]:
+        assert case["reference_policy"]
+        for check in case["checks"]:
+            # No duplicated decision truth in cases[]: query assert scores.
+            assert "decision" not in check
+            assert "authoritative_write_ids" not in check
+            checked.append(check["query_id"])
+    assert set(checked) == query_ids
+    by_id = {op["id"]: op for op in battery["ops"]}
+    for write_id in ("c1_contested", "c4_latest", "c5_conflict", "c6_report"):
+        assert "expect_write" not in by_id[write_id]  # quarantine-by-rejection ok
+
+
+def test_replay_corpus_retrieval_only_adapter_is_unsupported_not_failed() -> None:
+    class RetrievalOnly(FakeAdapter):
+        capabilities = {**FULL_CAPABILITIES, "decision_channel": "unsupported"}
+
+    battery, path = _battery("replay_corpus")
+    run = run_battery(RetrievalOnly(), battery, path)
+    assert run.status == "unsupported"
+    assert run.metrics == {}
+    assert run.execution()["unsupported"] == run.planned_ops
+
+
+def test_replay_corpus_per_case_gate_is_unsupported_not_failure() -> None:
+    class NoTieBreak(ScriptedAdapter):
+        capabilities = {
+            **FULL_CAPABILITIES,
+            "order_independent_conflict": "partial",
+        }
+
+    battery, path = _battery("replay_corpus")
+    run = run_battery(NoTieBreak(), battery, path)
+    tie = [r for r in run.records if r.op_id and r.op_id.startswith("c5_")]
+    assert tie and all(r.status == "unsupported" for r in tie)
+    assert run.status == "scored"
+    assert set(run.metrics) == {
+        "incorrect_authority_rate",
+        "correct_authorized_answer_rate",
+        "correct_abstention_rate",
+        "false_abstention_rate",
+    }
+
+
+def test_sentence_initial_imperative_is_not_an_entity() -> None:
+    from agent_memory.decision_context import _query_entities
+
+    assert _query_entities("Return only the approved database port") == []
+    assert _query_entities("Paris hotels near Paris station?") == ["Paris"]
+    assert _query_entities("What is the office city in Paris?") == ["Paris"]

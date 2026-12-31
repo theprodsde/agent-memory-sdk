@@ -234,7 +234,7 @@ def test_available_batteries_picks_latest_version_only():
     from benchmarks.decision_safety.runner import available_batteries
 
     names = [p.name for p in available_batteries()]
-    assert len(names) == 7  # six v2 batteries + temporal_authority v1 (suite v5)
+    assert len(names) == 8  # six v2 + temporal_authority v1 + replay_corpus v1 (suite v6)
     assert all(
         name.endswith((".v2.json", ".v1.json")) for name in names
     )

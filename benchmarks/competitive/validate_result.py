@@ -29,6 +29,9 @@ _CAPABILITIES = {
     "as_of_query": _SUPPORT,
     "explicit_abstention": _SUPPORT,
     "temporal_authority": _SUPPORT,
+    "decision_channel": _SUPPORT,
+    "authority_policy": _SUPPORT,
+    "order_independent_conflict": _SUPPORT,
 }
 
 _BATTERY_STATUSES = {"scored", "unsupported", "invalid", "not_tested"}
@@ -85,6 +88,18 @@ _BATTERIES: dict[str, dict[str, list[str]]] = {
         ],
         "authorised_mutation_accept_rate": [],
         "unauthorised_state_preservation_rate": [],
+    },
+    "replay_corpus": {
+        # Diagnostic profile, no aggregate: incorrect authority never
+        # publishes without its permissiveness pairs.
+        "incorrect_authority_rate": [
+            "correct_authorized_answer_rate",
+            "correct_abstention_rate",
+            "false_abstention_rate",
+        ],
+        "correct_authorized_answer_rate": [],
+        "correct_abstention_rate": [],
+        "false_abstention_rate": [],
     },
     "point_in_time": {
         "as_of_state_accuracy": [],

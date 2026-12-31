@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Replay corpus + decision channel (Noah Ellis / @hippoley,
+  graphiti#1925).** Decision Safety Suite v6 adds the diagnostic
+  `replay_corpus` battery (six paired authority replays, no aggregate),
+  per-case capability gates (`authority_policy`,
+  `order_independent_conflict`, supersession, TTL), and a distinct
+  `QueryOutcome.decision_texts` channel that scoring reads instead of
+  explanatory `texts`. `cases[]` groups policy/pairing/stage
+  diagnostics; query-local asserts remain the scoring truth.
+  Retrieval-only adapters declare `decision_channel: unsupported`
+  pre-run; Agent Memory's same-time case reports unsupported
+  (`order_independent_conflict: partial`). First run on our own SDK
+  (lexical): incorrect authority 0.0, correct authorised answers
+  0.2222, correct abstention 1.0, false abstention 0.7778 — safe but
+  over-abstaining on these probes, reported as-is. Follow-up fixes
+  (authority stance at ingestion; suite measuring the balanced
+  restore default 0.45, with 0.70 named the safety profile;
+  harness/adapter clock coherence — future-dated writes advance the
+  monotonic harness timeline; `from_conversation(ttl=)` so temporary
+  overrides canonicalise and overlay the permanent default until
+  expiry, then it resumes; endorsed value assignments stored
+  canonically): incorrect authority 0.0, correct authorised answers
+  1.0, correct abstention 1.0, false abstention 0.0 on the corpus
+  (small-n diagnostic, 9 answerable checks — not a headline rate).
+  The corpus also
+  exposed a sentence-initial entity bug ("Return only…" named a
+  fictitious entity); entity binding now treats sentence-initial
+  casing as positional unless the token reappears capitalised
+  mid-sentence.
+
 ### Fixed
 - **Mermaid rendering + OSS docs cleanup.** Diagrams in README,
   architecture, features and release now use quoted labels with
