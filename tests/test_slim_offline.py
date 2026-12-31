@@ -81,3 +81,15 @@ def test_explicit_download_failure_is_clear() -> None:
         with pytest.raises(ConfigurationError, match="enable_embeddings=False"):
             embeddings.get_default_embedder(allow_download=True)
     embeddings.get_default_embedder.cache_clear()
+
+
+def test_chromadb_extra_caps_tokenizers_below_1() -> None:
+    """chromadb's default ONNX embedding calls Tokenizer.enable_truncation(),
+    removed in tokenizers 1.0, and chromadb does not cap that transitive
+    dependency. The extra (and dev, which exercises it) must keep
+    tokenizers<1.0 until chromadb ships a compatible release, or a fresh
+    `pip install 'agent-memory-sdk[chromadb]'` breaks on first add."""
+    text = Path("pyproject.toml").read_text()
+    for extra in ("chromadb", "dev"):
+        section = text.split(f"{extra} = [", 1)[1].split("]", 1)[0]
+        assert "tokenizers<1.0" in section, f"{extra} extra lost the tokenizers cap"
