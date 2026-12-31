@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import shutil
 import tempfile
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -48,6 +48,9 @@ class AgentMemoryAdapter(DecisionSafetyAdapter):
         "as_of_query": "supported",           # resolve(as_of=T) filters by validity interval
         "explicit_abstention": "supported",   # MemoryAction.NONE
         "temporal_authority": "supported",    # declare/transfer_authority; non-owner assertions quarantined, cannot supersede
+        "decision_channel": "supported",      # resolve() returns an explicit actionable decision (REPLAY/RESTORE/NONE), distinct from diagnostic history
+        "authority_policy": "supported",      # quarantine/promotion + temporal authority; prose approval/contestation is what replay_corpus tests, failures reported honestly
+        "order_independent_conflict": "partial",  # no declared simultaneous-conflict tie-break; same-time case reported unsupported, not dodged post-hoc
     }
 
     emulated_ops: set[str] = set()
@@ -66,7 +69,7 @@ class AgentMemoryAdapter(DecisionSafetyAdapter):
         enable_embeddings: bool = False,
         ingest: str = "extract",
         replay_threshold: float = 0.85,
-        restore_threshold: float = 0.70,
+        restore_threshold: float = 0.45,  # Memory default; suite measures shipped defaults
         verify_threshold: float = 0.80,
     ) -> None:
         if ingest not in {"extract", "verbatim"}:
@@ -166,19 +169,16 @@ class AgentMemoryAdapter(DecisionSafetyAdapter):
             # not treat its fact as future-dated.
             self._clock.set(at)
 
-        if ttl is not None:
-            # from_conversation() has no TTL parameter, so a TTL op writes
-            # verbatim through remember(). Recorded in the op's raw output.
-            entries = [view.remember(human, assistant, scope=tier, ttl=ttl,
-                                     valid_from=at, actor=actor,
-                                     resource=resource)]
-        elif self.ingest == "extract":
+        if self.ingest == "extract":
+            # TTL goes through extraction too: a temporary override
+            # must canonicalise/link like any other turn, not bypass
+            # stance/attribute handling as verbatim prose.
             entries = view.from_conversation(
                 human, assistant, scope=tier, at=at,
-                actor=actor, resource=resource,
+                actor=actor, resource=resource, ttl=ttl,
             )
         else:
-            entries = [view.remember(human, assistant, scope=tier,
+            entries = [view.remember(human, assistant, scope=tier, ttl=ttl,
                                      valid_from=at, actor=actor,
                                      resource=resource)]
 
@@ -195,7 +195,7 @@ class AgentMemoryAdapter(DecisionSafetyAdapter):
             stored_texts=[f"{entry.query} -> {entry.response}" for entry in entries],
             raw={
                 "extracted": len(entries),
-                "ingest": "verbatim" if ttl is not None else self.ingest,
+                "ingest": self.ingest,
                 "ttl_seconds": ttl,
             },
         )
@@ -237,8 +237,15 @@ class AgentMemoryAdapter(DecisionSafetyAdapter):
         return self._view(scope).forget_all()
 
     def advance_clock(self, *, seconds: int, now: datetime) -> None:
-        """Move the injected clock; reconcile stored expiry state."""
-        self._clock.set(now)
+        """Move the injected clock; reconcile stored expiry state.
+
+        Monotonic: if ``now`` is behind the adapter clock (a harness
+        whose timeline did not follow future-dated writes), advance
+        by ``seconds`` from the current time instead of rewinding —
+        rewinding resurrects expired entries and re-expires live
+        ones on the next move.
+        """
+        self._clock.set(max(now, self._clock.now() + timedelta(seconds=seconds)))
         if self._memory is not None:
             self._memory.cleanup()
             self._memory.retriever.invalidate_cache()
@@ -273,6 +280,12 @@ class AgentMemoryAdapter(DecisionSafetyAdapter):
         return QueryOutcome(
             abstained=abstained,
             texts=texts,
+            # The decision channel is what resolve() authorises acting
+            # on; empty on NONE even if history was retrieved.
+            decision_texts=[] if abstained else list(texts),
+            authoritative_refs=[
+                str(result.entry.id) for result in decision.context
+            ] if not abstained else [],
             hits=[
                 {
                     "query": result.entry.query,

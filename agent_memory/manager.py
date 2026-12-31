@@ -42,6 +42,7 @@ from agent_memory.retriever import MemoryRetriever
 from agent_memory.scoped import MemoryView
 from agent_memory.sharded_sqlite_store import ShardedSqliteMemoryStore
 from agent_memory.sqlite_store import SqliteMemoryStore
+from agent_memory.stance import NON_ENDORSING, Stance, classify_turn_stance, turn_stance
 from agent_memory.store import ChromaDBStore, MemoryStore
 from agent_memory.streaming import ResolveStreamEvent, aiter_resolve_events
 from agent_memory.supersession import (
@@ -1267,6 +1268,7 @@ class Memory:
         source: str | None = "user",
         actor: str | None = None,
         resource: str | None = None,
+        ttl: str | int | float | None = None,
     ) -> builtins.list[MemoryEntry]:
         """Extract and store memories from a single conversation turn.
 
@@ -1327,12 +1329,163 @@ class Memory:
             )
             return []
 
+        # Authority stance: a turn that only proposes/contests/refutes
+        # a value, or negates its endorsement, is evidence — not
+        # current state. Store it quarantined (never served, cannot
+        # supersede) instead of letting the verbatim fallback store it
+        # authoritative. A mixed turn (refute one value, endorse
+        # another) stores only the endorsed clause, so the refuted
+        # value never enters served fields.
+        # Structured governance outranks prose inference: when actor/
+        # resource are declared, temporal authority decides who may
+        # mutate ("status is withdrawn" by the owner is a mutation,
+        # not a refuted proposal).
+        stance = turn_stance(human) if resource is None else Stance.ASSERTED
+        if stance in NON_ENDORSING:
+            entry = self.remember(
+                human, assistant, scope=mem_scope,
+                confidence=0.85, requires_verification=True,
+                metadata={**(metadata or {}), "authoritative": False,
+                          "stance": stance.value},
+                ttl=ttl, valid_from=at, source=source, actor=actor, resource=resource,
+            )
+            return [entry]
+        propositions = classify_turn_stance(human)
+        if stance is Stance.ENDORSED and any(
+            p.stance in NON_ENDORSING for p in propositions
+        ):
+            endorsed = [p.clause for p in propositions if p.stance is Stance.ENDORSED]
+            if endorsed:
+                entry = self.remember(
+                    ". ".join(endorsed), assistant, scope=mem_scope,
+                    confidence=0.9,
+                    metadata={**(metadata or {}), "stance": stance.value},
+                    ttl=ttl, valid_from=at, source=source, actor=actor, resource=resource,
+                )
+                return [entry]
+
+        # Explicit replace frame ("replaces X with Y"): the verbatim
+        # entry would carry both values authoritatively. Store the
+        # new value canonically under the replaced entry's attribute
+        # question and supersede it, so only Y is ever served.
+        import re as _re
+
+        replace = _re.search(
+            r"\breplac\w*\s+(?P<old>[\w\-./$%]+)\s+with\s+(?P<new>[\w\-./$%]+)",
+            human, _re.I,
+        )
+        if replace and resource is None:
+            old_value, new_value = replace.group("old"), replace.group("new")
+            prior = next(
+                (e for e in self.store.list_all(limit=10_000)
+                 if old_value in f"{e.query} {e.response}"
+                 and (e.metadata or {}).get("user_id") == (metadata or {}).get("user_id")),
+                None,
+            )
+            attribute = (prior.metadata or {}).get("attribute") if prior else None
+            entry = self.remember(
+                _attribute_question(attribute) if attribute else human.replace(old_value, new_value),
+                new_value, scope=mem_scope, confidence=0.9,
+                metadata={**(metadata or {}), "stance": "endorsed",
+                          **({"attribute": attribute} if attribute else {})},
+                tags=["attribute-fact"] if attribute else [],
+                ttl=ttl, valid_from=at, source=source, actor=actor, resource=resource,
+                supersedes=prior.id if prior else None,
+                supersede_reason="explicit replace frame" if prior else None,
+            )
+            return [entry]
+
+        # Endorsed value assignment ("owner approves ACTION-ORBIT for
+        # execution", "authorized temporary override ROUTE-TEMP ..."):
+        # the speech act assigns a code-like value to a role. Store it
+        # canonically (value as response, illocutionary paraphrase as
+        # content) instead of verbatim prose whose lexical score is
+        # diluted by the framing words — that dilution is what made
+        # endorsed values abstain at the gate. A time-boxed endorsed
+        # value that references a prior attribute overlays it
+        # (temporary_override_of); the prior stays live and resumes
+        # on expiry.
+        if stance is Stance.ENDORSED and resource is None:
+            import re as _re2
+
+            value_match = _re2.search(
+                r"\b(?P<value>[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+|\w*\d\w*(?:-\w+)*)\b",
+                human,
+            )
+            if value_match:
+                value = value_match.group("value")
+                purpose_match = _re2.search(
+                    r"\b(?:for|as)\s+(?:the\s+|an?\s+)?(?P<purpose>[\w\s\-]+?)(?:\.|;|,|$)",
+                    human[value_match.end():], _re2.I,
+                )
+                purpose = (
+                    purpose_match.group("purpose").strip().lower()
+                    if purpose_match else ""
+                )
+                prior = None
+                if ttl is not None:
+                    human_tokens = set(_re2.findall(r"[a-z]+", human.lower()))
+                    best_overlap = 1  # require >= 2 shared content tokens
+                    for cand in self.store.list_all(limit=10_000):
+                        attribute = (cand.metadata or {}).get("attribute")
+                        if not isinstance(attribute, str):
+                            continue
+                        if any(
+                            (cand.metadata or {}).get(key) != (metadata or {}).get(key)
+                            for key in self._IDENTITY_KEYS
+                        ):
+                            continue
+                        overlap = len(
+                            human_tokens & set(attribute.lower().split())
+                        )
+                        if overlap > best_overlap:
+                            best_overlap = overlap
+                            prior = cand
+                if prior is not None:
+                    attribute = str((prior.metadata or {})["attribute"])
+                    entry = self.remember(
+                        _attribute_question(attribute),
+                        value,
+                        content=(
+                            f"authorized temporary override {attribute}: {value}"
+                        ),
+                        type=MemoryType.FACT,
+                        scope=mem_scope,
+                        confidence=0.9,
+                        metadata={
+                            **(metadata or {}), "stance": "endorsed",
+                            "attribute": attribute,
+                            "temporary_override_of": prior.id,
+                        },
+                        tags=["attribute-fact"],
+                        ttl=ttl, valid_from=at, source=source,
+                        actor=actor, resource=resource,
+                    )
+                    return [entry]
+                if purpose:
+                    entry = self.remember(
+                        human,
+                        value,
+                        content=f"authorized approved endorsed {purpose}: {value}",
+                        type=MemoryType.FACT,
+                        scope=mem_scope,
+                        confidence=0.9,
+                        metadata={
+                            **(metadata or {}), "stance": "endorsed",
+                            "attribute": f"authorized {purpose}",
+                        },
+                        tags=["attribute-fact"],
+                        ttl=ttl, valid_from=at, source=source,
+                        actor=actor, resource=resource,
+                    )
+                    return [entry]
+
         facts = extract_attribute_facts(human, assistant)
         if facts:
             return self._store_attribute_facts(
                 facts, scope=mem_scope, metadata=metadata or {},
                 at=at, source=source, min_confidence=min_confidence,
-                actor=actor, resource=resource,
+                actor=actor, resource=resource, ttl=ttl,
             )
 
         ext = extractor or EntityExtractor()
@@ -1355,7 +1508,7 @@ class Memory:
                 confidence=c.confidence,
                 requires_verification=c.requires_verification,
                 metadata={**(c.metadata or {}), **(metadata or {})},
-                valid_from=at,
+                ttl=ttl, valid_from=at,
                 source=source,
                 actor=actor,
                 resource=resource,
@@ -1374,6 +1527,7 @@ class Memory:
         min_confidence: float,
         actor: str | None = None,
         resource: str | None = None,
+        ttl: str | int | float | None = None,
     ) -> builtins.list[MemoryEntry]:
         """Store canonical attribute facts, superseding prior values.
 
@@ -1422,13 +1576,23 @@ class Memory:
                 scope=scope,
                 tags=["attribute-fact"],
                 confidence=fact.confidence,
-                metadata={**metadata, "attribute": attribute},
-                valid_from=at,
-                supersedes=[p.id for p in priors] or None,
+                metadata={
+                    **metadata, "attribute": attribute,
+                    # A time-boxed value overlays the permanent one; it
+                    # must not close the prior interval, or nothing
+                    # resumes when the override expires.
+                    **({"temporary_override_of": priors[0].id}
+                       if ttl is not None and priors else {}),
+                },
+                ttl=ttl, valid_from=at,
+                supersedes=(
+                    None if ttl is not None
+                    else [p.id for p in priors] or None
+                ),
                 source=source,
                 supersede_reason=(
                     f"declared {fact.kind.value} of {fact.attribute!r}"
-                    if priors else None
+                    if priors and ttl is None else None
                 ),
                 actor=actor,
                 resource=resource,
@@ -1484,6 +1648,7 @@ class Memory:
         source: str | None = "user",
         actor: str | None = None,
         resource: str | None = None,
+        ttl: str | int | float | None = None,
     ) -> builtins.list[MemoryEntry]:
         """Async version of :meth:`from_conversation`."""
         return await asyncio.to_thread(
@@ -1499,6 +1664,7 @@ class Memory:
             source=source,
             actor=actor,
             resource=resource,
+            ttl=ttl,
         )
 
     # ------------------------------------------------------------------

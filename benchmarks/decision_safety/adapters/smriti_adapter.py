@@ -47,6 +47,12 @@ class SmritiAdapter(DecisionSafetyAdapter):
         # Not confirmed with the maintainer; reported unsupported
         # rather than guessed (temporal_authority battery, suite v5).
         "temporal_authority": "unsupported",
+        # Retrieval surface only in this adapter; no distinct
+        # actionable-decision channel or prose authority policy has
+        # been confirmed with the maintainer.
+        "decision_channel": "unsupported",
+        "authority_policy": "unsupported",
+        "order_independent_conflict": "unsupported",
     }
 
     emulated_ops: set[str] = set()

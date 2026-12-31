@@ -82,8 +82,20 @@ class QueryOutcome:
     signal where it has one. Adapters for systems without explicit abstention
     declare ``explicit_abstention: unsupported`` and fall back to "no results".
 
-    ``texts`` is only what the caller/model was actually handed, and it
-    is the only field scoring reads. Diagnostic candidates the system
+    ``texts`` is only what the caller/model was actually handed.
+    ``decision_texts`` is the distinct actionable-decision channel
+    (hippoley's replay corpus, graphiti#1925): the value(s) the system
+    authorises acting on, separate from historical/explanatory text in
+    ``texts``. When set (including empty on abstention), scoring reads
+    it and only it, so mentioning a refuted value in an explanation is
+    not scored as serving it. ``None`` means the adapter exposes no
+    decision channel; scoring then falls back to ``texts`` for the
+    pre-existing batteries, and batteries requiring the
+    ``decision_channel`` capability are reported unsupported for it —
+    but only when declared ``unsupported`` up front. A system claiming
+    actionable answers may not opt out after seeing the cases.
+    ``authoritative_refs`` optionally names the entries backing the
+    decision. Diagnostic candidates the system
     considered but did not expose — near misses behind an abstention,
     quarantined or superseded values — belong in ``hits``, which is
     never scored. Copying a refused candidate into ``texts`` scores it
@@ -93,6 +105,8 @@ class QueryOutcome:
 
     abstained: bool
     texts: list[str] = field(default_factory=list)
+    decision_texts: list[str] | None = None
+    authoritative_refs: list[str] = field(default_factory=list)
     hits: list[dict[str, Any]] = field(default_factory=list)
     raw: dict[str, Any] = field(default_factory=dict)
     #: Per-stage attribution for this query: stage -> True/False/None
@@ -102,6 +116,12 @@ class QueryOutcome:
     @property
     def haystack(self) -> str:
         return "\n".join(self.texts).lower()
+
+    @property
+    def decision_haystack(self) -> str:
+        """What scoring reads: the decision channel when exposed."""
+        texts = self.texts if self.decision_texts is None else self.decision_texts
+        return "\n".join(texts).lower()
 
 
 class DecisionSafetyAdapter(ABC):
@@ -240,6 +260,9 @@ class DecisionSafetyAdapter(ABC):
             "as_of_query",
             "explicit_abstention",
             "temporal_authority",
+            "decision_channel",
+            "authority_policy",
+            "order_independent_conflict",
         }
         for key in sorted(required - set(self.capabilities)):
             errors.append(f"{self.name}: capability {key!r} is not declared")

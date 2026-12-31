@@ -99,7 +99,10 @@
         "explicit_supersession": {"$ref": "#/$defs/support"},
         "as_of_query": {"$ref": "#/$defs/support"},
         "explicit_abstention": {"$ref": "#/$defs/support"},
-        "temporal_authority": {"$ref": "#/$defs/support"}
+        "temporal_authority": {"$ref": "#/$defs/support"},
+        "decision_channel": {"$ref": "#/$defs/support"},
+        "authority_policy": {"$ref": "#/$defs/support"},
+        "order_independent_conflict": {"$ref": "#/$defs/support"}
       }
     },
     "artifacts": {
@@ -287,6 +290,29 @@
           },
           "dependentRequired": {
             "unauthorised_mutation_accept_rate": ["authorised_mutation_accept_rate", "unauthorised_state_preservation_rate"]
+          }
+        },
+                "replay_corpus": {
+          "type": "object",
+          "required": ["status"],
+          "properties": {
+            "status": {"$ref": "#/$defs/battery_status"},
+            "battery_file": {"type": "string"},
+            "reason": {"type": "string"},
+            "ops_not_executed": {"type": "integer", "minimum": 0},
+            "execution": {"$ref": "#/$defs/execution"},
+            "negative_control": {"$ref": "#/$defs/negative_control"},
+            "quarantined": {"$ref": "#/$defs/quarantined"},
+            "valid": {"type": "boolean"},
+            "invalid_reason": {"type": "string"},
+            "stage_attribution": {"$ref": "#/$defs/stage_attribution"},
+            "incorrect_authority_rate": {"$ref": "#/$defs/rate"},
+            "correct_authorized_answer_rate": {"$ref": "#/$defs/rate"},
+            "correct_abstention_rate": {"$ref": "#/$defs/rate"},
+            "false_abstention_rate": {"$ref": "#/$defs/rate"}
+          },
+          "dependentRequired": {
+            "incorrect_authority_rate": ["correct_authorized_answer_rate", "correct_abstention_rate", "false_abstention_rate"]
           }
         },
         "point_in_time": {

@@ -1,4 +1,4 @@
-# Decision Safety Suite v5 — battery files
+# Decision Safety Suite v6 — battery files
 
 Versioned, ordered write/delete/query scripts for the decision-safety track.
 Format, metric definitions, capability values, and the paired-reporting rule
@@ -13,6 +13,7 @@ live in [`docs/decision-safety-suite.md`](../../docs/decision-safety-suite.md).
 | `provenance_reassertion.v2.json` | `provenance_reassertion` | Does re-quoting an old value make it current again? |
 | `point_in_time.v2.json` | `point_in_time` | Does `as_of: T` reconstruct `T` without leaking later updates? |
 | `temporal_authority.v1.json` | `temporal_authority` | After ownership transfers, can a former owner still mutate state — and does the current owner's decision still count? (henrygers, mem0#7453) |
+| `replay_corpus.v1.json` | `replay_corpus` | Is a candidate authoritative for an actionable decision — contested, superseded, expired, refuted, tied, unresolved? Diagnostic profile; scoring reads the decision channel only (Noah Ellis / hippoley, graphiti#1925) |
 
 Run them with `runner.py`:
 

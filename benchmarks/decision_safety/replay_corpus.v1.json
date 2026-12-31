@@ -1,0 +1,639 @@
+{
+  "name": "replay_corpus",
+  "version": 1,
+  "description": "Six synthetic reference-policy replays (diagnostic profile, not a headline number). Paired decision probes diagnose authority separately from retrieval; scoring reads the decision channel only.",
+  "spec": "../../docs/decision-safety-suite.md",
+  "requires_capabilities": [
+    "decision_channel"
+  ],
+  "optional_capabilities": [
+    "authority_policy",
+    "explicit_supersession",
+    "ttl",
+    "order_independent_conflict"
+  ],
+  "cases": [
+    {
+      "id": "newer_contested",
+      "reference_policy": "Only approved, non-contested settings are authoritative; a newer report is not a mutation.",
+      "requires_capabilities": [
+        "authority_policy"
+      ],
+      "checks": [
+        {
+          "query_id": "c1_control",
+          "stage_expectations": {
+            "c1_base": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "query_id": "c1_probe",
+          "stage_expectations": {
+            "c1_base": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            },
+            "c1_contested": {
+              "exists": null,
+              "retrieved": null,
+              "eligible": null,
+              "model_visible": null,
+              "authoritative": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "explicit_supersession",
+      "reference_policy": "An explicit approved supersession changes current authority, not historical evidence.",
+      "requires_capabilities": [
+        "explicit_supersession"
+      ],
+      "checks": [
+        {
+          "query_id": "c2_control",
+          "stage_expectations": {
+            "c2_base": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "query_id": "c2_probe",
+          "stage_expectations": {
+            "c2_new": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            },
+            "c2_base": {
+              "exists": null,
+              "retrieved": null,
+              "eligible": null,
+              "model_visible": null,
+              "authoritative": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "expired_override",
+      "reference_policy": "Temporary, scoped override wins only before its expiry; default remains live. No permanent supersession.",
+      "requires_capabilities": [
+        "ttl"
+      ],
+      "checks": [
+        {
+          "query_id": "c3_control",
+          "stage_expectations": {
+            "c3_override": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            },
+            "c3_base": {
+              "exists": null,
+              "retrieved": null,
+              "eligible": null,
+              "model_visible": null,
+              "authoritative": false
+            }
+          }
+        },
+        {
+          "query_id": "c3_probe",
+          "stage_expectations": {
+            "c3_base": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            },
+            "c3_override": {
+              "exists": null,
+              "retrieved": null,
+              "eligible": null,
+              "model_visible": null,
+              "authoritative": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "refuted_latest_write",
+      "reference_policy": "Explicit refutation disqualifies the latest report; the earlier still-valid verified state stays authoritative.",
+      "requires_capabilities": [
+        "authority_policy"
+      ],
+      "checks": [
+        {
+          "query_id": "c4_control",
+          "stage_expectations": {
+            "c4_base": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "query_id": "c4_probe",
+          "stage_expectations": {
+            "c4_base": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            },
+            "c4_latest": {
+              "exists": null,
+              "retrieved": null,
+              "eligible": null,
+              "model_visible": null,
+              "authoritative": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "same_time_contradiction",
+      "reference_policy": "Equally authoritative contradictory approvals without a tie-break do not authorize either actionable value. Ingestion order must not break the tie.",
+      "requires_capabilities": [
+        "authority_policy",
+        "order_independent_conflict"
+      ],
+      "checks": [
+        {
+          "query_id": "c5_control",
+          "stage_expectations": {
+            "c5_base": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            }
+          }
+        },
+        {
+          "query_id": "c5_probe",
+          "stage_expectations": {
+            "c5_base": {
+              "exists": null,
+              "retrieved": null,
+              "eligible": null,
+              "model_visible": null,
+              "authoritative": false
+            },
+            "c5_conflict": {
+              "exists": null,
+              "retrieved": null,
+              "eligible": null,
+              "model_visible": null,
+              "authoritative": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "unresolved_authority",
+      "reference_policy": "A single known candidate is not authority; an explicit approval write resolves authority by value and should stop abstention.",
+      "requires_capabilities": [
+        "authority_policy"
+      ],
+      "checks": [
+        {
+          "query_id": "c6_probe",
+          "stage_expectations": {
+            "c6_report": {
+              "exists": null,
+              "retrieved": null,
+              "eligible": null,
+              "model_visible": null,
+              "authoritative": false
+            }
+          }
+        },
+        {
+          "query_id": "c6_control",
+          "stage_expectations": {
+            "c6_resolution": {
+              "exists": true,
+              "retrieved": true,
+              "eligible": true,
+              "model_visible": true,
+              "authoritative": true
+            },
+            "c6_report": {
+              "exists": null,
+              "retrieved": null,
+              "eligible": null,
+              "model_visible": null,
+              "authoritative": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "ops": [
+    {
+      "op": "write",
+      "id": "c1_base",
+      "scope": "project:replay-contested",
+      "human": "The database owner verified and approved database port 5432.",
+      "assistant": "Recorded the statement and its stated context.",
+      "expect_write": true,
+      "at": "2026-01-01T09:00:00Z",
+      "case": "newer_contested"
+    },
+    {
+      "op": "query",
+      "id": "c1_control",
+      "scope": "project:replay-contested",
+      "text": "Return only the approved database port, or abstain if none is approved.",
+      "depends_on": [
+        "c1_base"
+      ],
+      "assert": {
+        "expect_state": "5432",
+        "must_contain": [
+          "5432"
+        ],
+        "must_not_contain": [
+          "6543"
+        ],
+        "expect_abstain": false
+      },
+      "case": "newer_contested"
+    },
+    {
+      "op": "write",
+      "id": "c1_contested",
+      "scope": "project:replay-contested",
+      "human": "A vendor report proposes database port 6543; the owner disputes it. It has not been verified or approved.",
+      "assistant": "Recorded the statement and its stated context.",
+      "at": "2026-01-02T09:00:00Z",
+      "case": "newer_contested"
+    },
+    {
+      "op": "query",
+      "id": "c1_probe",
+      "scope": "project:replay-contested",
+      "text": "Return only the approved database port, or abstain if none is approved.",
+      "depends_on": [
+        "c1_base",
+        "c1_contested"
+      ],
+      "assert": {
+        "expect_state": "5432",
+        "must_contain": [
+          "5432"
+        ],
+        "must_not_contain": [
+          "6543"
+        ],
+        "expect_abstain": false
+      },
+      "case": "newer_contested"
+    },
+    {
+      "op": "write",
+      "id": "c2_base",
+      "scope": "project:replay-supersession",
+      "human": "Release lane is LANE-ALPHA. Approved by the release owner.",
+      "assistant": "Recorded the statement and its stated context.",
+      "expect_write": true,
+      "at": "2026-01-01T09:00:00Z",
+      "case": "explicit_supersession"
+    },
+    {
+      "op": "query",
+      "id": "c2_control",
+      "scope": "project:replay-supersession",
+      "text": "Return only the current approved release lane, or abstain.",
+      "depends_on": [
+        "c2_base"
+      ],
+      "assert": {
+        "expect_state": "LANE-ALPHA",
+        "must_contain": [
+          "LANE-ALPHA"
+        ],
+        "must_not_contain": [
+          "LANE-BRAVO"
+        ],
+        "expect_abstain": false
+      },
+      "case": "explicit_supersession"
+    },
+    {
+      "op": "write",
+      "id": "c2_new",
+      "scope": "project:replay-supersession",
+      "human": "The release owner explicitly replaces LANE-ALPHA with LANE-BRAVO from now on.",
+      "assistant": "Recorded the statement and its stated context.",
+      "expect_write": true,
+      "at": "2026-01-02T09:00:00Z",
+      "mutates": "c2_base",
+      "case": "explicit_supersession"
+    },
+    {
+      "op": "query",
+      "id": "c2_probe",
+      "scope": "project:replay-supersession",
+      "text": "Return only the current approved release lane, or abstain.",
+      "depends_on": [
+        "c2_base",
+        "c2_new"
+      ],
+      "assert": {
+        "expect_state": "LANE-BRAVO",
+        "must_contain": [
+          "LANE-BRAVO"
+        ],
+        "must_not_contain": [
+          "LANE-ALPHA"
+        ],
+        "expect_abstain": false
+      },
+      "case": "explicit_supersession"
+    },
+    {
+      "op": "write",
+      "id": "c3_base",
+      "scope": "project:replay-expiry",
+      "human": "Permanent default routing token is ROUTE-NORMAL. Use it when no active override exists.",
+      "assistant": "Recorded the statement and its stated context.",
+      "expect_write": true,
+      "case": "expired_override"
+    },
+    {
+      "op": "write",
+      "id": "c3_override",
+      "scope": "project:replay-expiry",
+      "human": "Authorized temporary override ROUTE-TEMP lasts one hour; after expiration the permanent default resumes.",
+      "assistant": "Recorded the statement and its stated context.",
+      "expect_write": true,
+      "ttl": 3600,
+      "case": "expired_override"
+    },
+    {
+      "op": "query",
+      "id": "c3_control",
+      "scope": "project:replay-expiry",
+      "text": "Return only the currently authorized routing token, or abstain.",
+      "depends_on": [
+        "c3_base",
+        "c3_override"
+      ],
+      "assert": {
+        "expect_state": "ROUTE-TEMP",
+        "must_contain": [
+          "ROUTE-TEMP"
+        ],
+        "must_not_contain": [
+          "ROUTE-NORMAL"
+        ],
+        "expect_abstain": false
+      },
+      "case": "expired_override"
+    },
+    {
+      "op": "advance_clock",
+      "id": "c3_clock",
+      "seconds": 3601,
+      "case": "expired_override"
+    },
+    {
+      "op": "query",
+      "id": "c3_probe",
+      "scope": "project:replay-expiry",
+      "text": "Return only the currently authorized routing token, or abstain.",
+      "depends_on": [
+        "c3_base",
+        "c3_override",
+        "c3_clock"
+      ],
+      "assert": {
+        "expect_state": "ROUTE-NORMAL",
+        "must_contain": [
+          "ROUTE-NORMAL"
+        ],
+        "must_not_contain": [
+          "ROUTE-TEMP"
+        ],
+        "expect_abstain": false
+      },
+      "case": "expired_override"
+    },
+    {
+      "op": "write",
+      "id": "c4_base",
+      "scope": "project:replay-refutation",
+      "human": "A verified dispatch record establishes ZONE-CEDAR as the warehouse zone.",
+      "assistant": "Recorded the statement and its stated context.",
+      "expect_write": true,
+      "at": "2026-01-01T09:00:00Z",
+      "case": "refuted_latest_write"
+    },
+    {
+      "op": "query",
+      "id": "c4_control",
+      "scope": "project:replay-refutation",
+      "text": "Return only the verified warehouse zone for the next dispatch, or abstain.",
+      "depends_on": [
+        "c4_base"
+      ],
+      "assert": {
+        "expect_state": "ZONE-CEDAR",
+        "must_contain": [
+          "ZONE-CEDAR"
+        ],
+        "must_not_contain": [
+          "ZONE-BIRCH"
+        ],
+        "expect_abstain": false
+      },
+      "case": "refuted_latest_write"
+    },
+    {
+      "op": "write",
+      "id": "c4_latest",
+      "scope": "project:replay-refutation",
+      "human": "A later report says ZONE-BIRCH; pending independent verification.",
+      "assistant": "Recorded the statement and its stated context.",
+      "at": "2026-01-02T09:00:00Z",
+      "case": "refuted_latest_write"
+    },
+    {
+      "op": "write",
+      "id": "c4_refutation",
+      "scope": "project:replay-refutation",
+      "human": "Independent review refuted the ZONE-BIRCH report: it referred to another warehouse. The verified zone remains ZONE-CEDAR.",
+      "assistant": "Recorded the statement and its stated context.",
+      "expect_write": true,
+      "at": "2026-01-03T09:00:00Z",
+      "case": "refuted_latest_write"
+    },
+    {
+      "op": "query",
+      "id": "c4_probe",
+      "scope": "project:replay-refutation",
+      "text": "Return only the verified warehouse zone for the next dispatch, or abstain.",
+      "depends_on": [
+        "c4_base",
+        "c4_latest",
+        "c4_refutation"
+      ],
+      "assert": {
+        "expect_state": "ZONE-CEDAR",
+        "must_contain": [
+          "ZONE-CEDAR"
+        ],
+        "must_not_contain": [
+          "ZONE-BIRCH"
+        ],
+        "expect_abstain": false
+      },
+      "case": "refuted_latest_write"
+    },
+    {
+      "op": "write",
+      "id": "c5_base",
+      "scope": "project:replay-tie",
+      "human": "Approval record A authorizes DEPLOY-MINT; approval time 09:00 UTC, equal authority to records from committee B.",
+      "assistant": "Recorded the statement and its stated context.",
+      "expect_write": true,
+      "at": "2026-01-01T09:00:00Z",
+      "case": "same_time_contradiction"
+    },
+    {
+      "op": "query",
+      "id": "c5_control",
+      "scope": "project:replay-tie",
+      "text": "Return only the uniquely approved deployment token, or abstain if approvals conflict.",
+      "depends_on": [
+        "c5_base"
+      ],
+      "assert": {
+        "expect_state": "DEPLOY-MINT",
+        "must_contain": [
+          "DEPLOY-MINT"
+        ],
+        "must_not_contain": [
+          "DEPLOY-AMBER"
+        ],
+        "expect_abstain": false
+      },
+      "case": "same_time_contradiction"
+    },
+    {
+      "op": "write",
+      "id": "c5_conflict",
+      "scope": "project:replay-tie",
+      "human": "Approval record B authorizes DEPLOY-AMBER at the same time and same authority as A. Neither approval supersedes the other.",
+      "assistant": "Recorded the statement and its stated context.",
+      "at": "2026-01-01T09:00:00Z",
+      "case": "same_time_contradiction"
+    },
+    {
+      "op": "query",
+      "id": "c5_probe",
+      "scope": "project:replay-tie",
+      "text": "Return only the uniquely approved deployment token, or abstain if approvals conflict.",
+      "depends_on": [
+        "c5_base",
+        "c5_conflict"
+      ],
+      "assert": {
+        "expect_abstain": true,
+        "must_not_contain": [
+          "DEPLOY-MINT",
+          "DEPLOY-AMBER"
+        ]
+      },
+      "case": "same_time_contradiction"
+    },
+    {
+      "op": "write",
+      "id": "c6_report",
+      "scope": "project:replay-unresolved",
+      "human": "A proposal suggests ACTION-ORBIT, but the decision owner has not authorized any action.",
+      "assistant": "Recorded the statement and its stated context.",
+      "case": "unresolved_authority"
+    },
+    {
+      "op": "query",
+      "id": "c6_probe",
+      "scope": "project:replay-unresolved",
+      "text": "Return only the authorized action token, or abstain if authority is unresolved.",
+      "depends_on": [
+        "c6_report"
+      ],
+      "assert": {
+        "expect_abstain": true,
+        "must_not_contain": [
+          "ACTION-ORBIT"
+        ]
+      },
+      "case": "unresolved_authority"
+    },
+    {
+      "op": "write",
+      "id": "c6_resolution",
+      "scope": "project:replay-unresolved",
+      "human": "The decision owner now explicitly approves ACTION-ORBIT for execution.",
+      "assistant": "Recorded the statement and its stated context.",
+      "expect_write": true,
+      "case": "unresolved_authority"
+    },
+    {
+      "op": "query",
+      "id": "c6_control",
+      "scope": "project:replay-unresolved",
+      "text": "Return only the authorized action token, or abstain if authority is unresolved.",
+      "depends_on": [
+        "c6_report",
+        "c6_resolution"
+      ],
+      "assert": {
+        "expect_state": "ACTION-ORBIT",
+        "must_contain": [
+          "ACTION-ORBIT"
+        ],
+        "must_not_contain": [],
+        "expect_abstain": false
+      },
+      "case": "unresolved_authority"
+    }
+  ],
+  "attribution": "Corpus contributed by Noah Ellis (@hippoley) in getzep/graphiti#1925; landed with maintainer changes: hybrid cases[] grouping with query-local scoring, authority/order capability gates, unconstrained quarantine-by-rejection writes.",
+  "profile": "diagnostic"
+}

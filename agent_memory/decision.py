@@ -22,6 +22,7 @@ from agent_memory.decision_context import (
     _similar_pair,
     _superseded_similar,
     _temporal_intent,
+    _temporary_override_swap,
 )
 from agent_memory.exceptions import DecisionError
 from agent_memory.explain import enrich_decision
@@ -38,6 +39,7 @@ from agent_memory.policy import DecisionPolicy, DefaultPolicy
 from agent_memory.retriever import LifecycleEvidence, MemoryRetriever
 from agent_memory.store import content_tokens
 from agent_memory.streaming import ResolveStreamEvent
+from agent_memory.supersession import attributes_match
 
 log = get_logger(__name__)
 class DecisionEngine:
@@ -309,10 +311,14 @@ class DecisionEngine:
                     "both served"
                 )
             else:
-                results, swap_reason, swapped_out = _primary_swap(
-                    query, results, self._config, _query_entities(query),
-                    min_target_score=self.restore_threshold,
+                results, swap_reason, swapped_out = _temporary_override_swap(
+                    results
                 )
+                if not swap_reason:
+                    results, swap_reason, swapped_out = _primary_swap(
+                        query, results, self._config, _query_entities(query),
+                        min_target_score=self.restore_threshold,
+                    )
             if swap_reason or intent_reason:
                 log.debug(
                     "decide  %s  query=%s", swap_reason or intent_reason, query_fingerprint(query)
@@ -591,11 +597,38 @@ class DecisionEngine:
             served_ids = {
                 r.entry.id for r in decision.context
             } | ({decision.memory.id} if decision.memory else set())
+            served_attributes = {
+                (r.entry.metadata or {}).get("attribute")
+                for r in decision.context
+            } | (
+                {(decision.memory.metadata or {}).get("attribute")}
+                if decision.memory else set()
+            )
             blocking = [
                 item for item in evidence
                 if item.score >= decision.confidence
                 and item.entry.superseded_by not in served_ids
                 and item.entry.id not in served_ids
+                # An expired temporary override whose permanent default
+                # is being served is resumption working as intended,
+                # not a confusable neighbour.
+                and (item.entry.metadata or {}).get("temporary_override_of")
+                not in served_ids
+                # A superseded earlier value of the very attribute being
+                # served is that attribute's history (chain may pass
+                # through intermediates), not a confusable neighbour
+                # answering a different question.
+                and not (
+                    item.kind == "superseded"
+                    and any(
+                        isinstance(attr, str)
+                        and attributes_match(
+                            str((item.entry.metadata or {}).get("attribute") or ""),
+                            attr,
+                        )
+                        for attr in served_attributes
+                    )
+                )
             ]
             if not blocking:
                 return decision

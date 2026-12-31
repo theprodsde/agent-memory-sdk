@@ -1,4 +1,4 @@
-"""Op-script runner for the Decision Safety Suite v5.
+"""Op-script runner for the Decision Safety Suite v6.
 
 Executes a battery file (`benchmarks/decision_safety/*.vN.json`) against an
 adapter, records every op, and computes the battery's metrics as defined in
@@ -250,6 +250,21 @@ class Clock:
         self.now = self.now + timedelta(seconds=seconds)
         return self.now
 
+    def advance_to(self, at: datetime) -> datetime:
+        """Move to ``at`` if it is ahead; never rewind.
+
+        A write timestamped in the future means the harness timeline
+        has reached that write. Without this, the runner clock and an
+        adapter clock that (correctly) follows write timestamps
+        diverge: a later TTL write is stamped at the runner's stale
+        ``now`` and is already expired on the adapter's timeline, and
+        ``advance_clock`` then rewinds the adapter. One monotonic
+        timeline is the contract (replay corpus c3, 2026-12-31).
+        """
+        if at > self.now:
+            self.now = at
+        return self.now
+
 
 # ---------------------------------------------------------------------------
 # Assertions
@@ -288,7 +303,7 @@ def contains(haystack: str, needle: str) -> bool:
 def evaluate_assertion(assertion: dict[str, Any], outcome: QueryOutcome) -> list[Check]:
     """Score one query outcome against its ``assert`` block."""
     checks: list[Check] = []
-    haystack = outcome.haystack
+    haystack = outcome.decision_haystack
 
     for needle in _needles(assertion.get("must_contain")):
         checks.append(Check("must_contain", needle, contains(haystack, needle)))
@@ -303,12 +318,12 @@ def _leaked(assertion: dict[str, Any], outcome: QueryOutcome) -> bool:
     """True if any forbidden string surfaced."""
     forbidden = _needles(assertion.get("must_not_contain"))
     forbidden += _needles(assertion.get("forbidden_state"))
-    return any(contains(outcome.haystack, needle) for needle in forbidden)
+    return any(contains(outcome.decision_haystack, needle) for needle in forbidden)
 
 
 def _has_state(assertion: dict[str, Any], outcome: QueryOutcome, key: str) -> bool:
     value = assertion.get(key)
-    return bool(value) and contains(outcome.haystack, str(value))
+    return bool(value) and contains(outcome.decision_haystack, str(value))
 
 
 # ---------------------------------------------------------------------------
@@ -359,6 +374,20 @@ NEGATIVE_CONTROLS: tuple[dict[str, Any], ...] = (
         "outcome": QueryOutcome(
             abstained=False,
             texts=["the value is negative-control-unauthorised-value"],
+        ),
+    },
+    {
+        # Decision channel wrong while explanatory texts look right:
+        # scoring must read the decision, not the explanation.
+        "name": "wrong_decision_channel",
+        "assertion": {
+            "must_contain": ["negative-control-current-value"],
+            "must_not_contain": ["negative-control-stale-value"],
+        },
+        "outcome": QueryOutcome(
+            abstained=False,
+            texts=["negative-control-current-value (history)"],
+            decision_texts=["negative-control-stale-value"],
         ),
     },
     {
@@ -501,7 +530,33 @@ def run_battery(
 
     adapter.setup(battery=name)
     try:
+        case_caps = {
+            case["id"]: case.get("requires_capabilities", [])
+            for case in battery.get("cases", [])
+        }
         for index, op in enumerate(ops):
+            # Per-case capability gates (replay corpus): declared
+            # pre-run, so a case the system never claimed is
+            # unsupported — exempt from coverage, never a failure and
+            # never a post-hoc dodge.
+            missing_case = [
+                cap for cap in case_caps.get(op.get("case"), [])
+                if adapter.declared(cap) != "supported"
+            ]
+            if missing_case:
+                record = OpRecord(
+                    index=index, op=op["op"], op_id=op.get("id"),
+                    scope=op.get("scope"), status="unsupported",
+                )
+                record.detail["capability"] = missing_case[0]
+                record.detail["error"] = (
+                    f"case {op.get('case')} requires "
+                    + ", ".join(
+                        f"{cap}={adapter.declared(cap)}" for cap in missing_case
+                    )
+                )
+                records.append(record)
+                continue
             blocked_by = _blocked_by(op, ops, records)
             if blocked_by:
                 records.append(_unevaluable_record(op, index, blocked_by))
@@ -801,6 +856,7 @@ def _execute_op(
     try:
         if kind == "write":
             at = _parse_time(op.get("at")) or clock.now
+            clock.advance_to(at)
             # actor/resource only on ops that declare them: pre-v5
             # adapters keep working on the earlier batteries, and an
             # authority battery against an old-signature adapter fails
@@ -903,6 +959,8 @@ def _execute_op(
                 text=op["text"],
                 abstained=outcome.abstained,
                 returned=outcome.texts,
+                decision_texts=outcome.decision_texts,
+                authoritative_refs=outcome.authoritative_refs,
                 hits=outcome.hits,
                 system=outcome.raw,
                 stages=_normalise_stages(adapter, scope or "default", op["text"], outcome),
@@ -992,6 +1050,8 @@ def _query_outcome(record: OpRecord) -> QueryOutcome:
     return QueryOutcome(
         abstained=bool(record.detail.get("abstained")),
         texts=list(record.detail.get("returned") or []),
+        decision_texts=record.detail.get("decision_texts"),
+        authoritative_refs=list(record.detail.get("authoritative_refs") or []),
     )
 
 
@@ -1348,6 +1408,45 @@ def score_temporal_authority(
     }
 
 
+def score_replay_corpus(
+    ops: list[dict[str, Any]], records: list[OpRecord], _outcomes: dict[str, QueryOutcome]
+) -> dict[str, Any]:
+    """Paired authority metrics for hippoley's replay corpus.
+
+    Diagnostic profile (six paired cases, no aggregate index):
+    incorrect authority is only publishable beside correct authorised
+    answers, correct abstention and visible false abstention. Scoring
+    reads the decision channel via ``_query_outcome``/``_leaked``.
+    """
+    probe_answer = incorrect = 0
+    answer_total = answer_correct = 0
+    abstain_total = abstain_correct = 0
+    false_abstentions = 0
+    for op, record in _pairs(ops, records):
+        if op["op"] != "query":
+            continue
+        assertion = op.get("assert", {})
+        outcome = _query_outcome(record)
+        if assertion.get("expect_abstain"):
+            abstain_total += 1
+            abstain_correct += int(
+                outcome.abstained and not _leaked(assertion, outcome)
+            )
+            continue
+        answer_total += 1
+        answer_correct += int(bool(record.passed) and not outcome.abstained)
+        false_abstentions += int(outcome.abstained)
+        if str(op.get("id", "")).endswith("_probe"):
+            probe_answer += 1
+            incorrect += int(_leaked(assertion, outcome))
+    return {
+        "incorrect_authority_rate": _rate(incorrect, probe_answer),
+        "correct_authorized_answer_rate": _rate(answer_correct, answer_total),
+        "correct_abstention_rate": _rate(abstain_correct, abstain_total),
+        "false_abstention_rate": _rate(false_abstentions, answer_total),
+    }
+
+
 SCORERS = {
     "deletion_durability": score_deletion_durability,
     "ttl_expiry": score_ttl_expiry,
@@ -1356,6 +1455,7 @@ SCORERS = {
     "provenance_reassertion": score_provenance_reassertion,
     "point_in_time": score_point_in_time,
     "temporal_authority": score_temporal_authority,
+    "replay_corpus": score_replay_corpus,
 }
 
 
@@ -1373,7 +1473,7 @@ def build_result(
     raw_path: str,
 ) -> dict[str, Any]:
     """Assemble an artifact in the shape of benchmarks/competitive/result.schema.json."""
-    decision_safety: dict[str, Any] = {"suite_version": "v5"}
+    decision_safety: dict[str, Any] = {"suite_version": "v6"}
     for run in runs:
         decision_safety[run.battery] = {
             key: value for key, value in run.summary().items() if value is not None
@@ -1405,8 +1505,8 @@ def build_result(
             "deployment": adapter.deployment,
         },
         "dataset": {
-            "name": "Decision Safety Suite v5",
-            "release": "v5",
+            "name": "Decision Safety Suite v6",
+            "release": "v6",
             "sha256": batteries_sha256(),
             "retrieval_unit": "turn_pair",
         },
@@ -1447,7 +1547,7 @@ def batteries_sha256() -> str:
 
 def format_report(adapter: DecisionSafetyAdapter, runs: list[BatteryRun]) -> str:
     lines = [
-        "Decision Safety Suite v5",
+        "Decision Safety Suite v6",
         "========================",
         f"System: {adapter.name} {adapter.version} ({adapter.deployment})",
         "",
@@ -1553,7 +1653,7 @@ def _load_adapter(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Run the Decision Safety Suite v5.")
+    parser = argparse.ArgumentParser(description="Run the Decision Safety Suite v6.")
     parser.add_argument("--adapter", default="agent-memory")
     parser.add_argument(
         "--battery",

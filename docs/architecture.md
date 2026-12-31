@@ -119,7 +119,7 @@ Recency uses a half-life model: `exp(-ln2 × age_days / 30)`. A shared `datetime
 |-----------|--------|
 | `requires_verification=True` and score ≥ restore_threshold | VERIFY |
 | score ≥ replay_threshold (default 0.85) | REPLAY |
-| score ≥ restore_threshold (default 0.70) | RESTORE or VERIFY |
+| score ≥ restore_threshold (balanced default 0.45; safety profile 0.70) | RESTORE or VERIFY |
 | score < restore_threshold | NONE |
 
 ---

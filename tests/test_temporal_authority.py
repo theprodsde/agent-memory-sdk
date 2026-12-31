@@ -371,7 +371,7 @@ def test_validator_requires_paired_authority_metrics():
     run = run_battery(adapter, battery, path)
     result = build_result(adapter, [run], top_k=5, command="test",
                           raw_path="raw.json")
-    assert result["metrics"]["decision_safety"]["suite_version"] == "v5"
+    assert result["metrics"]["decision_safety"]["suite_version"] == "v6"
     assert validate_result(result) == []
     broken = json.loads(json.dumps(result))
     del broken["metrics"]["decision_safety"]["temporal_authority"][
@@ -392,4 +392,4 @@ def test_validator_requires_paired_authority_metrics():
 def test_suite_includes_seven_batteries():
     names = {p.name.rpartition(".v")[0] for p in available_batteries()}
     assert "temporal_authority" in names
-    assert len(names) == 7
+    assert len(names) == 8

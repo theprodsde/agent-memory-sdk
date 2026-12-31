@@ -236,7 +236,7 @@ for e in memory.list():
     memory.store.update(e)
 ```
 
-A confidence below the `restore_threshold` (default 0.70) causes the entry to be down-ranked and may push the action from REPLAY to RESTORE or NONE.
+A confidence below the `restore_threshold` (balanced default 0.45; safety profile 0.70) causes the entry to be down-ranked and may push the action from REPLAY to RESTORE or NONE.
 
 ---
 

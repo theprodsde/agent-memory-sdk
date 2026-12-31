@@ -68,8 +68,12 @@ def _query_entities(query: str) -> list[str]:
             or _is_contraction(token)
         ):
             continue
-        if index == 0 and len(tokens) > 1 and tokens[1][:1].isupper():
-            continue  # capitalised opening phrase, not clearly an entity
+        if index == 0 and base not in tokens[1:]:
+            # Sentence-initial casing is positional, not evidence of a
+            # proper noun ("Return only the approved port" names no
+            # entity "Return"). A genuine opening entity reappears
+            # capitalised mid-sentence, where casing is evidence.
+            continue
         if base not in entities:
             entities.append(base)
     return entities
@@ -611,6 +615,36 @@ def _soft_linked(primary: MemoryEntry, candidate: MemoryEntry) -> bool:
         (primary.metadata or {}).get("restated_by") == candidate.id
         or (candidate.metadata or {}).get("restates") == primary.id
     )
+
+
+def _temporary_override_swap(
+    results: list[RetrievalResult],
+) -> tuple[list[RetrievalResult], str | None, set[str]]:
+    """Promote an active temporary override over the value it overlays.
+
+    The link is declared at ingestion (``temporary_override_of``), so
+    this is eligibility, not lexical competition: while the override
+    is live (expired entries never reach here) it is the current
+    value and the permanent default is diagnostic; on expiry the
+    override is filtered on the read path and the default resumes.
+    """
+    if len(results) < 2:
+        return results, None, set()
+    primary = results[0]
+    for candidate in results[1:]:
+        if (
+            (candidate.entry.metadata or {}).get("temporary_override_of")
+            == primary.entry.id
+            and _authoritative(candidate.entry)
+        ):
+            rest = [r for r in results[1:] if r.entry.id != candidate.entry.id]
+            return (
+                [candidate, *rest, primary],
+                "temporary override active: time-boxed value served, "
+                "permanent default kept in diagnostic context until expiry",
+                {primary.entry.id},
+            )
+    return results, None, set()
 
 
 def _primary_swap(

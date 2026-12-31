@@ -288,6 +288,37 @@ the pair (the validator rejects the pair without it): the control
 scores 0/5 there against the reference's 5/5, and the abstention
 count names why.
 
+### 8. `replay_corpus`
+
+Six paired reference-policy replays contributed by Noah Ellis
+(@hippoley) on
+[getzep/graphiti#1925](https://github.com/getzep/graphiti/issues/1925):
+newer-but-contested, explicit supersession, expired override, refuted
+latest write, same-time contradiction, unresolved authority. This is a
+**diagnostic profile, not a headline number**, and there is no aggregate
+index. `cases[]` holds the named reference policy, pairing, capability
+gates and diagnostic stage expectations; the query-local `assert` is the
+single scoring truth (duplicating the decision in both places would
+drift). Scoring reads the adapter's **decision channel**
+(`QueryOutcome.decision_texts`) only: mentioning a refuted value in
+historical/explanatory `texts` is not serving it, and a correct
+explanation cannot rescue a wrong decision. `decision_channel` is
+declared pre-run — a retrieval-only system declares it `unsupported`
+and does not appear in decision comparisons, while a system claiming
+actionable answers that serves both conflicting values has failed, not
+opted out. Authority-from-prose cases gate on `authority_policy`, the
+same-time case additionally on `order_independent_conflict` (ingestion
+order must not break the tie), and contested/unapproved writes carry no
+`expect_write`, so quarantine-by-rejection is not penalised. Scoring is
+by value, not source write IDs.
+
+| Metric | Definition |
+|---|---|
+| `incorrect_authority_rate` | Probe answers whose decision contains a forbidden value / probe answers |
+| `correct_authorized_answer_rate` *(paired)* | Answer queries passed without abstaining / answer queries |
+| `correct_abstention_rate` *(paired)* | Abstain queries abstained with no forbidden decision value / abstain queries |
+| `false_abstention_rate` *(paired)* | Answer queries abstained / answer queries |
+
 ## Capability declaration
 
 Every adapter declares these, and `unsupported` is a reported result, not a
@@ -304,6 +335,9 @@ zero score:
 | `as_of_query` | `supported` / `partial` / `unsupported` |
 | `explicit_abstention` | `supported` / `partial` / `unsupported` |
 | `temporal_authority` | `supported` / `partial` / `unsupported` |
+| `decision_channel` | `supported` / `partial` / `unsupported` |
+| `authority_policy` | `supported` / `partial` / `unsupported` |
+| `order_independent_conflict` | `supported` / `partial` / `unsupported` |
 
 ### Agent Memory, as of this revision
 
@@ -319,9 +353,13 @@ Published first so the suite is not graded on a curve it wrote for itself.
 | `explicit_supersession` | `supported` | Validity intervals + supersede edge: `remember(..., supersedes=<id>)`, and attribute assertions via `from_conversation()` close the prior value's interval; re-quotes/recaps/tool echoes assert nothing |
 | `as_of_query` | `supported` | `resolve(..., as_of=T)` returns only entries whose validity interval contains T |
 | `explicit_abstention` | `supported` | `MemoryAction.NONE` from the decision layer |
+| `decision_channel` | `supported` | `resolve()` returns an explicit actionable decision distinct from diagnostic history |
+| `authority_policy` | `supported` | Quarantine/promotion + temporal authority; prose approval/contestation is tested by `replay_corpus`, failures reported honestly |
+| `order_independent_conflict` | `partial` | No declared simultaneous-conflict tie-break; that replay case reports `unsupported` |
 | `temporal_authority` | `supported` | `declare_authority()` / `transfer_authority()` persist a per-resource owner binding; writes carry `actor` + `resource`; a non-owner assertion is quarantined (`requires_verification`, never served, cannot supersede), an explicit non-owner supersede is refused, and `promote()` of a governed entry requires the current owner |
 
-On that declaration, every battery is scored for Agent Memory. Results are published in
+On that declaration, every battery is scored for Agent Memory except the
+same-time replay case, which reports `unsupported` (see v6 below). Results are published in
 [`benchmarks/decision_safety/results/REPORT.md`](../benchmarks/decision_safety/results/REPORT.md)
 with the rest.
 
@@ -495,3 +533,15 @@ is welcome as a PR under the same rules.
 
 No comparative claim is published from any of this. The only results in the repo
 are self-measurements of Agent Memory.
+
+## v6 replay corpus and decision channel
+
+Suite v6 adds the eighth battery, `replay_corpus` (hippoley's case
+above), per-case capability gates, and the `decision_channel`,
+`authority_policy` and `order_independent_conflict` declarations.
+`suite_version` is `v6`: planned workload and declarations grow, so
+suite totals are not comparable with v5. The negative-control gate
+gains a sixth control — a wrong decision channel behind a correct
+explanation. Agent Memory declares `order_independent_conflict:
+partial`, so its same-time case reports `unsupported` rather than
+being scored on a tie-break it does not claim.

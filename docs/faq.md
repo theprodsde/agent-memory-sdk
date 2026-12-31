@@ -15,7 +15,7 @@ For memories of type `fact`, `workflow`, or `tool_output` when either:
 The composite score (semantic + recency + confidence + usage) is below the restore threshold. This prevents the "shared-word trap" — a memory about payment methods doesn't answer a question about two-factor authentication just because both mention "support".
 
 **What is the trap score threshold?**
-By default `restore_threshold=0.70`. Below this, the action is NONE. Raise it to be more conservative, lower it to be more permissive.
+The balanced default is `restore_threshold=0.45`. Below this, the action is NONE. For safety-critical use, the named **safety profile** is `restore_threshold=0.70`: abstain controls pass at the cost of more false abstention. Raise it to be more conservative, lower it to be more permissive.
 
 ---
 
