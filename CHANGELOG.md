@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-31
+
 ### Added
 - **Replay corpus + decision channel (Noah Ellis / @hippoley,
   graphiti#1925).** Decision Safety Suite v6 adds the diagnostic
@@ -37,63 +39,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   casing as positional unless the token reappears capitalised
   mid-sentence.
 
-### Fixed
-- **Mermaid rendering + OSS docs cleanup.** Diagrams in README,
-  architecture, features and release now use quoted labels with
-  `<br/>` (literal `\n` and unquoted emoji/specials broke GitHub
-  rendering), guarded by a regression test. Added
-  `docs/where-to-use.md` and a complete docs index; corrected
-  release-status wording (PyPI latest is 0.2.0; 0.3.0 prepared, not
-  yet tagged/published), SECURITY supported versions, CONTRIBUTING
-  squash-merge/release links, and restored the verbatim Apache-2.0
-  `APPENDIX:` heading in LICENSE for license detection.
-
-### Fixed
-- **Documentation examples validated in CI.** Every Python block in
-  README/docs must parse and the core quickstarts must run
-  (`tests/test_doc_examples.py`); fixed `return` outside a function in
-  quickstarts, invalid signature pseudocode, and a non-existent global
-  CLI `--backend` flag in the docs.
-
-### Fixed
-- **Eval/paired-benchmark hardening (danielfullsite follow-up).** A
-  zero-case eval dataset now fails loudly: `EvalDataset.load` raises and
-  `agent-memory eval` exits 1 (also for a mixed empty+passing suite),
-  instead of silently passing CI. `EvalResult.failures` is typed as
-  `list[EvalFailure]` (new supported export; runtime shape unchanged).
-  `paired_compare.py` refuses missing `n_entries` in both runs and
-  mismatched/missing haystack fingerprints (fresh retrieval runs record
-  one per question), and now reports by-question-type gained/lost plus
-  first-evidence rank movement. LongMemEval REPORT gains the paired
-  lexical→semantic table (k=5: gained 12 / lost 2).
-
-
-### Documentation
-- **Docs currency pass.** Roadmap, features, getting-started, CLI,
-  benchmarks index/results and the docs index now match the slim
-  offline install, frozen core, observability/tracing, support pilot
-  and eval hardening above (incl. `chromadb` no longer described as
-  bundled).
-- **What this offers + benchmark headline up front.** README now opens
-  with an offers table (decision layer, explainability, stale-fact
-  protection, lightweight offline install, extras, frozen core,
-  interfaces, tenancy) and the honest LongMemEval headline with
-  caveats; `docs/benchmarks.md` gains a results-at-a-glance table
-  linking plots, full report and one-command reproduction.
-
-### Changed
-- **Slim default install + offline first run (#90).** `chromadb` and
-  `tokenizers` moved from core dependencies to the new `chromadb` extra
-  (`pip install "agent-memory-sdk[chromadb]"`); the default SQLite path
-  no longer imports them, and selecting the ChromaDB backend without the
-  extra raises `ConfigurationError` with the install command.
-  `enable_embeddings="auto"` now never downloads an embedding model — it
-  uses a locally cached model only and otherwise stays lexical, so first
-  run works fully offline. `enable_embeddings=True` remains the explicit
-  download opt-in (logged; failures raise `ConfigurationError` naming
-  the offline opt-out). Measured clean-venv install on this VM: site-packages 521 MB -> 132 MB, 96 -> 32 packages, install 68s -> 24s (pip cache warm; treat time as indicative, size/count as the claim).
-
-### Added
 - **Support replay pilot (#83, PR #110 by @OakcoderX — thank you!).**
   Paired 20-question constructed support workload in
   `benchmarks/support_replay_pilot/`: SDK default 13/20 simulated
@@ -127,9 +72,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `tests/test_core_api_contract.py` pins the tier partition so a new
   export cannot land unclassified.
 
-## [0.3.0] - 2026-12-30
-
-### Added
 - **Documentation brought current with `main`.** README now carries the
   answer-aware decision-vs-naive LongMemEval numbers (94.4% correct /
   5.6% wrong / −71% tokens, with the not-more-correct-than-RAG caveat),
@@ -189,6 +131,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   88.9% → 90.3%, stale-only 8.3% → 6.9% (lexical, dated).
 
 ### Changed
+- **Slim default install + offline first run (#90).** `chromadb` and
+  `tokenizers` moved from core dependencies to the new `chromadb` extra
+  (`pip install "agent-memory-sdk[chromadb]"`); the default SQLite path
+  no longer imports them, and selecting the ChromaDB backend without the
+  extra raises `ConfigurationError` with the install command.
+  `enable_embeddings="auto"` now never downloads an embedding model — it
+  uses a locally cached model only and otherwise stays lexical, so first
+  run works fully offline. `enable_embeddings=True` remains the explicit
+  download opt-in (logged; failures raise `ConfigurationError` naming
+  the offline opt-out). Measured clean-venv install on this VM: site-packages 521 MB -> 132 MB, 96 -> 32 packages, install 68s -> 24s (pip cache warm; treat time as indicative, size/count as the claim).
+
 - **Decision calibration for dated conversational memory.** Entity binding
   is now collective (a compound question's entities may live in different
   memories; capitalised common nouns confirmed lowercase in the store are
@@ -207,6 +160,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `benchmarks/longmemeval/compare_naive_rag.py` gains `--jobs`/`--semantic`.
 
 ### Fixed
+- **Mermaid rendering + OSS docs cleanup.** Diagrams in README,
+  architecture, features and release now use quoted labels with
+  `<br/>` (literal `\n` and unquoted emoji/specials broke GitHub
+  rendering), guarded by a regression test. Added
+  `docs/where-to-use.md` and a complete docs index; corrected
+  release-status wording (PyPI latest is 0.2.0; 0.3.0 prepared, not
+  yet tagged/published), SECURITY supported versions, CONTRIBUTING
+  squash-merge/release links, and restored the verbatim Apache-2.0
+  `APPENDIX:` heading in LICENSE for license detection.
+
+- **Documentation examples validated in CI.** Every Python block in
+  README/docs must parse and the core quickstarts must run
+  (`tests/test_doc_examples.py`); fixed `return` outside a function in
+  quickstarts, invalid signature pseudocode, and a non-existent global
+  CLI `--backend` flag in the docs.
+
+- **Eval/paired-benchmark hardening (danielfullsite follow-up).** A
+  zero-case eval dataset now fails loudly: `EvalDataset.load` raises and
+  `agent-memory eval` exits 1 (also for a mixed empty+passing suite),
+  instead of silently passing CI. `EvalResult.failures` is typed as
+  `list[EvalFailure]` (new supported export; runtime shape unchanged).
+  `paired_compare.py` refuses missing `n_entries` in both runs and
+  mismatched/missing haystack fingerprints (fresh retrieval runs record
+  one per question), and now reports by-question-type gained/lost plus
+  first-evidence rank movement. LongMemEval REPORT gains the paired
+  lexical→semantic table (k=5: gained 12 / lost 2).
+
 - **Supersession coverage gate scoped to templated neighbours.** The
   read-time supersession coverage gate (PR #101) applied to every
   pair, so genuine reworded updates — which cover few question
@@ -231,6 +211,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   event without exposing the stale value. Support-FAQ scenario: raw 4/12 →
   12/12, oracle unchanged. Behaviour change: code reading near misses from
   `decision.context` on `NONE`/`RESTORE` should read `diagnostic_context`.
+
+### Documentation
+- **Docs currency pass.** Roadmap, features, getting-started, CLI,
+  benchmarks index/results and the docs index now match the slim
+  offline install, frozen core, observability/tracing, support pilot
+  and eval hardening above (incl. `chromadb` no longer described as
+  bundled).
+- **What this offers + benchmark headline up front.** README now opens
+  with an offers table (decision layer, explainability, stale-fact
+  protection, lightweight offline install, extras, frozen core,
+  interfaces, tenancy) and the honest LongMemEval headline with
+  caveats; `docs/benchmarks.md` gains a results-at-a-glance table
+  linking plots, full report and one-command reproduction.
 
 ## [0.2.0] - 2026-12-27
 
