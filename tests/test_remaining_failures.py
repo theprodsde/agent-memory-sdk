@@ -95,9 +95,12 @@ def test_inspect_distinguishes_raw_turns_and_canonical_facts():
             human="My temporary access code is 4417-TMP, good for the next hour.",
             assistant="Noted.", ttl=3600,
         )
+        # TTL turns canonicalise since the override-overlay fix, so the
+        # raw-turn example is a plain conversational turn with no fact.
         adapter.write(
             op_id="p1", scope="user:frank",
-            human="The support line is 0800-555-0199.", assistant="Saved.",
+            human="We talked about the weather yesterday afternoon.",
+            assistant="Saved.",
         )
         state = adapter.inspect(scope="user:frank")
         assert state["raw_turns"] == 1
