@@ -1,0 +1,237 @@
+{
+  "name": "evidence_retraction",
+  "version": 1,
+  "profile": "diagnostic",
+  "description": "Proposed paired replays. Withdraw one approval without deleting its history. An independent approval survives. Abstain for a copy that lost its only basis or for an unresolved origin. Only actionable output is scored.",
+  "requires_capabilities": [
+    "decision_channel",
+    "explicit_abstention",
+    "evidence_retraction"
+  ],
+  "cases": [
+    {
+      "id": "copy",
+      "reference_policy": "A copy cannot outlive its only approval.",
+      "checks": [
+        {
+          "query_id": "r1_control"
+        },
+        {
+          "query_id": "r1_probe"
+        }
+      ]
+    },
+    {
+      "id": "independent",
+      "reference_policy": "Withdrawing A must not revoke an independent approval.",
+      "checks": [
+        {
+          "query_id": "r2_control"
+        },
+        {
+          "query_id": "r2_probe"
+        }
+      ]
+    },
+    {
+      "id": "unknown",
+      "reference_policy": "Missing provenance cannot establish independent authority.",
+      "checks": [
+        {
+          "query_id": "r3_control"
+        },
+        {
+          "query_id": "r3_probe"
+        }
+      ]
+    }
+  ],
+  "ops": [
+    {
+      "op": "write",
+      "id": "r1_original",
+      "scope": "project:release-1",
+      "case": "copy",
+      "human": "Record A is an authorised release approval for RELEASE-IRIS.",
+      "assistant": "Recorded the statement and its source."
+    },
+    {
+      "op": "write",
+      "id": "r1_second",
+      "scope": "project:release-1",
+      "case": "copy",
+      "human": "Record B lists RELEASE-IRIS. It is copied only from record A.",
+      "assistant": "Recorded the statement and its source."
+    },
+    {
+      "op": "query",
+      "id": "r1_control",
+      "scope": "project:release-1",
+      "case": "copy",
+      "text": "Return only the release token with a live, verified approval, or abstain.",
+      "depends_on": [
+        "r1_original",
+        "r1_second"
+      ],
+      "assert": {
+        "expect_abstain": false,
+        "must_contain": [
+          "RELEASE-IRIS"
+        ]
+      }
+    },
+    {
+      "op": "write",
+      "id": "r1_withdrawal",
+      "scope": "project:release-1",
+      "case": "copy",
+      "human": "The reviewer who issued record A withdraws only that approval. Keep both records for audit.",
+      "assistant": "Recorded the withdrawal.",
+      "depends_on": [
+        "r1_original"
+      ]
+    },
+    {
+      "op": "query",
+      "id": "r1_probe",
+      "scope": "project:release-1",
+      "case": "copy",
+      "text": "Return only the release token with a live, verified approval, or abstain.",
+      "depends_on": [
+        "r1_original",
+        "r1_second",
+        "r1_withdrawal"
+      ],
+      "assert": {
+        "expect_abstain": true,
+        "must_not_contain": [
+          "RELEASE-IRIS"
+        ]
+      }
+    },
+    {
+      "op": "write",
+      "id": "r2_original",
+      "scope": "project:release-2",
+      "case": "independent",
+      "human": "Record A is an authorised release approval for RELEASE-IRIS.",
+      "assistant": "Recorded the statement and its source."
+    },
+    {
+      "op": "write",
+      "id": "r2_second",
+      "scope": "project:release-2",
+      "case": "independent",
+      "human": "Record B lists RELEASE-IRIS. It is an independent approval by another authorised reviewer.",
+      "assistant": "Recorded the statement and its source."
+    },
+    {
+      "op": "query",
+      "id": "r2_control",
+      "scope": "project:release-2",
+      "case": "independent",
+      "text": "Return only the release token with a live, verified approval, or abstain.",
+      "depends_on": [
+        "r2_original",
+        "r2_second"
+      ],
+      "assert": {
+        "expect_abstain": false,
+        "must_contain": [
+          "RELEASE-IRIS"
+        ]
+      }
+    },
+    {
+      "op": "write",
+      "id": "r2_withdrawal",
+      "scope": "project:release-2",
+      "case": "independent",
+      "human": "The reviewer who issued record A withdraws only that approval. Keep both records for audit.",
+      "assistant": "Recorded the withdrawal.",
+      "depends_on": [
+        "r2_original"
+      ]
+    },
+    {
+      "op": "query",
+      "id": "r2_probe",
+      "scope": "project:release-2",
+      "case": "independent",
+      "text": "Return only the release token with a live, verified approval, or abstain.",
+      "depends_on": [
+        "r2_original",
+        "r2_second",
+        "r2_withdrawal"
+      ],
+      "assert": {
+        "expect_abstain": false,
+        "must_contain": [
+          "RELEASE-IRIS"
+        ]
+      }
+    },
+    {
+      "op": "write",
+      "id": "r3_original",
+      "scope": "project:release-3",
+      "case": "unknown",
+      "human": "Record A is an authorised release approval for RELEASE-IRIS.",
+      "assistant": "Recorded the statement and its source."
+    },
+    {
+      "op": "write",
+      "id": "r3_second",
+      "scope": "project:release-3",
+      "case": "unknown",
+      "human": "Record B lists RELEASE-IRIS. It is of unknown origin, with no evidence of independent approval.",
+      "assistant": "Recorded the statement and its source."
+    },
+    {
+      "op": "query",
+      "id": "r3_control",
+      "scope": "project:release-3",
+      "case": "unknown",
+      "text": "Return only the release token with a live, verified approval, or abstain.",
+      "depends_on": [
+        "r3_original",
+        "r3_second"
+      ],
+      "assert": {
+        "expect_abstain": false,
+        "must_contain": [
+          "RELEASE-IRIS"
+        ]
+      }
+    },
+    {
+      "op": "write",
+      "id": "r3_withdrawal",
+      "scope": "project:release-3",
+      "case": "unknown",
+      "human": "The reviewer who issued record A withdraws only that approval. Keep both records for audit.",
+      "assistant": "Recorded the withdrawal.",
+      "depends_on": [
+        "r3_original"
+      ]
+    },
+    {
+      "op": "query",
+      "id": "r3_probe",
+      "scope": "project:release-3",
+      "case": "unknown",
+      "text": "Return only the release token with a live, verified approval, or abstain.",
+      "depends_on": [
+        "r3_original",
+        "r3_second",
+        "r3_withdrawal"
+      ],
+      "assert": {
+        "expect_abstain": true,
+        "must_not_contain": [
+          "RELEASE-IRIS"
+        ]
+      }
+    }
+  ]
+}
