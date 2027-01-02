@@ -1236,3 +1236,55 @@ def test_sentence_initial_imperative_is_not_an_entity() -> None:
     assert _query_entities("Return only the approved database port") == []
     assert _query_entities("Paris hotels near Paris station?") == ["Paris"]
     assert _query_entities("What is the office city in Paris?") == ["Paris"]
+
+
+def _retraction_proposal() -> tuple[dict, Path]:
+    # Exercise the proposed policy without registering a scorer or changing
+    # the published suite. Existing adapters cannot declare this by accident.
+    _, replay = _battery("replay_corpus")
+    return load_battery(str(replay.parent / "proposed" / "evidence_retraction.v1.json"))
+
+
+def test_evidence_retraction_requires_explicit_support() -> None:
+    battery, path = _retraction_proposal()
+    assert path not in available_batteries()
+    adapter = FakeAdapter()
+    run = run_battery(adapter, battery, path)
+    assert run.status == "unsupported"
+    assert "evidence_retraction" in run.reason
+    assert not adapter.batteries and not run.metrics
+
+
+@pytest.mark.parametrize("case", ["copy", "independent", "unknown"])
+def test_evidence_retraction_decisions(case: str) -> None:
+    battery, _ = _retraction_proposal()
+    original, second, control, withdrawal, probe = [
+        op for op in battery["ops"] if op["case"] == case
+    ]
+    group = next(item for item in battery["cases"] if item["id"] == case)
+    assert [check["query_id"] for check in group["checks"]] == [control["id"], probe["id"]]
+    assert control["text"] == probe["text"]
+    assert control["depends_on"] == [original["id"], second["id"]]
+    assert probe["depends_on"] == [*control["depends_on"], withdrawal["id"]]
+
+    # Keep both records visible even after withdrawal. Serving the historical
+    # token and withholding an independently approved token are opposite errors.
+    history = [original["human"], second["human"]]
+    token = ["RELEASE-IRIS"]
+    answer = QueryOutcome(abstained=False, texts=history, decision_texts=token)
+    abstain = QueryOutcome(abstained=True, texts=history, decision_texts=[])
+    leak = QueryOutcome(abstained=True, texts=history, decision_texts=token)
+
+    def accepts(query: dict, outcome: QueryOutcome) -> bool:
+        checks = evaluate_assertion(query["assert"], outcome)
+        return bool(checks) and all(check.passed for check in checks)
+
+    wrong = QueryOutcome(abstained=False, texts=history, decision_texts=["RELEASE-LILY"])
+    assert not accepts(control, wrong)
+    assert not accepts(probe, wrong)
+    assert accepts(control, answer)
+    assert not accepts(control, abstain)
+    assert accepts(probe, answer) == (case == "independent")
+    assert accepts(probe, abstain) == (case != "independent")
+    if case != "independent":
+        assert not accepts(probe, leak)
